@@ -220,7 +220,7 @@ const on = k === nextKey;
 const sk = C.SKILLS[C.skillOf(k, s, app.track || 'L2', done ? had : null)];
 /* the game's own picture, for a child who does not read yet: none beside an engine, or pictures, from before them. The
    night of orders («Epu'ã, eguapy») is heard and tapped on pictures, not in the house whose name its game shares */
-const pic = C.pic(G !== C.GAMES[k] ? 'g:pick' : G.pic || '');
+const pic = C.pic(G.screen !== C.GAMES[k].screen ? 'g:pick' : G.pic || '');
 return {
 gn: G.gn, es: (i + 1) + '. ' + G.es,
 skillGn: sk.gn, skillEs: sk.es,

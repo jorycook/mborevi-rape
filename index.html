@@ -373,7 +373,7 @@
   var CREAM = '#FFF7EC', SKY = 'linear-gradient(180deg, #1E1460 0%, #33207E 60%, #4A2A8F 100%)', NIGHT = 'linear-gradient(180deg, #110A38 0%, #1E1460 50%, #33207E 100%)';
   var GROUND = {
     Story: CREAM, Make: CREAM, Grownups: CREAM, Words: CREAM,
-    Welcome: 'linear-gradient(180deg, #0E0832 0%, #1E1460 50%, #3B2585 100%)', Grade: NIGHT, Home: NIGHT, Ready: NIGHT, Players: NIGHT, Tonight: NIGHT, House: NIGHT, Day: NIGHT,
+    Welcome: 'linear-gradient(180deg, #0E0832 0%, #1E1460 50%, #3B2585 100%)', Grade: NIGHT, Home: NIGHT, Ready: NIGHT, Players: NIGHT, Tonight: NIGHT, House: NIGHT, Day: NIGHT, Stars: NIGHT, Why: NIGHT,
     Jars: ['linear-gradient(180deg, transparent calc(572 * var(--px, 1px)), #241C66 0, #241C66 calc(625 * var(--px, 1px)), #153C46 0, #153C46 calc(714 * var(--px, 1px)), #113239 0)', 'linear-gradient(180deg, #110A38 0%, #1E1460 45%, #3A2A8C 74%)'],
     Main: 'linear-gradient(180deg, #110A38 0%, #1E1460 42%, #33207E 78%, #4A2A8F 100%)',
     Check: 'linear-gradient(180deg, #2C1B74 0%, #33207E 25%, #1E1460 70%, #110A38 100%)',
@@ -566,7 +566,7 @@
      screen of the first ones shows one of the others. */
   var BOARDS = ['App', 'Welcome', 'Grade', 'Home', 'Ready', 'Players', 'Main', 'Tonight', 'Mborevi',
     'Meet', 'Pick', 'Pairs', 'Say', 'Build', 'YesNo', 'Catch', 'Letters', 'Story', 'Scene', 'Order', 'House', 'Map', 'Make',
-    'Jars', 'Day', 'Check', 'Shine', 'Sky', 'Grownups', 'Words'];
+    'Jars', 'Day', 'Stars', 'Why', 'Check', 'Shine', 'Sky', 'Grownups', 'Words'];
   var FIRST = BOARDS.slice(0, 9), LATER = BOARDS.slice(9);
   /* The version of each file the app is made of: the first ten signs of its SHA-1. (tools/files.js writes them, after
      any change to one of the files; tests/test-files.js fails while one is not right.) A file is asked for with its
@@ -574,42 +574,44 @@
      (sw.js): so after a deploy only what has changed comes down, and on an ordinary day this page alone. The runtime is
      handed the list, for the boards and their scripts. A file that is not in it is asked for by its name alone */
   window.__tpFiles = {
-    'project/App.dc.html': '7dccc297d1',
+    'project/App.dc.html': '586b799340',
     'project/Build.dc.html': '842b023543',
     'project/Catch.dc.html': 'd86250bbf8',
-    'project/Check.dc.html': '6bb207b11d',
-    'project/Day.dc.html': 'e4f463613a',
+    'project/Check.dc.html': '928ca2b006',
+    'project/Day.dc.html': 'ddb341e51a',
     'project/Grade.dc.html': '7f3da0b39a',
-    'project/Grownups.dc.html': '54e2aaa4c4',
+    'project/Grownups.dc.html': '3f66eb09ba',
     'project/Home.dc.html': '7e85835414',
     'project/House.dc.html': '1016eb9ed1',
-    'project/Jars.dc.html': 'cd2edbc6ee',
+    'project/Jars.dc.html': '545c6732a5',
     'project/Letters.dc.html': '6b02979af8',
     'project/Main.dc.html': '642596adbe',
     'project/Make.dc.html': 'cd8f3b284f',
-    'project/Map.dc.html': '071dbeadc7',
-    'project/Mborevi.dc.html': '50c702f445',
+    'project/Map.dc.html': '53a98d380b',
+    'project/Mborevi.dc.html': 'e6312533d6',
     'project/Meet.dc.html': 'ff5eb8d4c5',
     'project/Order.dc.html': 'd7ce80e0fe',
     'project/Pairs.dc.html': 'c95b6aeb00',
-    'project/Pick.dc.html': '23edd1117e',
+    'project/Pick.dc.html': '0bd257bfe5',
     'project/Players.dc.html': '196507eb0e',
     'project/Ready.dc.html': '6b59a6f245',
     'project/Say.dc.html': 'f717252c16',
-    'project/Scene.dc.html': 'e0a0e53a70',
+    'project/Scene.dc.html': '12061cd95e',
     'project/Shine.dc.html': '7f5f7c5d89',
     'project/Sky.dc.html': '7cee792c0a',
-    'project/Story.dc.html': 'c0fe47d4ce',
-    'project/Tonight.dc.html': '6ea697b349',
-    'project/Welcome.dc.html': 'e06f59daea',
+    'project/Stars.dc.html': '2871e6a9ff',
+    'project/Story.dc.html': '5bba933fc0',
+    'project/Tonight.dc.html': '651cbaa665',
+    'project/Welcome.dc.html': 'e163d687a3',
+    'project/Why.dc.html': '899d7aa8eb',
     'project/Words.dc.html': 'fcd9a97ee7',
     'project/YesNo.dc.html': '487808988b',
-    'project/tp-course.js': 'e0bee4f6c1',
-    'project/tp-grades.js': '33c04a98f4',
-    'project/tp-pics.js': 'a30a305321',
-    'project/tp-sky.js': '53c551a285',
-    'project/tp-sound.js': 'ec611b68bf',
-    'runtime/dc.js': 'f1af6aaecd',
+    'project/tp-course.js': '58efaed0f4',
+    'project/tp-grades.js': '4d0ce0b359',
+    'project/tp-pics.js': '457e556209',
+    'project/tp-sky.js': '71dfadf967',
+    'project/tp-sound.js': '64e02d20b3',
+    'runtime/dc.js': '08340c00d0',
     'runtime/fonts/fonts.css': 'f0ff2f6287'
   };
   function versioned(file) { var v = (window.__tpFiles || {})[file]; return v ? file + '?v=' + v : file; }
@@ -820,10 +822,12 @@
     }
     /* a link between boards opens the app again; the fonts come from this site, not from Google; a screen that keeps
        failing at once may be broken by what is kept: the page can then offer to open the app without it, which sets it
-       aside until the app has changed; and a screen that had to wait for its board is fitted once it shows (and takes
-       no hasty tap: seen, below) */
+       aside until the app has changed; a screen that had to wait for its board is fitted once it shows (and takes no
+       hasty tap: seen, below); and one whose board is an older copy that lacks what the night asks for waits too
+       (tpCourse.fits) */
     DC.configure({ files: window.__tpFiles, also: [runtimeText], down: lineDown, boardLinks: 'app',
       later: LATER.map(file), drawn: function (seen) { if (showing) shows(showing[0], showing[1]); if (seen) cameLate(); },
+      fits: function (name, props) { var C = window.tpCourse; return !C || !C.fits || C.fits(name, props && props.app); },
       fonts: { 'https://fonts.googleapis.com/css2': versioned('runtime/fonts/fonts.css') },
       startOver: function () { if (window.tpCourse) window.tpCourse.forget(); } });
     /* the child's progress is kept in this browser under this name (see tpCourse.store): nothing is sent anywhere.

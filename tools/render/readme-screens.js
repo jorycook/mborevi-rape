@@ -22,11 +22,15 @@ const APP = `(() => { const el = document.getElementById('frame'), k = Object.ke
     const s = n.stateNode; if (s && s.act && s.state && typeof s.state.screen === 'string') return s;
     if (n.child) stack.push(n.child); if (n.sibling) stack.push(n.sibling); }
   return null; })()`;
+/* the star game's board: which question it is at (q), and whether the bird is awake */
+const STARS = APP.replace("s.act && s.state && typeof s.state.screen === 'string'", "s.state && 'waking' in s.state");
 
 /* The screens. at: the night opened (all before it played) and its game; or a screen of the app. then: what is done on
    it: «next» (Upéi, once it answers), «lit» (the same, only waited for: it bounces then for a moment), a tap on a
-   button by its name, or a wait in ms (longer where a phrase would end just as the picture is taken) */
-const next = 'next', lit = 'lit';
+   button by its name, «found» (in the star game: the next part of the bird, tapped on its star once it is asked for),
+   «woken» (the bird awake, and its first question there), or a wait in ms (longer where a phrase would end just as the
+   picture is taken) */
+const next = 'next', lit = 'lit', found = 'found', woken = 'woken';
 const UPEI = '#frame :is(a, button):has-text("Upéi"):not([aria-disabled="true"])';
 const SHEETS = {
   app: [
@@ -37,16 +41,16 @@ const SHEETS = {
     { name: 'sky', at: 'g2u03n1', screen: 'Sky', then: [1200] }
   ],
   games: [
-    { name: 'letters', at: 'g1u02n1', game: 'letters', then: [900] },
     { name: 'catch', at: 'g1u05n2', game: 'catch', then: [900] },
     { name: 'pairs', at: 'g1u07n2', game: 'pairs', then: [900, /^Carta/, 900] },
-    { name: 'yesno', at: 'g1u03n3', game: 'yesno', then: [900] },
     { name: 'build', at: 'g2u02n1', game: 'build', then: [900] },
     { name: 'song', at: 'g2u06n3', game: 'song', then: [900] },
     { name: 'house', at: 'g3u01n2', game: 'house', then: [1500] },
     { name: 'make', at: 'g3u02n3', game: 'make', then: [1500] },
     { name: 'jars', at: 'g3u03n1', game: 'jars', then: [1500] },
-    { name: 'day', at: 'g3u04n2', game: 'day', then: [1500] }
+    { name: 'day', at: 'g3u04n2', game: 'day', then: [1500] },
+    { name: 'why', at: 'g3u05n1', game: 'why', then: [1500] },
+    { name: 'stars', at: 'g3u05n3', game: 'stars', then: [900, found, found, found, found, found, woken, 2600] }
   ]
 };
 
@@ -75,10 +79,18 @@ const SHEETS = {
         await p.evaluate(`((app) => app.act.${s.game ? `open(${JSON.stringify(s.at)}, ${JSON.stringify(s.game)})` : `go(${JSON.stringify(s.screen)})`})(${APP})`);
       }
       await p.waitForTimeout(700);
+      let parts = 0;
       for (const what of s.then || []) {
         if (typeof what === 'number') await p.waitForTimeout(what);
         else if (what === lit) await p.locator(UPEI).first().waitFor();
         else if (what === next) { await p.locator(UPEI).first().click(); await p.waitForTimeout(700); }
+        else if (what === found) {
+          const part = await p.evaluate(([id, k]) => window.tpCourse.starsPlan(window.tpCourse.session(id), id + 'stars').asks[k].word.es, [s.at, parts]);
+          await p.waitForFunction(`((s) => s && s.state.q === ${parts++} && !s.state.right)(${STARS})`);
+          await p.waitForTimeout(900); /* (a tap in a question's first moment is no answer: tpCourse.hasty) */
+          await p.locator(`#frame button[aria-label^="Estrella: ${part}"]`).click();
+        }
+        else if (what === woken) await p.waitForFunction(`((s) => s && s.state.awake && s.state.q === ${parts} && !s.state.right)(${STARS})`);
         else await p.getByRole('button', { name: what }).first().click();
       }
       return (await p.screenshot()).toString('base64');

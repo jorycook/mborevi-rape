@@ -204,7 +204,13 @@ const OTHERWISE = [
   ["ñe'ẽ", 'palabra, idioma', 'palabra, lengua', '«lengua» is the tongue too, which has another word'],
   ['Tesa', 'Ojos', 'ojo', 'a child points at both, and Guarani needs no plural'],
   ['pypore', 'huellas', 'huella', 'the monkey sees many'],
-  ['Akaru pyhare.', 'Ceno a la noche.', 'Ceno', 'the day asks when, and the sentence says it']
+  ['Akaru pyhare.', 'Ceno a la noche.', 'Ceno', 'the day asks when, and the sentence says it'],
+  ["ka'a", 'la yerba mate', 'yerba mate (la planta)', 'the card of the legend\'s question is short: its picture is the plant'],
+  ['Okyhyjégui.', 'Porque tienen miedo.', 'Porque tiene miedo.', 'the stars are many, and Guarani says it with the same word'],
+  ["Ikane'õgui.", 'Porque están cansadas.', 'Porque está cansado.', 'the stars again'],
+  ["Vare'águi.", 'Porque tienen hambre.', 'Porque tiene hambre.', 'the stars again'],
+  ["ovy'a", 'está contenta', 'está contento', 'of the Moon'],
+  ['ipochy', 'está enojada', 'está enojado', 'of the Moon']
 ];
 {
   const PAGE = 'voces/clips.json', there = {}, met = new Set();

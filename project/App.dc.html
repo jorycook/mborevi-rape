@@ -107,6 +107,14 @@ a[style*="width: 64px"][style*="margin: -"]:focus-visible,button[style*="width: 
 @keyframes tp-lid-m{0%,100%{transform:none}16%,68%{transform:translate(-62px,18px) rotate(-64deg)}84%{transform:rotate(-4deg)}}
 @keyframes tp-rise-a{0%{transform:translateY(90px) scale(.5);opacity:0}65%{transform:translateY(-6px) scale(1.04);opacity:1}100%{transform:none;opacity:1}}
 @keyframes tp-rise-b{0%{transform:translateY(90px) scale(.5);opacity:0}65%{transform:translateY(-6px) scale(1.04);opacity:1}100%{transform:none;opacity:1}}
+@keyframes tp-nod{0%,100%{transform:none}25%{transform:rotate(16deg)}50%{transform:rotate(-6deg)}75%{transform:rotate(14deg)}}
+@keyframes tp-stretch{0%,100%{transform:none}35%,65%{transform:rotate(-3deg) scale(1.02,1.13)}}
+@keyframes tp-lift{0%,100%{transform:none}20%,60%{transform:rotate(34deg) scaleY(1.12)}40%{transform:rotate(-4deg)}80%{transform:rotate(-3deg)}}
+@keyframes tp-wag{0%,100%{transform:none}20%,60%{transform:rotate(18deg)}40%{transform:rotate(-10deg)}80%{transform:rotate(-6deg)}}
+@keyframes tp-kick{0%,100%{transform:none}30%{transform:rotate(-34deg)}60%{transform:rotate(8deg)}}
+@keyframes tp-paw{0%,100%{transform:none}25%,65%{transform:translateY(-4px) rotate(16deg)}45%{transform:rotate(-8deg)}}
+@keyframes tp-wake{0%,100%{transform:none}30%{transform:translateY(-6px) scale(1.03)}55%{transform:translateY(1px) scale(1.02,.97)}}
+@keyframes tp-hold{0%,100%{transform:none}50%{transform:scale(1.9)}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
@@ -134,6 +142,8 @@ a[style*="width: 64px"][style*="margin: -"]:focus-visible,button[style*="width: 
 <sc-if value="{{ at.Make }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Make" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Jars }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Jars" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Day }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Day" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
+<sc-if value="{{ at.Stars }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Stars" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
+<sc-if value="{{ at.Why }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Why" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.YesNo }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="YesNo" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Catch }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Catch" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
 <sc-if value="{{ at.Check }}" hint-placeholder-val="{{ false }}"><div ref="{{ screenRef }}" tabindex="-1" style="outline: none; animation: {{ enter }}"><dc-import name="Check" app="{{ app }}" act="{{ act }}" hint-size="390px,844px"></dc-import></div></sc-if>
@@ -169,7 +179,7 @@ a[style*="width: 64px"][style*="margin: -"]:focus-visible,button[style*="width: 
      answers by itself asked to keep them;
    - a grade's voice file that fails, or comes after all, has the open screen drawn again (tpCourse.lost).
    On the canvas none of this happens. */
-const SCREENS = ['Welcome', 'Grade', 'Home', 'Ready', 'Players', 'Main', 'Tonight', 'Sky', 'Grownups', 'Words', 'Meet', 'Pick', 'Pairs', 'Build', 'Say', 'Letters', 'Story', 'Order', 'House', 'Map', 'Make', 'Jars', 'Day', 'YesNo', 'Catch', 'Check', 'Shine'];
+const SCREENS = ['Welcome', 'Grade', 'Home', 'Ready', 'Players', 'Main', 'Tonight', 'Sky', 'Grownups', 'Words', 'Meet', 'Pick', 'Pairs', 'Build', 'Say', 'Letters', 'Story', 'Order', 'House', 'Map', 'Make', 'Jars', 'Day', 'Stars', 'Why', 'YesNo', 'Catch', 'Check', 'Shine'];
 /* how many steps back a state has before the path or the first screen (tpCourse.depth); the big star has one more, so
    that Back on its end lights it and stops on Shine (as its close button does), not on the path */
 function depthOf(st) { return window.tpCourse.depth(st); }

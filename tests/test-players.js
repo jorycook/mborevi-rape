@@ -2322,7 +2322,7 @@ if (had) {
 /* beside an App with no board to ask who plays (a phone's copy of that one file from before): the first child */
 {
   const ph = three(), keep = [2, 3].map((n) => ph.kept[at(n)]).concat(ph.kept[LIST]);
-  const pg = open(ph, { screens: ['Welcome', 'Grade', 'Home', 'Ready', 'Main', 'Sky', 'Tonight', 'Grownups', 'Words', 'Meet', 'Pick', 'Pairs', 'Build', 'Say', 'Letters', 'Story', 'Order', 'YesNo', 'Catch', 'House', 'Jars', 'Day', 'Map', 'Make', 'Check', 'Shine'] });
+  const pg = open(ph, { screens: ['Welcome', 'Grade', 'Home', 'Ready', 'Main', 'Sky', 'Tonight', 'Grownups', 'Words', 'Meet', 'Pick', 'Pairs', 'Build', 'Say', 'Letters', 'Story', 'Order', 'YesNo', 'Catch', 'House', 'Jars', 'Day', 'Stars', 'Why', 'Map', 'Make', 'Check', 'Shine'] });
   check('an App without the board: the first child plays, as with one', where(pg) === 'Main 1 g1' && pg.view().players === null && !pg.board('Main').who.on && !pg.board('Grownups').who.on, where(pg));
   pg.night(); pg.act.save({ voice: false });
   check('…and nothing else is written', JSON.stringify([2, 3].map((n) => ph.kept[at(n)]).concat(ph.kept[LIST])) === JSON.stringify(keep) && Object.keys(ph.rec(1).checks.g1).length === 1, ph.keys());

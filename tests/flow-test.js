@@ -107,6 +107,10 @@ function playGame(scr) {
     else if (scr === 'Jars') { (r.v.jars || []).forEach((o) => { tick(); o.pick(); }); flush(); }
     /* the day: every part of it tapped */
     else if (scr === 'Day') { (r.v.times || []).forEach((o) => { tick(); o.pick(); }); flush(); }
+    /* the rhea in the sky: every one of its stars tapped */
+    else if (scr === 'Stars') { (r.v.stars || []).forEach((o) => { tick(); o.pick(); }); flush(); }
+    /* why: every reason tapped */
+    else if (scr === 'Why') { (r.v.whys || []).forEach((o) => { tick(); o.pick(); }); flush(); }
     /* the tales' map: every answer of the question tapped (a miss sends to the page that tells it) */
     else if (scr === 'Map') { (r.v.options || []).forEach((o) => { tick(); o.pick(); }); flush(); }
     /* the story to make: a card for each of its four choices, then each page told, by Mborevi'i and by the child */

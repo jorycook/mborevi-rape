@@ -176,17 +176,18 @@ body{margin:0}
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"pose":{"editor":"enum","options":["stand","walk","happy","oops","sleep","listen","cheer"],"default":"stand"},"size":{"editor":"int","min":40,"max":800,"default":420,"unit":"px"},"flip":{"editor":"boolean","default":false},"talk":{"editor":"boolean","default":false},"$preview":{"width":420,"height":340}}'>
+<script type="text/x-dc" data-dc-script data-props='{"pose":{"editor":"enum","options":["stand","walk","happy","oops","sleep","listen","cheer","rest"],"default":"stand"},"size":{"editor":"int","min":40,"max":800,"default":420,"unit":"px"},"flip":{"editor":"boolean","default":false},"talk":{"editor":"boolean","default":false},"$preview":{"width":420,"height":340}}'>
 /* Mborevi'i, the baby tapir: one drawing with every pose's parts, each part shown or hidden by its opacity.
-   Poses: stand, walk (the legs swing, only then), happy, oops, sleep, listen and cheer. size is the width in px (the
-   height follows, 210 by 170); flip turns it to face left; talk (true while a word of his plays) moves his mouth.
+   Poses: stand, walk (the legs swing, only then), happy, oops, sleep, listen, cheer and rest (lying down, awake). size
+   is the width in px (the height follows, 210 by 170); flip turns it to face left; talk (true while a word of his
+   plays) moves his mouth.
    He shows what happened before any text does: when the pose changes he hops (happy), hops twice (cheer), flinches
    (oops) or perks up (listen), once, on a wrapper whose origin is at his feet (inside the flip, so a flinch is always
    backwards). Never when he first appears, so the brand sheets stay still. Standing or walking he blinks now and then.
    The motion is the importer's keyframes (tp-legA/B, tp-blink, tp-talk-a/b, tp-hop-a/b, tp-hop2-a/b, tp-recoil-a/b,
    tp-perk-a/b); with reduced motion none runs and the poses still switch.
    Baby tapirs have cream stripes and spots, like a sky full of stars; the star on the ear is the one it carries. */
-const POSES = ['stand', 'walk', 'happy', 'oops', 'sleep', 'listen', 'cheer'];
+const POSES = ['stand', 'walk', 'happy', 'oops', 'sleep', 'listen', 'cheer', 'rest'];
 const LABEL = {
 stand: "Mborevi'i, el tapir bebé",
 walk: "Mborevi'i camina",
@@ -194,7 +195,8 @@ happy: "Mborevi'i salta de contento",
 oops: "Mborevi'i se sorprende",
 sleep: "Mborevi'i duerme",
 listen: "Mborevi'i escucha",
-cheer: "Mborevi'i festeja"
+cheer: "Mborevi'i festeja",
+rest: "Mborevi'i está acostado, despierto"
 };
 /* each pose's reaction: its keyframes (an a/b pair, alternated so that the next one starts again) and its timing */
 const REACT = {
@@ -228,8 +230,8 @@ const pose = poseOf(this.props.pose);
 const size = Number(this.props.size) || 420;
 const flip = this.props.flip === true || this.props.flip === 'true';
 const talk = this.props.talk === true || this.props.talk === 'true';
-const legs = { stand: 'stand', walk: 'walk', happy: 'jump', cheer: 'jump', oops: 'stand', listen: 'stand', sleep: 'fold' }[pose];
-const eye = { sleep: 'eyeClosed', happy: 'eyeHappy', cheer: 'eyeHappy', oops: 'eyeWide', listen: 'eyeUp' }[pose] || 'eyeOpen';
+const legs = { stand: 'stand', walk: 'walk', happy: 'jump', cheer: 'jump', oops: 'stand', listen: 'stand', sleep: 'fold', rest: 'fold' }[pose];
+const eye = { sleep: 'eyeClosed', happy: 'eyeHappy', cheer: 'eyeHappy', oops: 'eyeWide', listen: 'eyeUp', rest: 'eyeUp' }[pose] || 'eyeOpen';
 /* talking, the open mouth and the smile take turns (the open one alone where motion is reduced) */
 const mouth = talk ? 'mOpen' : { happy: 'mOpen', cheer: 'mOpen', oops: 'mO', sleep: 'mSleep' }[pose] || 'mSmile';
 const o = { stand: 0, walk: 0, jump: 0, fold: 0, eyeOpen: 0, eyeClosed: 0, eyeHappy: 0, eyeWide: 0, eyeUp: 0, mSmile: 0, mOpen: 0, mO: 0, mSleep: 0, sweat: 0, zzz: 0, sparks: 0, sound: 0 };
@@ -244,7 +246,7 @@ const walk = pose === 'walk';
 return {
 o,
 lift: legs === 'jump' ? 'translate(0 -10)' : legs === 'fold' ? 'translate(0 8)' : 'translate(0 0)',
-earT: pose === 'listen' ? 'rotate(-6 132 54)' : pose === 'oops' ? 'rotate(-40 132 54)' : 'rotate(-24 132 54)',
+earT: pose === 'listen' || pose === 'rest' ? 'rotate(-6 132 54)' : pose === 'oops' ? 'rotate(-40 132 54)' : 'rotate(-24 132 54)',
 clipId: this.uid,
 clipUrl: 'url(#' + this.uid + ')',
 shadowY: legs === 'fold' ? 138 : 151,

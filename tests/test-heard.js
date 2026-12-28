@@ -10,7 +10,7 @@
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 const K = require('./child.js');
 const { C, TRACKS, open, pass, hand } = K;
-const { PLAYERS, SCREEN, roundOf } = require('./answers.js');
+const { PLAYERS, SCREEN, roundOf, MOMENT } = require('./answers.js');
 const problems = [];
 const check = (what, ok, got) => { if (!ok && problems.length < 60) problems.push(what + (got === undefined ? '' : ': ' + (typeof got === 'string' ? got : JSON.stringify(got)))); return !!ok; };
 const steps = K.steps();
@@ -35,7 +35,7 @@ const play = ([s, t, game], salt) => {
     if (w) { hand(700); w(); v = pass(b, 7500); }
     const r = right(v);
     if (!r) break;
-    hand(700); r(); v = pass(b, 7500);
+    hand(700); r(); v = pass(b, 7500 + (MOMENT[game] || 0));
   }
   taps += n;
   check(where + ': over', v.finished && n > 1, roundOf(v));
@@ -44,7 +44,7 @@ const play = ([s, t, game], salt) => {
 };
 K.lasts('real');
 let longest = ['', 0];
-steps.forEach((s) => (s.kind === 'night' ? s.data.words.concat(s.data.steps || [], s.data.sentences || [], s.data.day || []) : []).forEach((w) => { const k = 'w:' + C.fold(w.gn), ms = K.S.ms(k); if (ms > longest[1]) longest = [w.gn, ms]; }));
+steps.forEach((s) => (s.kind === 'night' ? s.data.words.concat(s.data.steps || [], s.data.sentences || [], s.data.day || [], s.data.stars || [], s.data.whys || []) : []).forEach((w) => { const k = 'w:' + C.fold(w.gn), ms = K.S.ms(k); if (ms > longest[1]) longest = [w.gn, ms]; }));
 check('the clips are as long as they are in the app', longest[1] > 2000 && longest[1] < 3200, longest);
 plays.forEach((x) => play(x, 'h'));
 const all = taps;

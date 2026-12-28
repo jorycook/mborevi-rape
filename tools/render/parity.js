@@ -1,9 +1,9 @@
 // Renders every board twice, with the design canvas's runtime (project/X.dc.html, which loads project/support.js; only
 // present locally) and with this repo's runtime (runtime/board.html?b=X.dc.html), and writes both screenshots plus a
 // pixel diff report (tools/render/parity_diff.py). Usage: node tools/render/parity.js [Board.dc.html ...]
-// Then, for the boards named (all when none is), the new screens of 2.º grado's unit 6, of 3.º grado's units 1 to 4 and
+// Then, for the boards named (all when none is), the new screens of 2.º grado's unit 6, of 3.º grado's units 1 to 5 and
 // of the words a night opens with: each board showing that step (window.__tpSample: tpCourse.sampleOf, with that
-// grade's voice file), after the same taps on both runtimes (U6, G3, G3B and G3C below).
+// grade's voice file), after the same taps on both runtimes (U6, G3, G3B, G3C and G3D below).
 // Needs a server on 8766 at the repository root: python3 -m http.server 8766 (or BASE=http://127.0.0.1:<port>/)
 // Exits with code 1 when a board throws on this repo's runtime (the report keeps each error).
 const { chromium } = require('playwright');
@@ -82,6 +82,18 @@ const G3C = [
   ['Say.dc.html', { id: 'g3u03n3', game: 'say', track: 'L2' }, ['two', 'hear', 'next', 'two-2']],
   ['Check.dc.html', { id: 'g3u04c', track: 'L2' }, ['day-1', 'answer', 'day-2', 'answer', 'day-3', 'answer', 'day-4', 'answer', 'day-5']]
 ];
+/* 3.º grado's fifth unit: a legend told, its guess, why somebody does something, the map with why and how someone feels,
+   the parts of the rhea and its stars, and the big star that asks why */
+const G3D = [
+  ['Story.dc.html', { id: 'g3u05n1', game: 'tale', track: 'L2' }, ['legend-1', 'turn', 'turn', 'turn', 'legend-4', 'turn', 'turn', 'legend-guess', 'choose', 'turn', 'legend-6']],
+  ['Why.dc.html', { id: 'g3u05n1', game: 'why', track: 'L2' }, ['why-1', 'answer', 'why-2', 'answer', 'why-3']],
+  ['Why.dc.html', { id: 'g3u05n1', game: 'why', track: 'L1', voice: false }, ['why-off']],
+  ['Map.dc.html', { id: 'g3u05n2', game: 'wh', track: 'L2' }, ['legend-1', 'answer', 'legend-2', 'answer', 'legend-3', 'answer', 'legend-4']],
+  ['Meet.dc.html', { id: 'g3u05n3', track: 'L2' }, ['parts-1', 'next', 'parts-2']],
+  ['Stars.dc.html', { id: 'g3u05n3', game: 'stars', track: 'L2' }, ['stars-1', 'answer', 'stars-2']],
+  ['Stars.dc.html', { id: 'g3u05n3', game: 'stars', track: 'BI', voice: false }, ['stars-off']],
+  ['Check.dc.html', { id: 'g3u05c', track: 'L2' }, ['legends-1', 'answer', 'legends-2', 'answer', 'legends-3', 'answer', 'legends-4', 'answer', 'legends-5']]
+];
 /* where a round or a question is: the label of the dots in the header («Ronda 2 de 4», «Pregunta 3 de 5», «Cuento 1 de
    2, pregunta 2 de 4», «Parte 1 de 3: inventar, pregunta 2 de 4», «Luciérnaga 2 de 8», «Oración 2 de 6», «Palabra 2 de
    8») */
@@ -119,7 +131,7 @@ async function act(p, step, errors) {
       const kinds = ['button[aria-label^="Dibujo:"]', 'button[aria-label^="Frasco"]', 'button[aria-disabled][aria-label*="\\2c  a la "]', 'button[aria-disabled][aria-label^="Letra "]'];
       let card = 'button[aria-disabled][aria-label*=": "]';
       for (const k of kinds) if (await p.locator(k).count()) { card = k; break; }
-      for (let k = 0; k < 4; k++) {
+      for (let k = 0; k < 6; k++) {
         await enabled(card).first().click({ timeout: 3000 });
         await p.waitForTimeout(400);
         const left = await enabled(card).count();
@@ -172,7 +184,7 @@ async function act(p, step, errors) {
     if (only.length && !only.includes(name)) continue;
     await both(name, canvas.boards[name]);
   }
-  for (const [name, sample, steps] of U6.concat(G3, G3B, G3C)) {
+  for (const [name, sample, steps] of U6.concat(G3, G3B, G3C, G3D)) {
     if (only.length && !only.includes(name)) continue;
     await both(name, canvas.boards[name], sample, steps);
   }

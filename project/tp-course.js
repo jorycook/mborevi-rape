@@ -298,26 +298,28 @@
   };
 
   /* Words that come back. A night not begun yet opens with a few of the grade's words from nights played before
-     («Nemandu'ápa?», ¿te acordás?): C.RECALL.most of them, asked one after another in Pick (the game recall, which is
-     none of the night's three: it gives no star, and its end is the night's first game; closed, it does not come again
-     for that night on this visit). C.recallWords picks them: C.RECALL.missed of the words to go over (the latest missed
-     first), then those of a night at least C.RECALL.after nights back that have not come back since (asked again too
-     soon, a word is only repeated), then the rest, always the one asked longest ago first. By ear only words that can
-     be heard; never one that the night teaches too, nor its picture, which come next anyway; one word for each picture;
-     no picture of where a thing is (the place game's: it is told only beside the same things placed otherwise); none at
-     all with fewer than C.RECALL.least.
+     («Nemandu'ápa?», ¿te acordás?): three of them, and from 3.º grado on, whose nights teach five or six words, five
+     (C.recallMost: with three, one word in five would never be asked again), one after another in Pick (the game
+     recall, which is none of the night's three: it gives no star, and its end is the night's first game; closed, it
+     does not come again for that night on this visit). C.recallWords picks them: C.RECALL.missed of the words to go
+     over (the latest missed first), then those of a night at least C.RECALL.after nights back that have not come back
+     since (asked again too soon, a word is only repeated), then the rest, always the one asked longest ago first. By
+     ear only words that can be heard; never one that the night teaches too, nor its picture, which come next anyway;
+     one word for each picture; no picture of where a thing is (the place game's: it is told only beside the same things
+     placed otherwise); none at all with fewer than C.RECALL.least.
      A grade's last words would never come back, with no nights left after them: so the next grade's warm-ups begin with
-     one of them each (left, below: the words of the last two units of the grade before, if they were played and have not
-     come back since, or were missed), the first nights' with as many as the new grade is short of. Such a word (of: its
-     grade) is read, for its clip is in the other grade's voice file; by ear it is asked only while that file is here.
-     It is kept in its own grade's record (act.tried's third).
+     one of them each (left, below: the words of the last two units of the grade before, if they were played and have
+     not come back since, or were missed), the first nights' with as many as the new grade is short of. Such a word (of:
+     its grade) is read, for its clip is in the other grade's voice file; by ear it is asked only while that file is
+     here. It is kept in its own grade's record (act.tried's third).
      state.asked keeps by grade the words asked, folded as the clips' keys are, in the order they were last asked (the
      latest last), each with how many times it has come back since its own night: in the recall, the big star or a night
      played again (act.tried). A night's own words go in as it ends, with none. A word not in it is from before it was
      kept: asked longer ago than any that is, the earliest night's first.
      C.asked: the record after these words (back: they came back); C.longAgo: a grade's words, the one asked longest ago
      first */
-  C.RECALL = { gn: "Nemandu'ápa?", es: '¿Te acordás?', screen: 'Pick', most: 3, least: 2, missed: 2, after: 6 };
+  C.RECALL = { gn: "Nemandu'ápa?", es: '¿Te acordás?', screen: 'Pick', most: 3, many: 5, least: 2, missed: 2, after: 6 };
+  C.recallMost = function (g) { return ORDER.indexOf(g) >= ORDER.indexOf('g3') ? C.RECALL.many : C.RECALL.most; };
   C.ASKED = 400;
   C.asked = function (asked, g, words, back) {
     var was = (asked || {})[g] || {}, now = {}, add = [];
@@ -380,12 +382,12 @@
     var take = function (list, most) {
       list.forEach(function (w) { if (out.length < most && out.indexOf(w) < 0 && !shown[w.picKey]) { shown[w.picKey] = 1; out.push(w); } });
     };
-    var before = left(state, s, oral, mine);
+    var before = left(state, s, oral, mine), most = C.recallMost(g);
     take(before, 1);
     take(pool.filter(at).sort(function (a, b) { return at(b) - at(a); }), out.length + C.RECALL.missed);
-    take(rest.filter(due), C.RECALL.most);
-    take(rest, C.RECALL.most);
-    take(before, C.RECALL.most);
+    take(rest.filter(due), most);
+    take(rest, most);
+    take(before, most);
     return out.length < C.RECALL.least ? [] : out;
   }
   C.longAgo = longAgo;
@@ -461,7 +463,13 @@
     /* 3.º grado's day (unit 4, «Ára ha ára»; the MEC's «actividades que realiza durante el día: a la mañana, a la tarde
        y a la noche»; docs/g3-unit4-check.json). day, a board of its own: a sentence says what is done and when, and the
        sun crosses the sky to the hour the child sends it to */
-    day: { gn: "Ko'ẽ guive pyhare peve", es: 'De la mañana a la noche', screen: 'Day', skill: 'ahendu', pic: 'g:day' }
+    day: { gn: "Ko'ẽ guive pyhare peve", es: 'De la mañana a la noche', screen: 'Day', skill: 'ahendu', pic: 'g:day' },
+    /* 3.º grado's legends (unit 5, «Mombe'upy»; the MEC's «leyendas»; docs/g3-unit5-check.json). stars, a board of
+       its own: where is its wing, its foot? The child finds the star of each part of the rhea of the Guarani sky, until
+       the bird is awake. why, another: somebody does something (the mouse hides), and the child says why: tired, hungry
+       or afraid (the MEC's «relaciones de causa y efecto») */
+    why: { gn: "Mba'érepa?", es: '¿Por qué?', screen: 'Why', skill: 'ahendu', pic: 'g:why' },
+    stars: { gn: 'Ñandu Guasu', es: 'El ñandú de estrellas', screen: 'Stars', skill: 'ahendu', pic: 'g:stars' }
   };
   /* the four abilities of the MEC programs, said the way a child says them */
   C.SKILLS = {
@@ -478,14 +486,22 @@
   };
   C.GAMES = GAMES;
   /* what is said as a game's last scene ends, after the star's own line, where that scene has one: the fireflies' sky,
-     the house as the day is over (Jars, Day; their clips are in the voice of the grade that plays them) */
+     the house as the day is over, the rhea who bends down to the water (first) and whose head the Southern Cross holds,
+     Mborevi'i who is tired too (Jars, Day, Stars, Why; their clips are in the voice of the grade that plays them) */
   C.GAME_END = {
     jars: { gn: 'Yvága henyhẽ muãgui!', es: '¡El cielo se llenó de luciérnagas!' },
-    day: { gn: 'Tandepyhare porãite!', es: '¡Que tengas buenas noches!' }
+    day: { gn: 'Tandepyhare porãite!', es: '¡Que tengas buenas noches!' },
+    stars: { gn: 'Irundy mbyja ojoko iñakã!', es: '¡Cuatro estrellas le sostienen la cabeza!',
+      first: { gn: "Hoy'use! Hoy'upase opaite y!", es: '¡Tiene sed! ¡Quiere tomarse toda el agua!' } },
+    why: { gn: "Che avei chekane'õma!", es: '¡Yo también ya estoy cansado!' }
   };
-  /* a game's name on a night: the place game, on the night that is all orders («Epu'ã, eguapy»), is «Mborevi'i he'i» as
-     the house game is, whose orders it gives, and not «Moõpa?», where is it? */
-  C.nameOf = function (k, s) { return GAMES[k === 'place' && s && s.data && s.data.orders ? 'house' : k]; };
+  /* a game's name on a night: the one the night has for it (names: the map of the legends asks why and how somebody
+     feels, not where nor when), else its own. The place game, on the night that is all orders («Epu'ã, eguapy»), is
+     «Mborevi'i he'i» as the house game is, whose orders it gives, and not «Moõpa?», where is it? */
+  C.nameOf = function (k, s) {
+    var n = (s && s.data) || {}, own = n.names && n.names[k];
+    return own ? Object.assign({}, GAMES[k], own) : GAMES[k === 'place' && n.orders ? 'house' : k];
+  };
   /* is a night played by ear only? Preescolar always; a unit marked to be played by ear on every track (1.º grado's
      first: reading starts after the vowels, its second unit); 1.º grado too for a child with Guarani as second
      language (the alphabet unit still gives that child the vowels' letter game: see its nights' games) */
@@ -1010,7 +1026,7 @@
       else if ((g === 'tale' && !taleOf(s)) || (g === 'wh' && !talesOf(s).length)) list[i] = heard >= 2 ? 'pick' : oral ? 'pairs' : 'read';
       else if (g === 'make' && !makeOf(s)) list[i] = 'say';
       else if ((g === 'use' && usesOf(s, oral).length < 3) || (g === 'house' && turnsOf(s, oral).length < 2)) list[i] = heard >= 2 ? 'pick' : oral ? 'pairs' : 'read';
-      else if ((g === 'jars' && jarsPlan(s, '').asks.length < 4) || (g === 'day' && dayPlan(s, '').asks.length < 4)) list[i] = heard >= 2 ? 'pick' : oral ? 'pairs' : 'read';
+      else if ((g === 'jars' && jarsPlan(s, '').asks.length < 4) || (g === 'day' && dayPlan(s, '').asks.length < 4) || (g === 'stars' && starsPlan(s, '').wake < 5) || (g === 'why' && whysPlan(s, '').asks.length < 4)) list[i] = heard >= 2 ? 'pick' : oral ? 'pairs' : 'read';
       else if (g === 'steps' && stepsOf(s).length < 3) list[i] = 'pairs';
       else if (g === 'sentence' && sentencesOf(s).length < 2) list[i] = buildable >= 2 ? 'build' : 'pairs';
     }
@@ -1032,11 +1048,31 @@
      telling, and lacks those that came since (SINCE); with no App at all (a board on its own, the canvas's frames, the
      tests) every screen is there. The night's game stays the same: its star is kept under its own name (finish), and it
      is there to play again once the new App has come. */
-  var SINCE = ['House', 'Map', 'Make', 'Jars', 'Day'];
+  var SINCE = ['House', 'Map', 'Make', 'Jars', 'Day', 'Stars', 'Why'];
   C.screenOf = function (g, s) {
     var to = (GAMES[g] || {}).screen || 'Tonight';
     if (C.screens ? C.screens.indexOf(to) >= 0 : SINCE.indexOf(to) < 0 || !window.__tpSite) return to;
     return C.heard((s && s.data && s.data.words) || []) >= 2 ? 'Pick' : 'Pairs';
+  };
+  /* Does the board of a screen know all that the night on it asks for? A phone whose visit to a new version was cut
+     short has that version's lessons and, of the boards that come once the app is there, its copies of the one before:
+     a new legend would be told over the pictures of another tale. So the boards that draw or ask what the lessons name
+     say what they know as they are read (knows: Scene its scenes, Map its kinds of question), and while a copy of
+     another version has a part in a screen that lacks something, the page says that the screen has not come yet, and
+     asks for it again (DC.configure({ fits }), index.html). Those from before unit 5 of 3.º grado say nothing, and know
+     the two tales of its unit 2. view: what the screen is drawn from (C.view) */
+  C.knows = {};
+  C.fits = function (name, view) {
+    var s = view && view.step, d = (s && s.data) || {}, scenes = [], kinds = [];
+    var tales = !s ? [] : name === 'Map' ? C.talesOf(s) : name === 'Story' || name === 'Order' ? [C.taleOf(s)] : [];
+    tales.forEach(function (tale) {
+      ((tale && tale.pages) || []).forEach(function (p) { if (typeof p.scene === 'string') scenes.push(p.scene); });
+      if (name === 'Map') kinds = kinds.concat(C.kindsOf(tale));
+    });
+    if (name === 'Why') (d.whys || []).forEach(function (x) { [1, 2, 3].forEach(function (n) { scenes.push(x.scene + ':' + n); }); });
+    var drawn = C.knows.Scene, asked = C.knows.Map || ['who', 'where', 'when', 'what'];
+    return scenes.every(function (x) { return drawn ? drawn.indexOf(x) >= 0 : /^(race|cave):/.test(x); })
+      && kinds.every(function (k) { return asked.indexOf(k) >= 0; });
   };
 
   /* ---------- progress ---------- */
@@ -1129,7 +1165,8 @@
     ["ndeka'aru", 'maitei'], ["ndeka'aru", 'jajotopáta'], ['jajotopáta', "mbo'esyry-1"], ['jajotopáta', 'jaha'], ["mbo'esyry-1", 'jaha'],
     ['porandu', 'nde-réra'], ['porandu', 'jajotopáta'], ['irũ', 'tereguahẽ'], ["mbo'ehao", 'poyvi'],
     ['óga', 'tapỹi'], ['c-hovy', 'y'], ['apáy', "neko'ẽ"], ['apáy', "araka'e", "ko'ág̃a"], ['ake', 'tandepyhare'],
-    ['ajapo-tembiaporã', "ajapova'erã"]];
+    ['ajapo-tembiaporã', "ajapova'erã"], ["chevare'a", "ivare'a"], ["ikane'õ", 'ake'], ['ñandu guasu', 'iñakã'], ['ñandu guasu', 'ijajúra'],
+    ['ñandu guasu', 'ipepo'], ['ñandu guasu', 'huguái'], ['ñandu guasu', 'hetyma'], ['ñandu guasu', 'ipy']];
   /* What else shows the thing asked: beside a word (by its picture's key) none of these is dealt as a wrong picture,
      for the word would be right there too. One way only: the night's picture has stars in it, but a star is a fair
      wrong picture for «pyhare»; rain falls from a cloud, a school is a house, the thumb up is a hand, the tapir also
@@ -1140,7 +1177,9 @@
      hill of the goal and the banks of the stream are open grass, as «ñu» is. A colour's picture is a splash of it, and
      what is mostly of that colour shows it too, the moon «sa'yju», the cloud «morotĩ» (tests/test-engine.js measures
      the pictures): green is «hovy» as well («ka'aguy hovy»), and so is the night; the sun, the chipa and the orange
-     pass for «sa'yju». The squash lies there with a piece of it cut off, and there is a bone in the meat */
+     pass for «sa'yju». The squash lies there with a piece of it cut off, and there is a bone in the meat. Whoever
+     smiles «ovy'a» (all day long, in 3.º grado's fourth unit), who must do the homework may well be tired, sad or
+     cross, and a mother with her child by the hand loves it */
   C.SHOWS = {
     mbyja: ['pyhare', 'pytũ', 'eichu', 'nandupysa', 'mborevirape', 'tandepyhare', 'ake', 'akaru-pyhare', 'n1', 'n2', 'n3', 'n4', 'n5'],
     maitei: ['porandu'], porandu: ['maitei'], guyra: ['ryguasu', 'ype', "urukure'a", 'ñandu guasu'],
@@ -1152,7 +1191,11 @@
     "c-sa'yju": ['jasy', 'mbyja', 'kuarahy', 'pakova', 'haiha', 'avati', 'chipa', 'narã', 'pira', 'jaguarete'],
     'c-hovy': ['guyra', 'pyhare', 'mborevirape', 'n1', 'n2', 'n3', 'n4', 'n5', "neko'ẽ", "mbo'ehára"],
     'c-morotĩ': ['arai', 'kamby', 'ype', 'ryguasu', 'vaka', 'resa', 'baño', 'aranduka@on@apyka'],
-    'pehẽngue': ['andai'], chipa: ['peteĩnte'], mbokaja: ['ñu'], kangue: ["so'o"]
+    'pehẽngue': ['andai'], chipa: ['peteĩnte'], mbokaja: ['ñu'], kangue: ["so'o"],
+    "ovy'a": ['ohayhu', 'memby', 'apáy', "apu'ã", 'ajovahéi', 'arambosa', "aha-mbo'ehaópe", 'añembosarái', 'ajapo-tembiaporã',
+      'aipytyvõ-sýpe', 'ajahu', 'akaru-pyhare', 'aipota-vakapipopo', 'jakaru', 'oñani', 'karréra vosa'],
+    'oñembyasy': ["ivare'a", 'ndaikatúi-aha', 'ndaipotái', "ajapova'erã"], ipochy: ['ndaipotái', "ajapova'erã"], "ikane'õ": ["ajapova'erã"],
+    "ivare'a": ['arambosa', 'akaru-pyhare'], ohayhu: ['memby', 'aipytyvõ-sýpe'], memby: ['aipytyvõ-sýpe']
   };
   /* …and what a picture shows only while nothing lies beside it. Beside an eye, the face is a fair wrong picture for
      «Che resa»; alone on the screen («Ehendu porã»: is it what was said?) it has two eyes, a mouth, ears, and a place
@@ -1178,10 +1221,15 @@
      find the answer, and must hear «Ikatúpa». Never the other way round: beside «Hay'use», the raised hand with a glass
      could be read as «quiero agua» too, and is dealt there not even by chance (C.shows; by picture key: the request's,
      then the wish's). A thing turned on and the same thing turned off (3.º grado's «Emyendy, embogue»), both ways
-     round: a child who catches only «tesape» finds two lamps, and must hear what to do with it */
+     round: a child who catches only «tesape» finds two lamps, and must hear what to do with it. Both ways round, too,
+     two feelings, two parts of the rhea that are next to each other, and the two question words that begin alike (3.º
+     grado's legends): the only face, or the only bird, among the pictures would be found without knowing which */
   C.CONTRAST = { 'ikatu-y': 'y', 'ikatu-karu': 'karu', 'ikatu-ike': 'okẽ', 'ikatu-guapy': 'apyka', 'ikatu-hecha': 'resa',
     'ikatu-nembosarai': 'pelota', 'ikatu-haiha': 'haiha', 'tesape-on': 'tesape-off', 'tesape-off': 'tesape-on',
-    "ta'ãngambyry-on": "ta'ãngambyry-off", "ta'ãngambyry-off": "ta'ãngambyry-on" };
+    "ta'ãngambyry-on": "ta'ãngambyry-off", "ta'ãngambyry-off": "ta'ãngambyry-on",
+    "ikane'õ": "ivare'a", "ivare'a": "ikane'õ", okyhyje: 'oñembyasy', 'oñembyasy': 'okyhyje', "ovy'a": 'ipochy', ipochy: "ovy'a",
+    'iñakã': 'ijajúra', 'ijajúra': 'iñakã', ipepo: 'huguái', 'huguái': 'ipepo', hetyma: 'ipy', ipy: 'hetyma',
+    "mba'érepa": "mba'éicha", "mba'éicha": "mba'érepa" };
   /* does this picture (p, its key) show what is asked (asked, the key of its own) as well? The thing asked leave for
      shows the thing wished; what turns on and off is asked about with both. alone: p is the only picture there */
   C.shows = function (asked, p, alone) {
@@ -1425,11 +1473,73 @@
     return { times: DAY.slice(), asks: C.shuffle(asks, String(seed) + 'hour') };
   }
   C.dayPlan = dayPlan;
-  /* what the big star asks after a line (C.asksOf): what a task needs, what comes next, or when it is done */
+  /* The star game: the rhea of the Guarani sky, whose stars are parts of its body (data.stars: { part, word, gn, es },
+     the star, the night's word for it and the question that asks where it is). All but one are asked first, in a new
+     order for each seed: each lights its star, and the last star lights by itself (wake: how many that takes). Then the
+     bird is awake, and four more are asked, any part each time: the one not asked yet among them, and never one twice
+     running (each lights a star of the Southern Cross, which has four). So whoever keeps off the stars already lit is
+     not right much more often than by chance. credit: who tells its legend, for the end (data.credit) */
+  function starsOf(s) {
+    var n = s && (s.data || s), words = (n && n.words) || [];
+    return ((n && n.stars) || []).map(function (x) {
+      var w = words.filter(function (y) { return y.gn === x.word; })[0];
+      return { part: x.part, word: C.word(w || { gn: x.word, es: '', pic: '' }), ask: said(x) };
+    });
+  }
+  function starsPlan(s, seed) {
+    var all = C.shuffle(starsOf(s), String(seed) + 'stars'), rnd = C.rng(String(seed) + 'again');
+    var first = all.slice(0, -1), last = all[all.length - 1], asks = first.slice(), more = last ? 4 : 0, at = Math.floor(rnd() * more);
+    for (var i = 0; i < more; i++) {
+      var was = asks[asks.length - 1], can = all.filter(function (x) { return x !== was && !(x === last && i !== at) && !(i === at - 1 && x === last); });
+      asks.push(i === at ? last : can[Math.floor(rnd() * can.length)]);
+    }
+    return { asks: asks, wake: first.length, last: last ? last.part : '', credit: (s && (s.data || s).credit) || '' };
+  }
+  C.starsPlan = starsPlan;
+  /* The why game: what somebody does, and the three reasons a night has for it (data.whys: { who, by, gn, es, deed,
+     word, said, scene }: whose picture it is and how Spanish calls it, the deed with its question («Anguja okañy.
+     Mba'érepa?») and the word in it for what is done, the night's word for how that one is («okyhyje»), the reason as
+     it is said («Okyhyjégui.»), and the scene that shows it in three steps (Scene.dc.html: scene + ':1' to ':3')).
+     The reasons stand in the night's order. Whoever does something does one thing for each reason, and is seen alone at
+     first, in one same picture: so that only what is done tells, and that is heard. Six deeds in a play, in a new order
+     for each seed: three for one reason, two for another and one for the third, never the same way for long, as in the
+     day game; and whoever does something comes as often as the others, not twice running. Each: { who, by, scene, word,
+     ask, said, does, whole, a, b, c }: the deed without its question (does), deed and reason in one Spanish sentence
+     (whole), and the deed cut where it says what is done (b), which is marked after a miss */
+  function whysOf(s) {
+    var n = s && (s.data || s), words = (n && n.words) || [];
+    return ((n && n.whys) || []).map(function (x) {
+      var w = words.filter(function (y) { return y.gn === x.word; })[0], t = C.norm(x.gn), i = x.deed ? t.indexOf(C.norm(x.deed)) : -1;
+      var does = { gn: t.replace(/ [^ ]+\?$/, ''), es: x.es.replace(/ ¿[^¿]+\?$/, '') }, why = x.said.es;
+      return { who: x.who, by: x.by || '', scene: x.scene, word: C.word(w || { gn: x.word, es: '', pic: '' }), ask: said(x), said: said(x.said),
+        does: does, whole: does.es.replace(/\.$/, '') + ' ' + why.charAt(0).toLowerCase() + why.slice(1),
+        a: i < 0 ? t : t.slice(0, i), b: i < 0 ? '' : t.slice(i, i + x.deed.length), c: i < 0 ? '' : t.slice(i + x.deed.length) };
+    });
+  }
+  function whysPlan(s, seed) {
+    var all = whysOf(s), n = s && (s.data || s), asks = [], order = [];
+    var words = ((n && n.words) || []).filter(function (w) { return all.some(function (x) { return x.word.gn === C.word(w).gn; }); }).map(function (w) { return C.word(w); });
+    var often = function (x) { return asks.filter(function (a) { return a.who === x.who; }).length; };
+    C.shuffle(words, String(seed) + 'most').forEach(function (w, i) {
+      var can = C.shuffle(all.filter(function (x) { return x.word.gn === w.gn; }), String(seed) + 'deeds' + i);
+      for (var k = 0; k < 3 - i && can.length; k++) {
+        var least = Math.min.apply(null, can.map(often)), x = can.filter(function (y) { return often(y) === least; })[0];
+        asks.push(x); can.splice(can.indexOf(x), 1);
+      }
+    });
+    for (var t = 0; t < 40; t++) {
+      order = C.shuffle(asks, String(seed) + 'why' + (t || ''));
+      if (!order.some(function (x, i) { return i && x.who === order[i - 1].who; })) break;
+    }
+    return { words: words, asks: order };
+  }
+  C.whysPlan = whysPlan;
+  /* what the big star asks after a line (C.asksOf): what a task needs, what comes next, when it is done, or why */
   C.ASK_UI = {
     need: { gn: "Mba'épa reikotevẽ?", es: '¿Qué necesitás?' },
     next: { gn: 'Ha upéi?', es: '¿Y después?' },
-    when: { gn: "Araka'épa?", es: '¿Cuándo?' }
+    when: { gn: "Araka'épa?", es: '¿Cuándo?' },
+    why: { gn: "Mba'érepa?", es: '¿Por qué?' }
   };
   /* the parts of a day as the answers of that question, each with its picture */
   var HOURS = [{ gn: 'pyhareve', es: 'a la mañana', pic: 'ára-pyhareve' }, { gn: "ka'aru", es: 'a la tarde', pic: "ára-ka'aru" },
@@ -1438,8 +1548,10 @@
      the words by how they are written; said: what is said once it is answered, when that is not the line again): those
      of a text; a thing's use, its task heard and the thing to find among the night's others; a step, and the one after
      it to find beside steps already done (so from the third on); what is done in a day, and when; a tale's page, and
-     one of its questions (who, where, when, what), whose answers bring their own pictures. text: whether they are a
-     text's. null for a night with none */
+     one of its questions (C.KINDS), whose answers bring their own pictures; what somebody does, and why (why: such a
+     question; told: the line asks it itself, «Anguja okañy. Mba'érepa?»; does: the line without it). text: whether they
+     are a text's. two: a night with a tale and with reasons, asked about now the one, now the other. null for a night
+     with none */
   C.asksOf = asksOf;
   function asksOf(s) {
     var n = s && (s.data || s), t = C.textOf(s);
@@ -1474,23 +1586,27 @@
         return { line: i, gn: C.ASK_UI.when.gn, es: C.ASK_UI.when.es, right: h[DAY.indexOf(x.when)], foils: h.filter(function (o, k) { return k !== DAY.indexOf(x.when); }) };
       }) };
     }
-    var tale = taleOf(s);
-    if (tale && tale.asks.length) {
-      return { text: false, lines: tale.pages, asks: tale.asks.map(function (a) {
+    var tale = taleOf(s), pages = tale && tale.asks.length ? tale.pages : [], why = whysOf(s);
+    var reasons = whysPlan(s, '').words.map(function (w) { return Object.assign({ key: 'w:' + C.fold(w.gn) }, w); });
+    if (reasons.length < 3) why = [];
+    if (!pages.length && !why.length) return null;
+    return { text: false, two: pages.length > 0 && why.length > 0, lines: pages.concat(why.map(function (x) { return x.ask; })),
+      asks: (pages.length ? tale.asks : []).map(function (a) {
         return { line: a.page - 1, gn: a.gn, es: a.es, right: a.right, foils: a.foils, said: a.said };
-      }) };
-    }
-    return null;
+      }).concat(why.map(function (x, i) {
+        return { line: pages.length + i, why: true, told: true, does: x.does, gn: C.ASK_UI.why.gn, es: C.ASK_UI.why.es, said: { gn: x.said.gn, es: x.whole },
+          right: reasons.filter(function (w) { return w.gn === x.word.gn; })[0], foils: reasons.filter(function (w) { return w.gn !== x.word.gn; }) };
+      })) };
   }
 
   /* ---------- tales (3.º grado unit 2, «Mombe'u») ----------
      A night may carry a tale (data.tale):
-     - id, gn and es (its title), credit (who gathered it, where it is from), pages ({ gn, es, scene }: the scene that
-       Scene.dc.html draws for the page, by its name);
+     - id, gn and es (its title), credit (who gathered it, where it is from), home (what to do with it at home, for its end
+       card, if anything), pages ({ gn, es, scene }: the scene that Scene.dc.html draws for the page, by its name);
      - guess: what the child is asked to foretell after a page (after: its number): the question and two pictures; there
        is no wrong answer (was marks what happens in the end), and see is what Mborevi'i says to it;
-     - asks: its questions, each with wh (who, where, when, what), the page that tells it, the right answer and its
-       foils (each { gn, es, pic }), and said, the whole answer;
+     - asks: its questions, each with wh (one of C.KINDS: who, where, when, what, why, feel), the page that tells it, the
+       right answer and its foils (each { gn, es, pic }), and said, the whole answer;
      - alike: pages whose scenes look alike on a small card (their numbers), never two in a round of the order game.
      C.taleOf gives it with each text's clip ('s:' + id + ':' + page for a page, 'w:' + the folded text for the rest)
      and each picture ready to draw, made once; null for a night with none. C.talesOf: the tales the questions game asks
@@ -1505,7 +1621,7 @@
     /* made once the pictures are there (a board on the canvas may ask before) */
     if (has(TALES, t.id) && TALES[t.id].from === t) return TALES[t.id].tale;
     var g = t.guess;
-    var tale = { id: t.id, gn: C.norm(t.gn || n.gn || ''), es: t.es || n.es || '', credit: t.credit || '', alike: t.alike || [],
+    var tale = { id: t.id, gn: C.norm(t.gn || n.gn || ''), es: t.es || n.es || '', credit: t.credit || '', home: t.home || '', alike: t.alike || [],
       pages: t.pages.map(function (p, i) { return { gn: C.norm(p.gn), es: p.es, scene: p.scene, key: 's:' + t.id + ':' + (i + 1) }; }),
       guess: g ? Object.assign(said(g), { after: g.after, see: said(g.see), options: g.options.map(function (o) { return Object.assign(shown(o), { was: !!o.was }); }) }) : null,
       asks: (t.asks || []).map(function (a) {
@@ -1524,12 +1640,20 @@
     }
     return out;
   }
-  /* The word of the unit that asks each question (who, where, when, what), by its picture: the windows of a tale's map
-     (Map) are named with it. */
-  C.WH = { who: 'máva', where: 'moõ', when: "araka'e", what: "mba'e" };
+  /* The kinds of question asked about a tale, in the order its map (Map) shows them: who, where, when, what (3.º grado's
+     unit 2), why, and how someone feels (its unit 5; the MEC's «relaciones de causa y efecto» and «personajes y su
+     actitud emocional»). A tale asks three or four of them: C.kindsOf. C.whOf: the word that asks each, by its picture,
+     from the unit's nights or the nearest earlier unit of the grade that teaches it; the map's windows are named with
+     it. */
+  C.KINDS = ['who', 'where', 'when', 'what', 'why', 'feel'];
+  C.kindsOf = function (tale) { return C.KINDS.filter(function (k) { return ((tale && tale.asks) || []).some(function (a) { return a.wh === k; }); }).slice(0, 4); };
+  C.WH = { who: 'máva', where: 'moõ', when: "araka'e", what: "mba'e", why: "mba'érepa", feel: "mba'éicha" };
   C.whOf = function (s, wh) {
-    var u = s && C.unit(s.grade, s.unit), found = null;
-    ((u && u.nights) || []).forEach(function (n) { (n.words || []).forEach(function (w) { if (!found && w.pic === C.WH[wh]) found = w; }); });
+    var found = null;
+    for (var n = s ? s.unit : 0; n > 0 && !found; n--) {
+      var u = C.unit(s.grade, n);
+      ((u && u.nights) || []).forEach(function (x) { (x.words || []).forEach(function (w) { if (!found && w.pic === C.WH[wh]) found = w; }); });
+    }
     return C.word(found || { gn: '', es: '', pic: C.WH[wh] });
   };
   /* A story of the child's own (data.make): four questions, each with its pictures to choose from (when, who, where,
@@ -1838,8 +1962,8 @@
     }
     return null;
   };
-  /* A question about a line of a night (C.asksOf: a text's lines, a thing's use, a recipe's step: the line it asks
-     about, the question, gn and es, the word that answers it and the words to choose among): the line heard or read,
+  /* A question about a line of a night (C.asksOf: a text's lines, a thing's use, a recipe's step, a moment of the day,
+     a tale's page, what somebody does and why: the line it asks about, the question, gn and es, the word that answers it and the words to choose among): the line heard or read,
      then the question, and the answer's picture among two of the others not already in the attempt (exclude), never two
      that look alike. line: which line it asks about (the ask whose line it is; when none is given, a text's first, and
      of the others one by the seed). By ear (oral) only a line that has a clip. night: the night (a session, or its
@@ -1851,6 +1975,10 @@
     if (!from) return null;
     var asks = line != null ? from.asks.filter(function (a) { return a.line === line; }).slice(0, 1)
       : from.text ? from.asks.slice(0, 1) : C.shuffle(from.asks, String(seed) + 'k');
+    if (from.two && line == null) {
+      var why = C.rng(String(seed) + 'two')() < 0.5, like = function (is) { return asks.filter(function (a) { return !!a.why === is; }); };
+      asks = like(why).concat(like(!why));
+    }
     for (var i = 0; i < asks.length; i++) {
       var q = askOne(night, from, asks[i], oral, seed, exclude);
       if (q) return q;
@@ -1878,7 +2006,7 @@
     if (foils.length < 2) return null;
     var said = ask.said ? { key: 'w:' + C.fold(ask.said.gn), gn: C.norm(ask.said.gn), es: ask.said.es } : null;
     return Object.assign({}, right, { kind: 'line', night: s ? s.night : 0, text: from.text,
-      line: { key: key, gn: C.norm(ln.gn), es: ln.es, ask: { gn: C.norm(ask.gn || ''), es: ask.es || '', key: ask.gn ? 'w:' + C.fold(ask.gn) : '' }, right: right, foils: foils, said: said },
+      line: { key: key, gn: C.norm(ln.gn), es: ln.es, ask: { gn: C.norm(ask.gn || ''), es: ask.es || '', key: ask.gn && !ask.told ? 'w:' + C.fold(ask.gn) : '' }, does: ask.does || null, right: right, foils: foils, said: said },
       shows: [right.picKey].concat(foils.map(function (o) { return o.picKey; })) });
   }
 
@@ -2221,7 +2349,7 @@
   C.UP = { Grade: 'Welcome', Home: 'Grade', Ready: 'Home', Tonight: 'Main', Sky: 'Main', Grownups: 'Main', Words: 'Grownups',
     Check: 'Main', Shine: 'Main', Meet: 'Tonight', Pick: 'Tonight', Pairs: 'Tonight', Build: 'Tonight', Say: 'Tonight',
     Letters: 'Tonight', Story: 'Tonight', Order: 'Tonight', YesNo: 'Tonight', Catch: 'Tonight', House: 'Tonight', Jars: 'Tonight',
-    Day: 'Tonight', Map: 'Tonight', Make: 'Tonight' };
+    Day: 'Tonight', Stars: 'Tonight', Why: 'Tonight', Map: 'Tonight', Make: 'Tonight' };
   /* Does the path show a unit reopened to play again (or one a grown-up opened, once all of it is done)? Back puts it
      down. A unit a grown-up opened that is not all done is the path itself, today and the next time the app opens: Back
      leaves there, as on any path, and only its card's «Volver al camino» puts it away (a child who leaves the app with

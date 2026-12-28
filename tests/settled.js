@@ -31,13 +31,18 @@ module.exports = function settled(grade, n, games) {
     else if (o && typeof o === 'object') { if (typeof o.gn === 'string') strings.push(o.gn); Object.values(o).forEach(walk); }
   })(record.final);
   const read = new Set(record.rechecks.filter((v) => v.verdict === 'ok').map((v) => R.bare(v.gn)));
-  const taught = new Set(["Mborevi'i"]);
-  C.ORDER().forEach((g) => C.units(g).forEach((u) => { if (g !== grade || u.n < n) (u.nights || []).forEach((n) => (n.words || []).forEach((w) => taught.add(R.bare(w.gn)))); }));
+  /* a word taught before, whatever its capital, and a line that an earlier unit says, which its own record's readers read */
+  const taught = new Set(["Mborevi'i"]), lines = new Set(), low = (s) => R.bare(s).toLowerCase();
+  C.ORDER().forEach((g) => C.units(g).forEach((u) => { if (g !== grade || u.n < n) (u.nights || []).forEach((n) => (n.words || []).forEach((w) => taught.add(low(w.gn)))); }));
+  C.units(grade).filter((u) => u.n < n).forEach((u) => (function walk(o) {
+    if (Array.isArray(o)) o.forEach(walk);
+    else if (o && typeof o === 'object') { if (typeof o.gn === 'string') lines.add(R.bare(o.gn)); Object.values(o).forEach(walk); }
+  })(u.nights || []));
   const known = [];
   for (const s of new Set(strings)) {
     if (s !== s.normalize('NFC') || /[‘’ʼ`´]/.test(s)) bad('«' + s + '» is not NFC with the ASCII puso');
     if (read.has(R.bare(s))) continue;
-    if (taught.has(R.bare(s)) || [...read].some((r) => (' ' + r + ' ').indexOf(' ' + R.bare(s) + ' ') >= 0)) known.push(s); else bad('«' + s + '» is in the app, and no reader of the record read it');
+    if (taught.has(low(s)) || lines.has(R.bare(s)) || [...read].some((r) => (' ' + r + ' ').indexOf(' ' + R.bare(s) + ' ') >= 0)) known.push(s); else bad('«' + s + '» is in the app, and no reader of the record read it');
   }
   for (const v of record.verdicts.concat(record.rechecks)) {
     /* (a line in Spanish alone, its id «u3.es.…», has no meaning to read back, nor any text to rest on) */
@@ -75,7 +80,7 @@ module.exports = function settled(grade, n, games) {
   const wanted = new Set(aloud.map((x) => x.key));
   record.voice.concat(record.copied, record.still_held).forEach((v) => { if (!wanted.has(v.key) && !/^u:/.test(v.key)) bad(v.key + ' is on record, and nothing of ' + C.meta(grade).label + ' says it'); });
 
-  console.log(new Set(strings).size + ' strings of the unit, each read by one who had not written it (' + known.length + ' of them words taught before, or of a sentence read); ' +
+  console.log(new Set(strings).size + ' strings of the unit, each read by one who had not written it (' + known.length + ' of them said before, or of a sentence read); ' +
     record.voice.length + ' clips as recorded, ' + record.copied.length + ' copied from an earlier grade, ' + record.still_held.length + ' still held');
   if (problems.length) { console.log(problems.length + ' problems:\n' + problems.join('\n')); process.exit(1); }
   console.log('no problems');

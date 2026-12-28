@@ -142,12 +142,14 @@ What the site adds to the boards:
     before its board has come it says «Ya viene…», with «Volver» after some seconds, and the game opens in that place as
     soon as the board is in. Where the board could not come the place says «Esta pantalla todavía no llegó a este
     aparato» or, when the fault is the app's own, «Esta pantalla no se pudo abrir», with «Probar de nuevo» and «Volver»;
-    it is asked for again now and then and when the connection is back. The same goes for a first screen that no answer
-    brings to a phone that has opened the app before (one a deploy has added, on a visit cut before it came). A screen
-    reader and the keys are on the title of whatever shows there, also after «Volver»; «Probar de nuevo» keeps them
-    while it looks, and a screen reader is told when it still did not come (`runtime/dc.js`). A child who goes on
-    tapping while «Ya viene…» shows chooses nothing on the screen that comes: its first moment takes no tap, nor does it
-    take those of a finger that has not rested since (`index.html`; `tpCourse.hasty`).
+    it is asked for again now and then and when the connection is back. So it says, too, where the phone has the board,
+    or the board of its scenes, only in an earlier version that lacks something the night asks of it, a scene or a kind
+    of question (`docs/offline.md`). The same goes for a first screen that no answer brings to a phone that has opened
+    the app before (one a deploy has added, on a visit cut before it came). A screen reader and the keys are on the
+    title of whatever shows there, also after «Volver»; «Probar de nuevo» keeps them while it looks, and a screen reader
+    is told when it still did not come (`runtime/dc.js`). A child who goes on tapping while «Ya viene…» shows chooses
+    nothing on the screen that comes: its first moment takes no tap, nor does it take those of a finger that has not
+    rested since (`index.html`; `tpCourse.hasty`).
   - A screen that breaks while playing shows «Algo no salió bien»; «Abrir otra vez» draws the app again from what is
     already loaded (offline too) and goes back to the path. If it breaks again at once, «Abrir sin lo jugado» is
     offered. It does not erase the saved progress: it sets it aside (under `mborevi-rape-aside`) and the app starts from
@@ -168,7 +170,7 @@ What the site adds to the boards:
     that the start waits for come, a step each. Of the boards those are the first nine of the list `BOARDS` in
     `index.html`: the app, its screens up to the path and tonight's games, and Mborevi'i. They are asked for at once, as
     soon as the runtime runs.
-  - The boards of the games, the sky and the grown-ups (`LATER`, the rest of that list) weigh four times as much,
+  - The boards of the games, the sky and the grown-ups (`LATER`, the rest of that list) weigh five times as much,
     and nobody sees one before a few taps. They come by themselves once the app is on the page, four at a time and in
     the list's order, the first game of every night at its head; a screen that is opened goes ahead of the others. Each
     is read while the phone has nothing else to do and nobody has touched it for a moment, or as its screen opens: read

@@ -27,11 +27,11 @@ Every claim the app makes about the MEC, with the document and page behind it, i
 Each night has three short games. The first, «Ehecha ha ehendu», shows the night's words one by one, each with its
 picture and its voice; the other two change from night to night. Three nights make a unit, and a unit ends with its big
 star, a quiz of up to five questions. A wrong answer costs nothing: Mborevi'i says the word again, and after two misses
-the right picture glows. From a grade's second night on, a night opens with two or three words of the nights before.
+the right picture glows. From a grade's second night on, a night opens with a few words of the nights before.
 
-![Ten of the games: the letters, the floating stars, the pairs, yes or no, the syllables, the song, the house at night, a tale of the child's own, the fireflies and their jars, and the hours of the day](docs/screens/games.png)
+![Ten of the games: the floating stars, the pairs, the syllables, the song, the house at night, a tale of the child's own, the fireflies and their jars, the hours of the day, why an animal does something, and the great rhea of stars](docs/screens/games.png)
 
-The 24 games, the ability each one trains and how a night is put together are in [docs/games.md](docs/games.md).
+The 26 games, the ability each one trains and how a night is put together are in [docs/games.md](docs/games.md).
 
 ## What is written
 
@@ -40,10 +40,10 @@ The 24 games, the ability each one trains and how a night is put together are in
 | Preescolar | 6 | All written, all played by ear |
 | 1.º grado | 8 | All written |
 | 2.º grado | 6 | All written |
-| 3.º grado | 6 | Four written: «Mba'éichapa ojeporu?», how to use things; «Mombe'u», tales; «Pundiekõi ha g̃», the double letters; and «Ára ha ára», a child's day; the others are outlined |
+| 3.º grado | 6 | Five written: «Mba'éichapa ojeporu?», how to use things; «Mombe'u», tales; «Pundiekõi ha g̃», the double letters; «Ára ha ára», a child's day; and «Mombe'upy», legends; the last is outlined |
 | 4.º–9.º grado | 5–6 each | Outlined: titles, what the MEC's program asks and what the app will do with it |
 
-Mborevi'i's voice is synthetic: 375 clips, each checked by speech recognition. Five more wait for a person who approves
+Mborevi'i's voice is synthetic: 450 clips, each checked by speech recognition. Five more wait for a person who approves
 them ([docs/voice.md](docs/voice.md)).
 
 **Who has checked the Guarani: programs, not people.** It was drafted and checked by artificial intelligence working
@@ -106,6 +106,10 @@ node tests/all.js
   the Guarani Wikipedia (CC BY-SA), Tatoeba (CC BY 2.0 FR), Mozilla Common Voice (CC0), SMOL (CC BY 4.0), MADLAD-400
   (ODC-BY) and other collections of web pages, Jojajovai, the AmericasNLP data, the Guarani Bible. Those sentences are
   their authors'; none of the collections is in the repository.
+- **Tales and legends:** 3.º grado's are told in the app's own words, and the last card of each says who gathered it or
+  tells it: Domingo Aguilera Jiménez; Feliciano Acosta and Domingo Aguilera; David Galeano Olivera (the legends of the
+  yerba mate and of the stars, the Moon's children); and Germano Bruno Afonso, who wrote down what Guarani people of
+  Brazil tell of the great rhea in the sky. Their texts are not in the repository: the records quote single sentences.
 - **React** 18.3.1 by Meta is included in `runtime/vendor/` under the MIT licence, which is in `LICENSE-react.txt` next
   to it. The runtime that plays the boards (`runtime/dc.js`) is this project's own code.
 - **Fonts** (`runtime/fonts/`), all under the SIL Open Font License 1.1, whose texts are next to them: Andika by SIL

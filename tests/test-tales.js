@@ -2,17 +2,18 @@
    played as the boards deal them, on every track, over many plays (salts), on a sound that plays every clip 600 ms to
    its end; with the voice off (the clips are there, the speaker is crossed out); and with no clip at all.
    - The lessons: a tale's pages have each a scene that Scene draws; its guess comes after one of them, never the last,
-     between two pictures, one of them what happens; its four questions (who, where, when, what) name the page that
-     tells them, whose words the right card has, and their three pictures, each its word's where a night teaches the
-     word (tests/test-lessons.js holds them all), are distinct and never look alike; every story a child can make has
-     its line for each hero in each place, and its heroes, places, hours and things are drawn by Make.
+     between two pictures, one of them what happens; its questions, each of another kind (who, where, when, what, why,
+     how one feels: four at most, one for each window of the map), name the page that tells them, whose words the right
+     card has, and their three pictures, each its word's where a night teaches the word (tests/test-lessons.js holds
+     them all), are distinct and never look alike; every story a child can make has its line for each hero in each
+     place, and its heroes, places, hours and things are drawn by Make.
    - «Mombe'u» (a mode of Story): each page says itself once it is open and is heard to its end before the next one
      comes, however quick the taps (a page read before, or on another night, turns at once); at the guess «Upéi» waits
      for a picture, asking again; the picture's words are said, then what Mborevi'i answers; the choice can be changed;
      the end card says whether it went so, never that it was wrong.
    - «Mávapa, moõpa, araka'épa?» (Map): the night's tale and then the unit's earlier one, a window filled by each
-     answer, in their order, one of its two wrong cards the answer to another question of the tale; the Spanish comes
-     once a card is tapped; a miss opens the page that tells it, and it is read; two misses ring the right card alone;
+     answer, in their order, one of its two wrong cards the answer to a question already asked of that tale (a tale's
+     first question has two wrong cards of its own); the Spanish comes once a card is tapped; a miss opens the page that tells it, and it is read; two misses ring the right card alone;
      the whole answer is written and said once found; looking at the page before answering is no miss, and a double tap
      one.
    - «Ejapo peteĩ mombe'u» (Make): every story of the four choices (144) is told in the words tp-grades.js has for it,
@@ -21,6 +22,9 @@
      the pictures of what was chosen as clues; nobody in the picture stands on another, or out of it; the star is won
      once, and another story keeps it.
    - The order game deals a tale's pages as it does a story's (tests/test-ear.js plays it by ear).
+   - A phone with an older copy of the scenes or of the map (tpCourse.fits, knows): every night fits this version's
+     boards; beside copies from before the legends, which say nothing of what they know, 3.º grado's unit 5 does not
+     (its tales, its map, why), and every night before it does.
    Then a child in a hurry, one who keeps tapping the picture, one who is interrupted, and one who moves by keys or
    hears the screen read (below).
    Usage: node tests/test-tales.js */
@@ -70,15 +74,19 @@ tales.forEach((s) => {
   const g = t.guess;
   if (!g || !(g.after > 0 && g.after < t.pages.length) || g.options.length !== 2 || g.options.filter((o) => o.was).length !== 1 || !g.see.gn) bad(where, 'its guess: ' + JSON.stringify(g && { after: g.after, options: g.options.map((o) => [o.gn, o.was]) }));
   else distinct(where + '\'s guess', g.options);
-  if (t.asks.map((a) => a.wh).sort().join() !== 'what,when,where,who') bad(where, 'asks ' + list(t.asks.map((a) => a.wh)));
+  const kinds = t.asks.map((a) => a.wh);
+  if (kinds.length < 3 || kinds.length > 4 || new Set(kinds).size !== kinds.length || kinds.some((k) => C.KINDS.indexOf(k) < 0) || C.kindsOf(t).slice().sort().join() !== kinds.slice().sort().join()) bad(where, 'asks ' + list(kinds));
   t.asks.forEach((a) => {
     if (!(a.page >= 1 && a.page <= t.pages.length)) bad(where, '«' + a.gn + '» is told by page ' + a.page);
-    if (a.foils.length !== 2 || !a.said.gn || !a.said.es) bad(where, '«' + a.gn + '»: ' + a.foils.length + ' other cards, its answer «' + a.said.gn + '»');
+    if (a.foils.length < 2 || a.foils.length > 4 || !a.said.gn || !a.said.es) bad(where, '«' + a.gn + '»: ' + a.foils.length + ' other cards, its answer «' + a.said.gn + '»');
     distinct(where + ' «' + a.gn + '»', [a.right].concat(a.foils));
-    /* the right card says what the whole answer says, and the page that tells it */
+    /* the right card says what the whole answer says, and the page that tells it; a reason may have the ending that
+       says «because» there (ohayhu: «Ohayhúgui isýpe.») */
     const words = (gn) => ' ' + C.fold(gn).replace(/[.!?¡¿«»,:;]/g, '') + ' ';
+    const flat = (x) => x.normalize('NFD').replace(/\u0301/g, '').normalize('NFC');   /* the stress moves: ohayhu, ohayhúgui */
     [a.said, t.pages[a.page - 1] || a.said].forEach((x) => {
-      if (words(x.gn).indexOf(words(a.right.gn)) >= 0) return;
+      const card = words(a.right.gn), told = words(x.gn);
+      if (told.indexOf(card) >= 0 || (a.wh === 'why' && flat(told).indexOf(flat(card.slice(0, -1)) + 'gui ') >= 0)) return;
       bad(where, '«' + a.gn + '»: the right card says «' + a.right.gn + '», which «' + x.gn + '» does not');
     });
   });
@@ -105,8 +113,9 @@ makes.forEach((s) => {
   m.what.forEach((o) => tells(o, o.line, true));
   m.who.forEach((h) => m.where.forEach((p) => { const line = m.go[h.id + '.' + p.id]; if (line) { tells(h, line, true); tells(p, line, true); } }));
 });
-/* the windows of the map, and of the story, carry the unit's own four question words */
-maps.concat(makes).forEach((s) => C.MAKE.forEach((k) => { const w = C.whOf(s, k); if (!w.gn || !w.es || !w.pic.has) bad(s.id, 'its window for «' + k + '» has no word or picture: ' + JSON.stringify([w.gn, w.es])); }));
+/* the windows of the map, and of the story, carry the question words the unit teaches, or an earlier one of the grade */
+const asksIn = (s) => (C.makeOf(s) ? C.MAKE : [...new Set(C.talesOf(s).flatMap((t) => C.kindsOf(t)))]);
+maps.concat(makes).forEach((s) => asksIn(s).forEach((k) => { const w = C.whOf(s, k); if (!w.gn || !w.es || !w.pic.has) bad(s.id, 'its window for «' + k + '» has no word or picture: ' + JSON.stringify([w.gn, w.es])); }));
 
 /* ---------- the tale, page by page ---------- */
 let pagesSaid = 0, guessed = 0, quick = 0;
@@ -176,7 +185,14 @@ tales.forEach((s) => TRACKS.forEach((track) => MODES.forEach((mode) => Array.fro
   }
   if (seen.length !== t.pages.length) bad(where, seen.length + ' pages of ' + t.pages.length + ' were shown');
   const was = t.guess.options.find((x) => x.was).gn === (v.guesses.find((x) => x.on === 'true') || {}).gn;
-  if (!v.guessOn || /mal|error|equivoc/i.test(v.guessLine) || was !== /^¡Pasó lo que vos pensabas!$/.test(v.guessLine)) bad(where, 'its end says «' + v.guessLine + '», and the guess was ' + (was ? 'what happens' : 'not'));
+  /* where the tale has a line for home, what was foretold stands in the line before it */
+  const home = s.data.tale.home || '', foretold = home ? v.doneLine.slice(('Escuchaste «' + s.data.es + '». ').length) : v.guessLine;
+  if (/mal|error|equivoc/i.test(foretold) || was !== /^¡Pasó lo que vos pensabas!$/.test(foretold) || !!v.guessOn === !!home) bad(where, 'its end says «' + foretold + '», and the guess was ' + (was ? 'what happens' : 'not'));
+  if (v.doneLine.indexOf('Escuchaste «' + s.data.es + '».') !== 0) bad(where, 'its end says «' + v.doneLine + '», not which tale was heard');
+  if (v.home !== home || v.homeOn !== !!home || (home && !v.announce.endsWith(home))) bad(where, 'its end does not say what to do at home: «' + v.home + '», «' + v.announce + '»');
+  /* (the line for home needs room: the card is then made lower, its star smaller, or its button would go past the foot of a
+     short window) */
+  if (!v.end || (+v.end.star < 70) !== !!home || (parseFloat(v.end.pad) < 16) !== !!home) bad(where, 'its end card ' + (home ? 'with a line for home is as tall as the others' : 'is made lower with nothing to make room for') + ': ' + JSON.stringify(v.end));
   if (ended.length) bad(where, 'ended before its card: ' + list(ended));
   hand(1000); v.done(E);
   if (ended.join() !== 'tale') bad(where, 'its star goes to ' + list(ended));
@@ -192,15 +208,28 @@ tales.forEach((s) => {
   b.close();
 });
 
-/* ---------- the map: who, where, when, what ---------- */
+/* ---------- the map: who, where, when, what, why, how one feels ---------- */
 let asked = 0;
+const shown = {};   /* of each question, the wrong cards seen over the plays */
+/* the kinds whose answer may be the odd card of each: the first of them that the tale asks. Not a feeling for a reason,
+   nor a reason for a feeling: one card may be right for both */
+const TWIN = { who: ['where', 'when', 'what'], where: ['when', 'who', 'what'], when: ['where', 'who', 'what'], what: ['when', 'where', 'who'], why: ['who', 'where', 'when', 'what'], feel: ['who', 'where', 'when', 'what'] };
+{
+  /* (the board's own table, whole: no tale of today asks its questions in every order) */
+  const table = /^const OTHER = (\{.*\});$/m.exec(require('fs').readFileSync('project/Map.dc.html', 'utf8'));
+  if (!table || JSON.stringify(new Function('return ' + table[1])()) !== JSON.stringify(TWIN)) bad('the map', 'another question\'s answer may be a wrong card where it should not: its table is ' + (table ? table[1] : 'gone'));
+}
 const PICKS = [[], [0], [0, 1], [1], [1, 0]]; /* the other cards tapped before the right one, by their place among them */
 maps.forEach((s) => TRACKS.forEach((track) => MODES.forEach((mode) => Array.from({ length: mode.tag ? 2 : PLAYS }, (_, k) => k).forEach((k) => {
   const where = 'the map of ' + s.id + ' ' + track + mode.tag + ' play ' + (k + 1), heard = mode.voice && mode.clips;
   const told = C.talesOf(s), b = open('Map', s, track, { game: 'wh', voice: mode.voice, clips: mode.clips, salt: k ? 'play' + k : '' });
   if (told.length < 2 || told[0].id !== C.taleOf(s).id) bad(where, 'asks about ' + list(told.map((t) => t.id)));
   let v = b.draw(), first = 0;
-  told.forEach((t, ti) => C.MAKE.length && ['who', 'where', 'when', 'what'].forEach((wh, q) => {
+  const many = told.reduce((n, t) => n + t.asks.length, 0);
+  /* its title asks with question words that its questions begin with */
+  const words = told.flatMap((t) => C.kindsOf(t)).map((k) => C.fold(C.whOf(s, k).gn));
+  v.titleGn.split(/[,?]\s*/).filter(Boolean).forEach((x) => { if (!words.some((w) => w.indexOf(C.fold(x)) === 0)) bad(where, 'its title asks «' + x + '», and none of its questions does'); });
+  told.forEach((t, ti) => C.kindsOf(t).forEach((wh, q, kinds) => {
     const a = t.asks.find((x) => x.wh === wh), at = where + ' «' + a.gn + '»';
     if (!ti && !q) hush();
     v = pass(b, 1200);
@@ -208,13 +237,18 @@ maps.forEach((s) => TRACKS.forEach((track) => MODES.forEach((mode) => Array.from
     if (v.tale.gn !== t.gn || v.ask.gn !== a.gn || v.ask.es !== a.es) { bad(at, 'asks «' + v.ask.gn + '» of «' + v.tale.gn + '»'); return; }
     if (heard && said.join() !== a.key) bad(at, 'comes saying ' + list(said));
     if (!!v.wave.mute !== !heard) bad(at, 'its speaker is ' + (v.wave.mute ? '' : 'not ') + 'crossed out');
-    if (v.windows.map((w) => (w.now ? 'now' : w.bg === '#B8F0E0' ? 'full' : 'open')).join() !== [0, 1, 2, 3].map((i) => (i < q ? 'full' : i === q ? 'now' : 'open')).join()) bad(at, 'its windows are ' + v.windows.map((w) => (w.now ? 'now' : w.bg)).join());
+    if (v.windows.map((w) => (w.now ? 'now' : w.bg === '#B8F0E0' ? 'full' : 'open')).join() !== kinds.map((x, i) => (i < q ? 'full' : i === q ? 'now' : 'open')).join() || v.many !== kinds.length) bad(at, 'its windows are ' + v.windows.map((w) => (w.now ? 'now' : w.bg)).join() + ', in ' + v.many + ' columns');
     /* its cards: the answer, one of the lesson's wrong ones, and the answer to another question of the tale, of another
-       kind (a place where a person is asked for), so that the question word decides */
-    const twin = t.asks.find((x) => x.wh === { who: 'where', where: 'when', when: 'where', what: 'when' }[wh]).right.picKey;
+       kind (a person where a place is asked for), so that the question word decides: one already asked, since a wrong
+       card that comes back would be the right one. The first question has two of the lesson's wrong ones */
+    const lends = t.asks.find((x) => x.wh === TWIN[wh].find((k) => kinds.slice(0, q).includes(k)));
+    if (!lends && q) { bad(at, 'no question asked before it can lend it a card: they ask ' + kinds.slice(0, q).join()); return; }
+    const twin = lends && lends.right.picKey;
     const names = v.options.map((o) => o.key), foil = names.filter((x) => x !== a.right.picKey && x !== twin);
-    if (names.length !== 3 || !names.includes(a.right.picKey) || !names.includes(twin) || twin === a.right.picKey || foil.length !== 1 || !a.foils.some((x) => x.picKey === foil[0])) bad(at, 'its cards are ' + names.join());
+    if (names.length !== 3 || !names.includes(a.right.picKey) || (lends && !names.includes(twin)) || twin === a.right.picKey || foil.length !== (lends ? 1 : 2) || foil.some((x) => !a.foils.some((f) => f.picKey === x))) bad(at, 'its cards are ' + names.join());
+    foil.forEach((x) => { const all = shown[t.id + ' ' + wh] = shown[t.id + ' ' + wh] || { a, seen: {} }; all.seen[x] = 1; });
     names.forEach((x, i) => names.slice(0, i).forEach((y) => { if (alike(x, y)) bad(at, 'its cards ' + x + ' and ' + y + ' look alike'); }));
+    kinds.slice(q + 1).forEach((k) => { const x = t.asks.find((o) => o.wh === k).right.picKey; if (names.includes(x)) bad(at, 'its wrong card ' + x + ' is the answer to ' + k + ', which is still to come'); });
     /* what it says in Spanish waits for a card to be tapped */
     const spanish = () => [v.ask.esVis].concat(v.options.map((o) => o.esVis)).join();
     if (spanish() !== 'hidden,hidden,hidden,hidden') bad(at, 'its Spanish is ' + spanish() + ' before a card is tapped');
@@ -249,11 +283,11 @@ maps.forEach((s) => TRACKS.forEach((track) => MODES.forEach((mode) => Array.from
     hush();
     /* on to the next question: the answer said to its end, and at the end of a map a word of praise */
     for (let w = 0; w < 60 && !v.finished && v.ask.gn === a.said.gn; w++) { run(100); v = b.draw(); }
-    if (q === 3 && ti + 1 < told.length && heard && said.join() !== 'u:' + C.fold(C.VOICE.good)) bad(at, 'its map filled, he says ' + list(said));
+    if (q === kinds.length - 1 && ti + 1 < told.length && heard && said.join() !== 'u:' + C.fold(C.VOICE.good)) bad(at, 'its map filled, he says ' + list(said));
     hush();
   }));
   if (!v.finished) bad(where, 'is not over after its questions');
-  if (v.scoreLine !== '¡Muy bien! ' + (first ? first + ' de ' + told.length * 4 + ' a la primera.' : 'Te salieron las ' + told.length * 4 + '.')) bad(where, 'says «' + v.scoreLine + '», and ' + first + ' were right at the first try');
+  if (v.scoreLine !== '¡Muy bien! ' + (first ? first + ' de ' + many + ' a la primera.' : 'Te salieron las ' + many + '.')) bad(where, 'says «' + v.scoreLine + '», and ' + first + ' were right at the first try');
   hand(1000); v.done(E);
   if (ended.join() !== 'wh') bad(where, 'its star goes to ' + list(ended));
   b.close();
@@ -582,6 +616,26 @@ const choose = (b, k) => { let v = pass(b, 1300); for (let i = 0; i < 4; i++) { 
   k.close();
 }
 
+/* ---------- a phone with older copies ---------- */
+{
+  load('Map', '0');
+  const whole = C.knows, draw = require('fs').readdirSync('project').filter((f) => /\.dc\.html$/.test(f) && /<dc-import name="Scene"/.test(require('fs').readFileSync('project/' + f, 'utf8'))).map((f) => f.split('.')[0]).sort().join();
+  /* the games, night by night, whose screen lacks something of what the night asks for */
+  const unfit = (knows) => {
+    C.knows = knows;
+    const out = nights.flatMap((s) => [...new Set(TRACKS.flatMap((t) => C.gamesFor(s, t)))].filter((g) => !C.fits(C.screenOf(g, s), { step: s })).map((g) => s.id + ' ' + g)).sort();
+    C.knows = whole;
+    return out;
+  };
+  const upTo5 = (l) => l.filter((x) => x < 'g3u06').join(', '), LEGENDS = 'g3u05n1 tale, g3u05n1 why, g3u05n2 tale, g3u05n2 wh';
+  if (draw !== 'Make,Map,Order,Story,Why') bad('the scenes', 'are drawn by ' + draw + ': does tpCourse.fits know what each of them draws?');
+  if (unfit(whole).length) bad('this version', 'does not fit its own lessons: ' + list(unfit(whole)));
+  [['copies from before the legends', {}, LEGENDS], ['a map from before them', { Scene: whole.Scene }, 'g3u05n2 wh'], ['scenes with no rhea that runs', { Scene: whole.Scene.filter((x) => !/^flee:/.test(x)), Map: whole.Map }, 'g3u05n1 why']]
+    .forEach(([what, knows, want]) => { const got = upTo5(unfit(knows)); if (got !== want) bad('beside ' + what, 'these do not fit: ' + (got || 'none') + ', and should be ' + want); });
+  if (!C.fits('Story', null) || !C.fits('Main', { step: nights[0] })) bad('tpCourse.fits', 'has something against a screen that names no scene');
+}
+
+Object.keys(shown).forEach((k) => shown[k].a.foils.forEach((f) => { if (!shown[k].seen[f.picKey]) bad('the map', 'over all plays «' + shown[k].a.gn + '» never shows «' + f.gn + '»'); }));
 console.log(tales.length + ' tales, ' + pagesSaid + ' pages turned and ' + guessed + ' guesses; ' + asked + ' questions of ' + maps.length + ' map; ' + made + ' stories made');
 if (problems.length) { console.log('PROBLEMS:\n  ' + problems.slice(0, 60).join('\n  ') + (problems.length > 60 ? '\n  … ' + (problems.length - 60) + ' more' : '')); process.exit(1); }
 console.log('no problems');

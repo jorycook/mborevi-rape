@@ -197,7 +197,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 </div>
 
-<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"><span lang="gn">{{ praise }}</span>{{ announce }}<span lang="gn">{{ readGn }}</span></div>
+<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"><span lang="gn">{{ praise }}</span>{{ announce }}<span lang="gn">{{ readGn }}</span>{{ readEs }}</div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
@@ -494,6 +494,7 @@ fresh: !again,
 praise: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') : '',
 announce: finished && n ? doneLine : told,
 readGn: finished && n && END ? ' ' + END.gn : st.right ? ' ' + stop(w.gn) : '',
+readEs: finished && n && END ? ' ' + END.es : '',
 fin: { on: finished && !!END, gn: END ? END.gn : '', es: END ? END.es : '' },
 doneRef: this.doneRef,
 bigStar: C.puffyD(32, 33.5, 28),

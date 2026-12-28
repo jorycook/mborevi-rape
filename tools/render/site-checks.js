@@ -3054,8 +3054,8 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
     await ctx.close();
   }
 
-  // 60. the words from before: a night not begun opens on three words of the nights played («Nemandu'ápa?»), which give
-  // no star and lead to its first game, and are kept as asked; closed, or left by the phone's Back, they do not come
+  // 60. the words from before: a night not begun opens on words of the nights played («Nemandu'ápa?»; three, five from
+  // 3.º grado on), which give no star and lead to its first game, and are kept as asked; closed, or left by the phone's Back, they do not come
   // again for that night, and the night's list shows its first game next; a grade's first night has none
   if (want(60)) {
     const ctx = await b.newContext({ ...phone }); const p = await ctx.newPage();
@@ -3876,15 +3876,15 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
     await ctx2.close();
   }
 
-  // 72. what the first screen and «Para grandes» say of the connection is measured: «La primera vez baja 1 o 2 megas.
-  //     Después anda sin internet; cada grado pide internet una vez, para su voz.» A first visit in each grade that
-  //     can be played, its voice and the worker's copies in it, downloads that (to the nearest megabyte, the text
+  // 72. what the first screen and «Para grandes» say of the connection is measured: «La primera vez baja de 1 a 3
+  //     megas. Después anda sin internet; cada grado pide internet una vez, para su voz.» A first visit in each grade
+  //     that can be played, its voice and the worker's copies in it, downloads that (to the nearest megabyte, the text
   //     files compressed as the public site sends them), no file twice and no other grade's voice; with no connection
   //     from then on, the app opens with that grade's voice. When new clips take a visit past it, both sentences
   //     change, and this check with them
   if (want(72)) {
     const site = await pagesLike(), { START, copied, visit, offline, words } = visits(site), APP = APPSTATE.replace('return s.state;', 'return s;');
-    const TEXT = /\.(html|js|css|json|webmanifest)$/, WHERE = [/La primera vez baja 1.o.2.megas\. Después anda sin internet; cada grado pide internet una vez, para su voz\./, /Después de abrirla una vez con internet, la app anda sin internet, si en el teléfono queda lugar\. Cada grado pide internet una vez, para su voz\. La primera vez baja 1.o.2.megas\./];
+    const TEXT = /\.(html|js|css|json|webmanifest)$/, WHERE = [/La primera vez baja de.1.a.3.megas\. Después anda sin internet; cada grado pide internet una vez, para su voz\./, /Después de abrirla una vez con internet, la app anda sin internet, si en el teléfono queda lugar\. Cada grado pide internet una vez, para su voz\. La primera vez baja de.1.a.3.megas\./];
     const rows = [], said = [];
     let grades = [['pre', 'Preescolar']];
     try {
@@ -3906,7 +3906,7 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
         await ctx.close();
       }
     } finally { await site.close(); }
-    check('«1 o 2 megas» is what a first visit downloads, in every grade, no file twice and no other grade\'s voice', rows.length > 3 && rows.every((r) => [1, 2].includes(Math.round(r.mb)) && !r.extra.length), rows.map((r) => `${r.name} ${r.mb} MB in ${r.files} files${r.extra.length ? ', twice or not its own: ' + r.extra.join(' ') : ''}`).join('; '));
+    check('«de 1 a 3 megas» is what a first visit downloads, in every grade, no file twice and no other grade\'s voice', rows.length > 3 && rows.every((r) => [1, 2, 3].includes(Math.round(r.mb)) && !r.extra.length), rows.map((r) => `${r.name} ${r.mb} MB in ${r.files} files${r.extra.length ? ', twice or not its own: ' + r.extra.join(' ') : ''}`).join('; '));
     check('…after which the app opens in that grade, with its voice, without a connection', rows.every((r) => r.voice > 0 && r.still === r.voice && r.opens), rows.map((r) => `${r.name} ${r.voice} words with voice, then ${r.still}${r.opens ? '' : ', not open'}`).join('; '));
     check('…and the first screen and «Para grandes» say both', said.length === 2 && said.every(Boolean), JSON.stringify(said));
   }
@@ -4905,7 +4905,7 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
       return { word, s, out: [...new Set(out)] };
     });
     await seeded(p, `return Object.assign(C.sample('g3', 'L2', 9), { home: 'g3' });`);
-    for (const [id, game, then] of [['g1u02n1', 'letters'], ['g1u05n1', 'pick'], ['g2u06n3', 'song'], ['g3u01n1', 'meet'], ['g3u02n1', 'tale'], ['g3u02n2', 'wh', 'Mirá bien la página'], ['g3u04n1', 'steps']]) {
+    for (const [id, game, then] of [['g1u02n1', 'letters'], ['g1u05n1', 'pick'], ['g2u06n3', 'song'], ['g3u01n1', 'meet'], ['g3u02n1', 'tale'], ['g3u02n2', 'wh', 'Mirá bien la página'], ['g3u05n2', 'wh', 'Mirá bien la página'], ['g3u04n1', 'steps'], ['g3u05n1', 'why'], ['g3u05n3', 'stars']]) {
       await aA(p, 1); await go("app.act.go('Main');");
       await go(`const C = window.tpCourse; app.setState({ cur: '${id}', game: '${game}', screen: C.screenOf('${game}', C.session('${id}')), walk: null, warmed: '${id}' });`);
       if (then) { await p.locator('button', { hasText: then }).click(); await p.waitForTimeout(500); }
@@ -4935,11 +4935,12 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
       }
     }
     /* (and the cards of a night whose words are whole sentences, of up to four lines, and the answers of a tale's questions) */
-    for (const by of [1.15, 1.3]) for (const [id, screen, game, least] of [['g3u01n3', 'Tonight', null, 24], ['g3u02n2', 'Map', 'wh', 40]]) {
+    for (const by of [1.15, 1.3]) for (const [id, screen, game, least] of [['g3u01n3', 'Tonight', null, 24], ['g3u02n2', 'Map', 'wh', 40], ['g3u05n2', 'Map', 'wh', 40]]) {
       await aA(p, by); await go("window.__tpSalt = 'fit1'; app.act.go('Main');");
       await go(`app.setState({ cur: '${id}', game: ${JSON.stringify(game)}, screen: '${screen}', walk: null, warmed: '${id}' });`);
-      for (let k = 0; k < (game ? 8 : 1); k++) {
-        if (game) { await p.evaluate(`((b) => { b.setState({ t: ${k >> 2}, q: ${k % 4}, right: false, wrong: [] }); })(${BOARD('onBack')})`); await p.waitForTimeout(60); }
+      const asks = game ? await p.evaluate(`((C) => C.talesOf(C.session('${id}')).slice(0, 2).flatMap((tale, t) => C.kindsOf(tale).map((_, q) => ({ t, q, right: false, wrong: [] }))))(window.tpCourse)`) : [null];
+      for (let k = 0; k < asks.length; k++) {
+        if (asks[k]) { await p.evaluate(`((b) => { b.setState(${JSON.stringify(asks[k])}); })(${BOARD('onBack')})`); await p.waitForTimeout(60); }
         const pics = await p.evaluate(() => [...document.querySelectorAll('#frame [data-need] button > svg[viewBox="0 0 100 100"]')].map((e) => { const c = e.getBoundingClientRect(); return Math.round(Math.min(c.width, c.height)); }));
         seen += pics.length; if (!pics.length || Math.min(...pics) < least) small.push(`${id} ${screen}, letters ${by} times larger${game ? ', question ' + (k + 1) : ''}: pictures of ${pics} px`);
       }
@@ -4950,15 +4951,18 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
        over no picture there is to choose, a sentence put together on its card
        (the deal is always the same here too: with this one the day game asks for its three longest sentences) */
     const out = []; let long = 0;
-    const SOME = [['g1u05n3', ''], ['g1u01n1', ''], ['g3u02n3', 'make'], ['g3u02n2', 'wh'], ...[0, 1, 2, 3, 4, 5].map((r) => ['g1u05n3', 'read', { r }]),
+    const SOME = [['g1u05n3', ''], ['g1u01n1', ''], ['g3u02n3', 'make'], ['g3u02n2', 'wh'], ['g3u05n2', 'wh'], ...[0, 1, 2, 3, 4, 5].map((r) => ['g1u05n3', 'read', { r }]),
       ['g1u06n3', 'meet', { i: 1, said: true, voiced: false }], ['g1u06n1', 'pick', { r: 1, said: true, voiced: false }], ['g2u05c', 'check', { r: 3, said: true, voiced: false }],
-      ['g2u06n2', 'twister', { r: 1, stars: { 0: 1 } }], ...[0, 1, 2, 3, 4, 5].map((q) => ['g3u04n2', 'day', { q, right: true, said: true, voiced: true }]), ...[0, 1, 2].map((r) => ['g3u04n2', 'sentence', { r, done: true }])];
+      ['g2u06n2', 'twister', { r: 1, stars: { 0: 1 } }], ...[0, 1, 2, 3, 4, 5].map((q) => ['g3u04n2', 'day', { q, right: true, said: true, voiced: true }]), ...[0, 1, 2].map((r) => ['g3u04n2', 'sentence', { r, done: true }]),
+      ...[0, 1, 2, 3, 4, 5].map((q) => ['g3u05n1', 'why', { q, right: true, said: true, voiced: true }]), ['g3u05n1', 'why', { q: 0, wrong: [0], oops: true }], ['g3u05n1', 'why', { q: 5, finished: true, home: 3, bye: true }],
+      ...[3, 4, 5].map((page) => ['g3u05n2', 'tale', { p: page }]),
+      ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map((q) => ['g3u05n3', 'stars', { q, right: true, said: true, voiced: true, awake: q > 4 }]), ['g3u05n3', 'stars', { q: 5, awake: true, said: true }], ...[1, 2].map((bye) => ['g3u05n3', 'stars', { q: 8, awake: true, finished: true, bow: true, bye }])];
     const LARGE = [['g2u03n1', 'pick', { r: 0, wrong: [0, 1, 2] }], ['g1u06c', 'check', { r: 1, wrong: [0, 1, 2] }], ['g2u03n1', 'pick', { r: 0, said: true, voiced: false }], ['g2u05n2', 'place', { r: 0, said: true, voiced: false }]];
     for (const [size, by, list] of [[[390, 664], 1.15, SOME], [[390, 664], 1.3, SOME], [[360, 640], 1.5, LARGE], [[360, 640], 1.8, [['g2u06n2', 'twister', { r: 1, stars: { 0: 1 } }]]]]) for (const [id, game, state] of list) {
       await p.setViewportSize({ width: size[0], height: size[1] }); await aA(p, by); await go("window.__tpSalt = 'fit1'; app.act.go('Main');");
       await go(`const C = window.tpCourse, k = '${game}'; app.setState({ grade: '${id.slice(0, 2)}', voice: false, cur: '${id}', game: k && k !== 'check' ? k : null, screen: !k ? 'Tonight' : k === 'check' ? 'Check' : C.screenOf(k, C.session('${id}')), walk: null, warmed: '${id}' });`);
       if (state) { await p.evaluate(`((b) => { const s = ${JSON.stringify(state)}; if ('${game}' === 'sentence') { const w = b.wordsList[s.r]; s.got = w.parts.slice(); s.used = w.parts.map((_, k) => k); } b.setState(s); })(${BOARD('onBack')})`); await p.waitForTimeout(150); }
-      const [n, bad] = await p.evaluate((slack) => {
+      const [n, bad] = await p.evaluate(([slack, tale]) => {
         const f = document.getElementById('frame'), x = f.getBoundingClientRect(), s = x.width / 390, bad = []; let n = 0;
         for (const e of f.querySelectorAll('div, h1, span')) {
           if (e.firstElementChild || !e.textContent.trim() || getComputedStyle(e).display === 'inline') continue;
@@ -4991,8 +4995,15 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
           const a = bubble.getBoundingClientRect(), b = e.getBoundingClientRect(), high = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
           if (a.right > b.left && a.left < b.right && high > 3 * s) bad.push('the bubble over a picture, ' + Math.round(high / s) + ' of its ' + Math.round(b.height / s) + ' px');
         }
+        /* (what the stars say in a tale's scene is part of the picture: in its row of the bubble, however large the letters) */
+        const words = tale ? [...f.querySelectorAll('[aria-hidden="true"] div[style*="height: 29px"] > span')] : [];
+        if (tale && !words.length) bad.push('nobody says anything in the scene');
+        for (const e of words) {
+          const r = e.getBoundingClientRect(), q = e.parentElement.getBoundingClientRect(), blank = (r.height - parseFloat(getComputedStyle(e).fontSize) * s) / 2, over = Math.max(q.top - r.top - blank, r.bottom - blank - q.bottom);
+          if (over > 1) bad.push('«' + e.textContent + '» in the bubble of the scene, ' + over.toFixed(1) + ' px over its row');
+        }
         return [n, bad];
-      }, by > 1.5 ? 4 : 1.5);
+      }, [by > 1.5 ? 4 : 1.5, game === 'tale']);
       long += n; for (const x of bad) out.push(`${id} ${game || 'tonight'}, letters ${by} times larger: ${x}`);
     }
     check('…a long word keeps inside its box, a sentence on its card, and one in his bubble on the screen, over no title or picture', long > 150 && !out.length, out.slice(0, 5).join(' | ') || long + ' lines');
@@ -5312,6 +5323,84 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
     }
     check('…and with two children on the phone all three answers to what is spoken at home show', kids === 2 && !third.bad, kids + ' children; ' + third.join('; '));
     await ctx.close();
+  }
+
+  // 92. a deploy brings a unit whose tales need scenes, and questions, that the version before does not know, and the
+  // visit is cut once the app is there: the phone has the new lessons and engine, and of the boards of the games its
+  // copies of the version before. A new legend is not told over the pictures of another tale: its screen says that it
+  // has not come to this phone, while a tale those copies know is told as ever; and the line back, the right boards
+  // come in their place by themselves
+  if (want(92)) {
+    const site = await pagesLike();
+    const { visit, offline, copied } = visits(site);
+    const read = (f) => fs.readFileSync(path.join(ROOT, 'project', f + '.dc.html'), 'utf8');
+    const older = (f, mark, by) => { const t = read(f); if (t.split(mark).length !== 2) throw new Error(f + ' does not say what it knows'); return t.replace(mark, by); };
+    /* the two boards as they were: they say nothing of what they know, and the scenes have only the first two tales' */
+    const WAS = {
+      '/project/Scene.dc.html': older('Scene', 'if (window.tpCourse && window.tpCourse.knows) window.tpCourse.knows.Scene = Object.keys(SCENES);', "Object.keys(SCENES).forEach((k) => { if (!/^(race|cave):/.test(k)) delete SCENES[k]; });"),
+      '/project/Map.dc.html': older('Map', 'if (window.tpCourse && window.tpCourse.knows) window.tpCourse.knows.Map = Object.keys(OTHER);', '')
+    };
+    const screen = (p) => p.evaluate(() => document.getElementById('frame').innerText.replace(/\s+/g, ' ').slice(0, 300)).catch((e) => 'no page: ' + e.message.split('\n')[0]);
+    /* the child's record at a night of 3.º grado with some of its games won (it goes on from there, never back), and a
+       game opened from that night's list */
+    const at = (p, id, won) => p.evaluate(([id, won]) => { const C = window.tpCourse, st = Object.assign(C.sample('g3', 'L2', C.sessions('g3').findIndex((x) => x.id === id)), { home: 'g3', started: true }); st.done[id] = won; C.store(st); }, [id, won]);
+    const open = async (p, id, won, game) => {
+      await at(p, id, won); await p.reload(); await p.waitForFunction(() => /UNIDAD/.test(document.getElementById('frame').innerText), null, { timeout: 15000 }).catch(() => {});
+      await tap(p, /¡Vamos!/); await tap(p, game);
+    };
+    const tap = async (p, name) => { await p.getByRole('link', { name }).or(p.getByRole('button', { name })).first().click({ timeout: 6000 }).catch(() => {}); await p.waitForTimeout(900); };
+    /* what the screen says once it says something of that kind (or after twelve seconds) */
+    const until = async (p, re) => { let t = ''; for (let i = 0; i < 80 && !re.test(t); i++) { if (i) await p.waitForTimeout(150); t = await screen(p); } return t; };
+    const LACKS = /Esta pantalla todavía no llegó a este aparato/;
+    /* whose pictures are drawn: the race's (its tortoise), the Moon's */
+    const drawn = (p) => p.evaluate(() => {
+      const P = window.__tpPics, d = [...document.querySelectorAll('#frame svg path')].map((e) => e.getAttribute('d')), of = (k) => (P[k] ? P[k].f.map((x) => x.d) : []).filter((x) => x && x.length > 40);
+      const n = (re) => Object.keys(P).filter((k) => re.test(k) && of(k).length && of(k).every((x) => d.indexOf(x) >= 0)).join(' ');
+      return { race: n(/^karumbe/), moon: n(/^(jasy|mbyja)/) };
+    });
+    const LOST = /^\/project\/(Scene|Map)\.dc\.html$/;
+    {
+      const ctx = await b.newContext(phone);
+      site.set({ files: WAS });
+      const first = await visit(ctx), kept = await copied(first.p);
+      await first.p.close();
+      /* the deploy; nothing of the two boards comes through any more */
+      site.set({ files: {}, lose: LOST });
+      const { p } = await visit(ctx);
+      await open(p, 'g3u02n1', { meet: 1 }, /^Mombe'u/);
+      const t1 = await until(p, /karumbe|jaguarete/i); await p.waitForTimeout(600); const d1 = await drawn(p);
+      check('beside copies of the scenes and of the map from the version before, a tale that they know is told with its pictures', kept && !LACKS.test(t1) && !!d1.race, `${kept ? '' : 'the first visit kept no copies; '}${t1.slice(0, 80)} | drawn: ${JSON.stringify(d1)}`);
+      await open(p, 'g3u05n1', { meet: 1, why: 1 }, /^Mombe'u/);
+      const t2 = await until(p, LACKS), d2 = await drawn(p);
+      check('…a new legend is not told over the pictures of another tale: its screen says that it has not come', LACKS.test(t2) && !d2.race, `${t2.slice(0, 90)} | drawn: ${JSON.stringify(d2)}`);
+      await open(p, 'g3u05n2', { meet: 1, tale: 1 }, /^Mávapa, mba'érepa/);
+      const t3 = await until(p, LACKS);
+      /* the line back, on that screen */
+      site.set({ lose: null });
+      const back = Date.now(); await p.evaluate(() => window.dispatchEvent(new Event('online')));
+      const t4 = await until(p, /^Mávapa/), soon = Date.now() - back, f4 = await p.evaluate(() => { const a = document.activeElement; return a ? a.tagName + ' ' + a.textContent.trim().slice(0, 20) : ''; });
+      check('…nor is «why» asked by a map from before it; the line back, the right one comes in its place, with no tap, the focus on its title', LACKS.test(t3) && /^Mávapa, mba'érepa/.test(t4) && soon < 6000 && /^H1 Mávapa/.test(f4), `${t3.slice(0, 60)} | after ${soon} ms: ${t4.slice(0, 80)} | focus: ${f4}`);
+      /* (a tap in the moment a screen takes the message's place was meant for the message: it is none) */
+      await p.waitForTimeout(1200); await tap(p, /Cerrar/); await tap(p, /^Mombe'u/);
+      const t5 = await until(p, /Jasy ndaje/); await p.waitForTimeout(600); const d5 = await drawn(p);
+      check('…and then the legend is told with its own pictures', /Jasy ndaje/.test(t5) && !!d5.moon && !d5.race, `${t5.slice(0, 80)} | drawn: ${JSON.stringify(d5)}`);
+      await ctx.close();
+    }
+    {
+      /* no line at all: the same message, and a way back */
+      const ctx = await b.newContext(phone);
+      site.set({ files: WAS });
+      const one = await visit(ctx); await copied(one.p); await at(one.p, 'g3u05n1', { meet: 1 }); await one.p.close();
+      site.set({ files: {}, lose: LOST });
+      const two = await visit(ctx); await two.p.waitForFunction(() => !window.__tpSite.coming('Why'), null, { timeout: 20000 }).catch(() => {}); await two.p.waitForTimeout(1500); await two.p.close();
+      await offline(ctx, true);
+      const { p } = await visit(ctx);
+      await tap(p, /¡Vamos!/); await tap(p, /^Mba'érepa/);
+      const t6 = await until(p, LACKS); await tap(p, /Probar de nuevo/); const t7 = await until(p, LACKS); await tap(p, /^Volver$/); const t8 = await until(p, /UNIDAD 5/);
+      check('…with no line the game that asks why says the same, «Probar de nuevo» changes nothing, and «Volver» leads back to the path', LACKS.test(t6) && LACKS.test(t7) && /UNIDAD 5/.test(t8), `${t6.slice(0, 60)} | ${t7.slice(0, 60)} | ${t8.slice(0, 60)}`);
+      await ctx.close();
+    }
+    await site.close();
   }
 
   await b.close();

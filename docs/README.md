@@ -13,8 +13,8 @@ The records say how each unit was settled. 2.º grado's unit 6, its three games'
 string (`docs/g2-unit6-check.json`). 3.º grado's unit 1, its four games' names among it, had one draft and one reading
 of every string (`docs/g3-unit1-check.json`): fewer than 2.º grado's units had. Its unit 2, the names of its three games
 among it, had two drafts, a merge, three readings of every string, one more of the whole once it was settled, and
-another once it was built (`docs/g3-unit2-check.json`); so had units 3 and 4 with their new games, but for the last
-reading (`docs/g3-unit3-check.json`, `docs/g3-unit4-check.json`).
+another once it was built (`docs/g3-unit2-check.json`); so had units 3, 4 and 5 with their new games, but for the last
+reading (`docs/g3-unit3-check.json`, `docs/g3-unit4-check.json`, `docs/g3-unit5-check.json`).
 
 ```
 project/          the app as published on the canvas
@@ -22,7 +22,7 @@ project/          the app as published on the canvas
   tp-course.js    the engine: state, games per night, tracks, sounds
   tp-grades.js    grades, units, nights and words; MEC texts per grade
   tp-sky.js       the constellations and the sky stories
-  tp-pics.js      the drawings
+  tp-pics.js      the drawings (but those that only the scenes of the tales show: Scene.dc.html has them)
   tp-sound*.js    the voice player and the clips (MP3, base64)
   canvas.json     where each board sits on the canvas (a Claude Design canvas of the project's owner)
 tests/            the app's logic run in Node, no browser (all.js runs every test), the lesson names the site has used,
@@ -35,8 +35,8 @@ site/             the site's icons and share picture
 tools/files.js    writes the version of each of the app's files into index.html (window.__tpFiles)
 tools/render/     screenshots and layout checks with Playwright
 tools/audio/      makes the voice clips
-tools/art/        draws the word pictures and the scenes (pics.js writes project/tp-pics.js; paths.js reads,
-                  moves and joins their shapes)
+tools/art/        draws the word pictures and the scenes (pics.js writes project/tp-pics.js, and into Scene.dc.html;
+                  paths.js reads, moves and joins their shapes)
 tools/fonts/      cuts the font Nunito to the characters the app needs
 voces/            the listening page, its clips (clips.json) and the ids they have had (ids.json)
 .github/          the checks GitHub runs on every push, but for one whose last commit says «[skip ci]»
@@ -69,6 +69,7 @@ docs/
                     child's own story can say among it
   g3-unit3-check.json  the same for 3.º grado, unit 3 («Pundiekõi ha g̃»: the double letters and the g̃)
   g3-unit4-check.json  the same for 3.º grado, unit 4 («Ára ha ára»: a child's day, wishes and needs)
+  g3-unit5-check.json  the same for 3.º grado, unit 5 («Mombe'upy»: legends), with who told each and what is ours in it
   greetings-check.json  the same for the greetings and partings, the names of the grades and a few lines of the app's
                     own, with the sentences each rests on
   held-voice-check.json  the held clips round of 2026-12-13: how each of the 33 keys the listening page held back was

@@ -2,8 +2,8 @@
 
 The word pictures are drawn in code, in `tools/art/pics.js`, as layers in a 100×100 box: at most six outlined fills,
 then cheeks, highlights, solid ink and ink lines above them all (`tpCourse.pic` drops a seventh fill without a word, so
-the export refuses one and `tests/test-pics.js` fails on it). After adding or changing one, write the app's file again
-(this renews the file's version in `index.html` too, as `tools/files.js` does):
+the export refuses one and `tests/test-pics.js` fails on it). After adding or changing one, write the app's files again
+(this renews their versions in `index.html` too, as `tools/files.js` does):
 
 ```bash
 node -e "require('./tools/art/pics.js').exportJs('project/tp-pics.js')"
@@ -37,6 +37,20 @@ files of earlier versions.
   `project/Mborevi.dc.html`, frozen mid-stride, his body, head and ear one silhouette (`union` in
   `tools/art/paths.js`), mitã's child drawn whole a step behind him, and a small school at the end of the path, in six
   fills.
+- **A tale's people and animals.** A tale's scenes (`project/Scene.dc.html`) put the bank's own pictures on a painted
+  ground, so whoever is in one is drawn whole, with no ground or frame of its own, its feet near the lower edge of the
+  box (`FEET` says where, when they are not at 0.93 of it). What somebody does is another picture of the same person, in
+  the same clothes (`tujami`, `tujami-ikane'õ`, `tujami-okaru`), so that a child knows them from page to page; and one
+  who walks or runs has a second drawing, its name and `~2` (`tujami~2`), and the two take turns.
+- **With the scenes, not with the words.** The first screen waits for `project/tp-pics.js`. So a picture that nothing
+  but a tale's scenes draws is written into their own board instead (`OWN` in `project/Scene.dc.html`), which comes once
+  the app is there: put its name into `STAGE`, at the end of `tools/art/pics.js`, and export. `tests/test-pics.js` says
+  which belong there, and which no longer do, for a lesson, the engine or another board names them.
+- **One child, one face at a time.** The cards for how somebody is or feels (3.º grado's unit 5: tired, hungry, afraid,
+  sad, glad, angry) show the same child in the same shirt: only the face, what the hands do or what the child thinks of
+  tells them apart, each on a colour of its own.
+- **A part of a whole.** Each part of the rhea's body, in the same unit, is the whole bird, pale, with the part that is
+  named in its own colours and a little larger than it is: a wing or a foot alone would not be known at 58 px.
 - **The games' own.** Each game has a picture, `g:` and its name in `C.GAMES` (`g:jars`, the fireflies' jar), which its
   `pic` there names. Tonight's list shows it beside the game's title in a tile of 58 px, so that a child who does not
   read knows which game comes; so it is drawn with few, large shapes. A new game needs one of its own:

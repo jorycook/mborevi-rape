@@ -2,7 +2,7 @@
 
 This file covers what the app says about the teaching of Guarani in Paraguay, the MEC document and page behind each
 statement, and what the app does not cover yet. It was checked in November 2026 against the MEC documents listed below,
-and 2.º grado's unit 6, 3.º grado's first four units and the greetings in December 2026.
+and 2.º grado's unit 6, 3.º grado's first five units and the greetings in December 2026.
 
 **Who checked it: programs, not people.** The drafts, readings and checks this file tells of were made by artificial
 intelligence working from those documents and from written Guarani: corpora, dictionaries, grammars. No Guarani speaker
@@ -18,7 +18,7 @@ project, not an app of the MEC.
 | --- | --- | --- |
 | Ley 1264/98 General de Educación | Art. 31, the languages of teaching | |
 | [Programa de estudio, 2.º grado, Educación Escolar Básica][p2] | The three models of bilingual education; the Test de Competencia Lingüística; the second language and passing the grade; the capacities of 2.º grado as mother tongue and as second language, and how to teach the second language | printed pp. 28–31, 49, 53, 56–58, 63–64 |
-| [Programa de estudio, 3.º grado, Educación Escolar Básica][p3] | What 3.º grado asks of Guarani as mother tongue and as second language: greetings, dialogues, agreeing and disagreeing, wishes and needs | printed pp. 52–58, 62–64 |
+| [Programa de estudio, 3.º grado, Educación Escolar Básica][p3] | What 3.º grado asks of Guarani as mother tongue and as second language: greetings, dialogues, agreeing and disagreeing, wishes and needs; tales and legends, how their characters feel, cause and effect | printed pp. 52–58, 62–64 |
 | [Priorización curricular 2021, 1.er y 2.º ciclo][pr] | The Comunicación tables (Castellano and Guaraní) for both cycles; weekly hours | PDF pp. 21–28, 41–47 (printed page = PDF page − 6) |
 | [Guía para la planificación de clases en tiempos de pandemia, 1.er ciclo (2021)][g1] | Comunicación Guaraní, 1.º to 3.º grado, week by week | printed pp. 50–70 (PDF page = printed page + 7) |
 | [The same guide, 2.º ciclo (2021)][g2] | The MEC's own Guarani for what one does in the morning, the afternoon and at night, in 4.º grado | printed pp. 59–62 (PDF page = printed page + 7) |
@@ -100,14 +100,15 @@ The Priorización curricular 2021 agrees:
   the L1 track, which reads and writes from 1.º grado, also speaks: it says the dialogues and lines of the units that
   have them («Maitei», the presentation lines of «Che rogaygua», «Ikatúpa?» and the last night of «Papapy» in 1.º grado;
   «Aikotevẽ», «Pundie», «Moõpa?» and «Purahéi ha kũjererã», the most spoken of all, in 2.º grado; the evening's talk of
-  «Mba'éichapa ojeporu?», the race and the child's own story of «Mombe'u», and the talks of «Pundiekõi ha g̃» and «Ára
-  ha ára» in 3.º grado). It listens in each night's first game, in the sky story and the tales, in putting a story's
-  pictures in order, in finding where things are («Moõpa?»), in the words that rhyme («Purahéi ha kũjererã»), in doing
-  what is asked («Mba'éichapa ojeporu?»), in saying who, where, when and what («Mombe'u»), in finding the letter that a
-  word has («Pundiekõi ha g̃») and in telling when a thing is done («Ára ha ára»); 3.º grado's nights are the same on
-  every track. Apart from 1.º grado's first unit («Maitei»), which every track plays by ear, with its listening games,
-  the listening games for single words are left to the other tracks, since a child who speaks Guarani at home already
-  knows those words by ear.
+  «Mba'éichapa ojeporu?», the race and the child's own story of «Mombe'u», and the talks of «Pundiekõi ha g̃», «Ára ha
+  ára» and «Mombe'upy» in 3.º grado). It listens in each night's first game, in the sky story and the tales, in putting
+  a story's pictures in order, in finding where things are («Moõpa?»), in the words that rhyme («Purahéi ha kũjererã»),
+  in doing what is asked («Mba'éichapa ojeporu?»), in saying who, where, when and what («Mombe'u»), in finding the
+  letter that a word has («Pundiekõi ha g̃»), in telling when a thing is done («Ára ha ára»), and in saying why somebody
+  does something and how somebody feels, and finding the parts of the great rhea in the stars («Mombe'upy»); 3.º grado's
+  nights are the same on every track. Apart from 1.º grado's first unit («Maitei»), which every track plays by ear, with
+  its listening games, the listening games for single words are left to the other tracks, since a child who speaks
+  Guarani at home already knows those words by ear.
 
 ### Who decides the track
 
@@ -143,11 +144,13 @@ On the Grownups page, `mec` appears under «Lo que pide el programa» and `can` 
 | 3.º grado, «En la app»: «Sigue instrucciones para usar las cosas de la casa y cocinar un mbejú, escucha cuentos y cuenta el suyo, …» (what is still being written comes after «Pronto:») | Priorización item 3 (p. 26) and, for the recipe, item 9 of the mother-tongue table (p. 24); items 7 and 17 (pp. 27–28) |
 | 3.º grado, «En la app»: «aprende las letras dobles y la g̃» (unit 3) | Planning guide, 3.º grado weeks 12 (p. 67, «Digramas.») and 19 (p. 69, «Digramas nasales.»); Priorización items 19–20 (p. 28); Programa 3.º grado p. 54 («Digramas en el caso del guaraní.») |
 | 3.º grado, «En la app»: «cuenta su día» (unit 4) | Priorización items 14 (p. 27), 13 and 15 (p. 27) and 16 (p. 28); planning guide, 3.º grado weeks 4 (p. 65) and 13 to 16 (p. 68) |
+| 3.º grado, «En la app»: «lee leyendas» (unit 5) | Priorización item 7 (p. 27); Programa 3.º grado p. 53 («Dramatiza escenas sencillas de fábulas, leyendas y cuentos.») and p. 56 (Segunda Lengua) |
 | Units of 2.º grado 5–6 and of 3.º grado 1 | Priorización item 3 (p. 26) and item 7 (p. 27); «kũjererã» is the document's own word (item 11, p. 46) |
 | 2.º grado unit 5 («Moõpa?»): its nights and the place game | Programa 2.º grado, Segunda Lengua, pp. 56–58; Priorización item 3 (p. 26); planning guide 1.º grado week E (p. 51), 2.º grado weeks 7 and 22 (pp. 59, 63) |
 | 2.º grado unit 6 («Purahéi ha kũjererã»): its poem, tongue twister and song, the rhyme game, the poem's hidden word, the beat, the song in turns with its greetings never chanted, and the big star's questions about the texts | Programa 2.º grado p. 53 (and its footnote on greetings), pp. 56–57, 63–64; Priorización items 7, 8 and 12 (p. 27); planning guide 2.º grado weeks C and D (pp. 57–58) and 7 (p. 59), 1.º grado week 7 (p. 52); Comunicación 2.º grado, guía didáctica, Unidad 1 (PDF pp. 35–36) |
 | 3.º grado unit 1 («Mba'éichapa ojeporu?»): the things of the house and their use, the light and the television, the recipe, the sentence built word by word | Planning guide 3.º grado week E (p. 64); Priorización items 3 (p. 26), 7 (p. 27), 17 and 20 (p. 28), and item 9 of the mother-tongue table (p. 24) |
 | 3.º grado unit 2 («Mombe'u»): the two tales, the guess before each ends, the race's pictures in order, who, where, when and what, the race as a dialogue, the story the child makes and tells | Planning guide 3.º grado weeks 6 and 11 (pp. 66–67); Priorización items 1, 2 (p. 26), 6, 7, 9, 11, 13 (p. 27) and 17 (p. 28) |
+| 3.º grado unit 5 («Mombe'upy»): its two legends with their guess, how somebody feels and why, the rhea of the sky and the talk about it | Priorización items 7, 9 and 11 (p. 27); Programa 3.º grado pp. 52, 54 and 56–57; planning guide 3.º grado week 9 (p. 66) |
 
 The full check of the Priorización is in `docs/mec-check.json`. Three readers went through the document independently, a
 judge gave a verdict on each statement, and a fourth reader challenged each verdict but the two that say the document
@@ -177,7 +180,7 @@ does not cover the point: programs all of them, as said above.
 - **«En la app» of 2.º grado** says only what is written, and «Pronto:» for the units still being written, built from
   the units' nights so that it changes as they are written; «frases cortas» is gone until such phrases are in the app.
   The grade card of the setup and Grownups say which units can be played and which are being written, from the same
-  nights («Ya se juegan las unidades 1 a 4; las unidades 5 y 6 se están escribiendo.» for 3.º grado today; nothing for a
+  nights («Ya se juegan las unidades 1 a 5; la unidad 6 se está escribiendo.» for 3.º grado today; nothing for a
   grade written in full, as Preescolar, 1.º and 2.º grado are: `C.writtenLine` is empty), and for a grade with nothing
   written yet «Este grado todavía se está escribiendo: esto es lo que va a tener».
 - **Vowels for L2.** L2 1.º grado now plays the letter game in the two vowel nights.
@@ -981,6 +984,99 @@ the app to it, string for string. The checks changed, among others:
 - «Aikotevẽ haiha ha kuatia», with no «peteĩ»: right as it stands?
 - «Cheko'ẽ porã, ha nde?», as the courses teach, or «Iporã, ha nde?», to answer a good morning?
 
+## Added: legends in 3.º grado
+
+Unit 5 of 3.º grado, «Mombe'upy» (Leyendas, también las del cielo guaraní), answers three items of the Priorización
+2021's Guarani table for 3.º grado (p. 27):
+
+- **Item 7:** «Comprende la información contenida en textos breves escuchados o leídos: trabalenguas, chistes, rimas,
+  poesías, canciones, cuentos, descripciones, fábulas, leyendas, diálogos e instrucciones, noticias breves.»
+- **Item 9:** «Identifica los personajes de un texto escuchado y los caracteriza brevemente.»
+- **Item 11:** «Analiza un texto narrativo considerando personajes, acciones, lugar y tiempo.»
+
+Two things in it go past that list, and are the program's own (Programa de 3.º grado):
+
+- **How somebody feels.** In the mother tongue, «Reconoce los elementos básicos de textos narrativos: personajes y su
+  actitud emocional, acciones, lugares, tiempo y ambiente.» (p. 52); in the second language, «Realiza preguntas sobre
+  situaciones dadas, objetos, lugares, estados de ánimo, sentimientos y estado de salud.» (p. 57). The planning guide
+  has it in week 9 (p. 66): «Identificación de actitud de los personajes en el texto».
+- **Why.** «Establece relaciones de causa y efecto.» (p. 54) is in the program of the mother tongue, but not among its
+  basic abilities, and the Priorización asks it of nobody in 3.º grado: it first has it in 4.º grado, in the table of
+  Castellano («Establece relaciones de causa – efecto entre hechos claramente vinculados», p. 36). A legend is told to
+  say why something is as it is, so this unit asks it early, about small things a picture shows: an animal hides, eats
+  or sleeps, and there are three reasons to choose from.
+
+| Night | Cards | What the child does |
+| --- | --- | --- |
+| Jopói · El regalo | tujami · ikane'õ · ivare'a · okyhyje · oñembyasy · Mba'érepa? | hears what an animal does («Anguja okañy. Mba'érepa?», the mouse hides: why?) and taps the reason, tired, hungry or afraid: the picture then shows it («Mba'érepa?»); then hears the legend of the yerba mate, eight pages, with a guess in the middle |
+| Jasy memby · Los hijos de la Luna | ka'a · memby · ohayhu · ovy'a · ipochy · Mba'éichapa oñeñandu? | hears how the stars, the Moon's children, came by their name, eight pages, with a guess; answers about both legends who or what, why, and how somebody feels, each answer with its picture («Mávapa, mba'érepa, mba'éichapa?») |
+| Ñandu Guasu · El ñandú de estrellas | iñakã · ijajúra · ipepo · huguái · hetyma · ipy | hears where a part of the body is («Moõpa oĩ ipepo?») and finds its star in the rhea of the night sky, which wakes when it is whole («Ñandu Guasu»); then tells its legend with Mborevi'i |
+
+**The same three nights on every track.** The big star asks for the unit's words, about each of the two legends, and why
+an animal does what it does.
+
+**Whose legends they are.** That of the yerba mate and that of the stars, the Moon's children, are told in Guarani by
+David Galeano Olivera, who had the second from his father; the app tells both in its own words, and says so at the end
+of each. The rhea of the sky, whose head the Southern Cross holds, is a legend of Guarani people in Brazil, written down
+by Germano Bruno Afonso («Mitos e Estações no céu Tupi-Guarani», Scientific American Brasil, 2006); nothing was found
+that tells it in Paraguay, where the same stars are another Guarani figure, «Ñandu Pysã», the rhea's foot, as 1.º grado
+teaches them and 2.º grado's sky draws them: a class may well know them as that. The app says who tells it, and when to
+look: the bird stands whole in the evening sky in June and July, and is not there from November to January. (Of Afonso's
+article only what a web search quotes of it could be read from here.)
+
+**What is ours in them.** Neither teller says how anybody feels: the old man's sadness at the shut door and the Moon's
+gladness are the app's, so that there is something to ask. In the legend of the yerba, as Olivera tells it, the man who
+opens is an old man too, and gives water, food and a bed; here he is «peteĩ karai», his daughter brings the water and
+the food, the bed is only in the picture, and the plant comes up before the door, not in the yard. The doors that stay
+shut are in the telling of the Guarani Wikipedia, with no reason, and so they are here. The clapping of hands, as one
+calls at a house in Paraguay, is in no text of the legend that was found. The stars say «memby jasy», the words turned
+round, because that is how their name comes out of them: nobody would say it so otherwise. A reason is said with one
+word and the ending -gui; from «ivare'a» it is «vare'águi», without its i-, as it is written everywhere it was found.
+
+**What it does not do.** The program also asks to tell what may happen from what is imagined («Distingue hechos posibles
+de hechos imaginarios.», pp. 52 and 57), and the app makes no quiz of that: nobody asks a child whether a legend is
+true. It says how it is told, with «ndaje» (dicen que) near the start, and who told it to whom at the end. God is named
+once, as the first legend closes, as its tellers do, and no game asks about him. The legends that frighten, of
+eclipses, monsters and the souls of the dead, are left to those who tell them at home, and so is that of the two
+brothers, Sun and Moon, which the Mbya of Karumbey published as their own: it would need their leave. Two activities of
+the program are for the class and the house: «Dramatiza escenas sencillas de fábulas, leyendas y cuentos.» (p. 53), and
+saying which one they liked and why («Emite su opinión de manera sencilla sobre lo ocurrido en textos narrativos
+escuchados.», p. 56), which the grown-ups' screen asks for.
+
+**How the Guarani was checked.** Two drafts made apart, 162 strings between them, 73 of the 81 alike in both; a merge
+into 81; three checks of every string by readers who had written none (the form; the text read back with no Spanish
+beside it; whether it is said so): 243 verdicts; a settling, 5 changes and 20 suggestions turned down, each with its
+reason; a fifth reader over the whole, with no Spanish beside it; and two more over the question changed after that and
+its answers, one of them with no Spanish. The record is `docs/g3-unit5-check.json`, and `tests/test-g3-unit5.js` holds
+the app to it, string for string. The checks changed, among others:
+
+- the question about how the old man feels: asked of the whole legend, «contento» would be as true as «triste», for in
+  the end they let him in and give him to eat. Now it says when: «Avave ndoipe'ái okẽ. Mba'éichapa oñeñandu tujami?»;
+- the stars no longer shout «Jasy memby!», since with exclamation marks one may hear a common insult that has the word
+  in it: they say it over and over, «Jasy memby, memby jasy…»;
+- what the thirsty rhea wants, which was «Oipota opaite y!», the Spanish «quiere toda el agua» word for word: Guarani
+  puts the «all» into the verb, «Hoy'upase opaite y!».
+
+**Still open, for a Guarani teacher.** No Guarani speaker has read this unit or listened to its clips yet. First:
+
+- «Mombe'upy» for this unit, of legends, and «Mombe'ugua'u» for 5.º grado's, of myths and legends: is each word in its
+  place?
+- Is a «Mba'érepa?» answered with one word, «Okyhyjégui.», «Vare'águi.», «Ikane'õgui.»? Hunger as a reason,
+  «vare'águi», is in 87 lines of the texts, but never as an answer to that question. Would a child say «Iñembyahýigui.»,
+  or only «Ivare'a.»? And for joy, «Ovy'águi.», as here, or «Vy'águi.»?
+- «Upe tujami ndaje Ñande Ru.», with no verb: clear, or rather «… ndaje Ñande Ru ra'e», as of something found out only
+  now? Is «Ñande Ru» the name a family expects in this legend, or «Ñandejára»? And may a family of faith mind it?
+- «Karai rajy», the man's daughter: natural without the man's name?
+- «Avave», nobody, or «mavave»? And is «ojepopete» understood as calling at a gate, not as applause?
+- For a sad face, «oñembyasy» or «ndovy'ái»?
+- Does a mother call all her little ones «Che memby!», «Che membymimi!» or «Che membykuéra!»? And can a class say
+  «memby» in peace, or does it make one think of an insult?
+- Does «hikuái» sound right for the stars, as children? «Umi mbyja» or «mbyjakuéra»? And «opyta», of a word that stays?
+- «Hoy'upase opaite y!», for the rhea that wants to drink it all (its parts are regular, but no written line was found
+  with the word), or only «Hoy'upase y!»? And «ojoko», for the stars that hold up its head?
+- «Oguapy», for a big bird that lies down to rest, or «opytu'u», or «oñeno»?
+- Is the rhea whose head the Southern Cross holds told in Paraguay too? 1.º grado teaches the Cross as «Ñandu Pysã».
+
 ## Added: the grade in 1.º grado
 
 1.º grado's personal data now has the grade (Priorización item 5, p. 26: «Comprende el significado de preguntas acerca
@@ -1070,10 +1166,10 @@ sources: «Mba'épa ojehu?» as the usual «¿Qué pasó?»; a verb + «raẽ» 
 
 ## The 3.º grado outline
 
-3.º grado's first four units are written (see «Added: instructions in 3.º grado», «Added: tales in 3.º grado», «Added:
-the double letters in 3.º grado» and «Added: a child's day in 3.º grado»); the other two are not yet. The titles follow
-its planning guide, and were checked like the lessons (`docs/strings6-check.json`; units 3 and 4 got another name as
-they were written, which their own records tell):
+3.º grado's first five units are written (see «Added: instructions in 3.º grado», «Added: tales in 3.º grado», «Added:
+the double letters in 3.º grado», «Added: a child's day in 3.º grado» and «Added: legends in 3.º grado»); the last is
+not yet. The titles follow its planning guide, and were checked like the lessons (`docs/strings6-check.json`; units 3, 4
+and 5 got another name as they were written, which their own records tell):
 
 | Unit | Title | Source |
 | --- | --- | --- |
@@ -1081,7 +1177,7 @@ they were written, which their own records tell):
 | 2 | Mombe'u · Cuentos y fábulas: quién, dónde, cuándo y qué pasó | weeks 6 and 11 (pp. 66–67); items 6 and 11 (p. 27) |
 | 3 | Pundiekõi ha g̃ · Las letras mb, nd, ng, nt, rr y g̃ | «Digramas», week 12 (p. 67); «Digramas nasales», week 19 (p. 69); items 19 and 20 (p. 28) |
 | 4 | Ára ha ára · Cada día: lo que hago y lo que quiero | weeks 4 and 13 to 16 (pp. 65, 68); items 13 to 16 (pp. 27–28) |
-| 5 | Mombe'ugua'u · Leyendas, también las del cielo guaraní | item 7 (p. 27) |
+| 5 | Mombe'upy · Leyendas, también las del cielo guaraní | week 9 (p. 66); items 7, 9 and 11 (p. 27) |
 | 6 | Ñe'ẽpoty ha maravichu · Poesías, adivinanzas y descripciones | weeks 7, 17 and 22 (pp. 66, 68, 70); item 17 (p. 28) |
 
 Still open, for a Guarani teacher: «Mba'éichapa ojeporu?» must read as «¿Cómo se usa?», not as the greeting; «Mombe'u»
@@ -1107,14 +1203,15 @@ or the MEC's «mombe'urã».
     láminas»; the planning guide's week 1). 3.º grado's tales stop for such a guess; the sky story does not;
   - questions about the text, its characters and its places (items 8, 9 and 11, p. 27: «Responde preguntas sencillas
     sobre el contenido del texto.», «Reconoce personajes y lugares mencionados en textos escuchados.», «Identifica los
-    personajes del texto y su actitud emocional.»), but for 2.º grado's questions on a line (above). And, in 3.º grado
-    too, how the characters feel and why they do what they do.
+    personajes del texto y su actitud emocional.»), but for 2.º grado's questions on a line (above). How the characters
+    feel, and why they do what they do, is asked in 3.º grado's unit 5 (see «Added: legends in 3.º grado»).
 - **What one does in the day, before 3.º grado** (item 14, p. 27: «Describe las actividades que realiza durante el día…»
   in 1.º grado, «Narra las actividades…» in 2.º). 3.º grado has it in its unit 4; before it, 1.º grado's sky unit
   teaches the words for morning, afternoon and night, but no unit tells what one does in them.
 - **Agreeing, disagreeing and giving an opinion** (item 15, p. 27). The units have short dialogues, said in turns with
   Mborevi'i. In 3.º grado's unit 4 the child says what they want and do not want, and turns down a game politely; nobody
-  says what they think of something yet.
+  says what they think of something yet: which legend the child liked best, and why, is a question for the grown-ups of
+  unit 5.
 - **Writing short texts:** cards, riddles, dialogues (item 17, p. 28). The app builds words from their syllables and, in
   3.º grado's units 1 and 4, sentences from their words; in its unit 2 the child makes a story of their own, but chooses
   and tells it: no child writes a text in the app.

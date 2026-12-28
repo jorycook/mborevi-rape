@@ -115,7 +115,7 @@ const moving = (v) => {
 const MODES = [{ tag: '', o: {} }, { tag: ', voice off', o: { voice: false } }, { tag: ', no clips', o: { clips: false } }, { tag: ', voice file failed', o: { lost: true } }];
 /* what there is to touch, by game: it bounces at the second help, and at the first where nothing can be heard (or
    where the question is read, not heard); a game with nothing to answer (a page, a word, a line heard) bounces «Upéi» */
-const TOUCH = { pick: '.options', read: '.options', place: '.options', rhyme: '.options', use: '.options', wh: '.options', make: '.options', check: '.options', catch: '.stars', yesno: '.answers', pairs: '.cards', order: '.cards', steps: '.cards', build: '.keys', sentence: '.keys', letters: '.keys', house: '.rooms', jars: '.jars', day: '.times' };
+const TOUCH = { pick: '.options', read: '.options', place: '.options', rhyme: '.options', use: '.options', wh: '.options', make: '.options', check: '.options', catch: '.stars', yesno: '.answers', pairs: '.cards', order: '.cards', steps: '.cards', build: '.keys', sentence: '.keys', letters: '.keys', house: '.rooms', jars: '.jars', day: '.times', stars: '.stars', why: '.whys' };
 /* (the fireflies' picture is its own speaker) */
 const SPEAKER = ['.earAnim', '.ear.anim', '.speaker.anim', '.card.anim'];
 /* the games that show their microphone by themselves, once the model has been heard */

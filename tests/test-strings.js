@@ -65,6 +65,7 @@ const settle = (x, f) => {
 for (const f of fs.readdirSync('docs').filter((f) => /\.json$/.test(f))) {
   const d = read(f);
   if (d.final) settle(d.final, f);
+  if (d.final && d.final.games) Object.values(d.final.games).forEach((g) => settle(g, f)); /* (one game is called «why») */
   if (f === 'games-guarani-check.json') d.verdicts.forEach((v) => { if (v.ok) settle(v.use, f); });
 }
 const first = new Set((read('guarani-audit.json').read || []).map(bare));

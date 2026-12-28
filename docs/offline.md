@@ -6,7 +6,7 @@ in play. `sw.js`, a service worker, does it:
 
 - **What the phone is sure to have is not asked for again.** At each deploy GitHub Pages gives every file of the site
   another `ETag`, also those that have not changed, so a browser would bring them all down once more, the voice of the
-  grade in play (up to 1.3 MB) among them. The copy answers at once, and the site is not asked, where it is beyond doubt
+  grade in play (up to 1.8 MB) among them. The copy answers at once, and the site is not asked, where it is beyond doubt
   the file that is meant:
   - One whose address names its version, `?v=` and the first ten signs of its SHA-1. Every file of the app has one: the
     boards, their scripts, the runtime and the list of the letters (`window.__tpFiles` in `index.html`), and each
@@ -122,6 +122,15 @@ in play. `sw.js`, a service worker, does it:
   engine too is one that would not look), and a unit with a word that has none shows as being written for that visit,
   never as a card with nothing on it (`tests/test-mix.js`); one that a grown-up had opened is open again at the next
   visit. `tools/render/mix-check.js` checks every file mixed that way.
+- The boards of the games come once the app is there, so a visit cut in between leaves a phone with the new lessons and,
+  of those boards, its copies of the version before. A game keeps its rules from one version to the next; but new
+  lessons may name scenes, or ask kinds of question, that an older board does not know, and a legend would be told over
+  the pictures of another tale. So the two boards that draw or ask what the lessons name say, as they are read, what
+  they know (`tpCourse.knows`: `Scene` its scenes, `Map` its kinds of question). Where a part of a screen is a copy of
+  another version than the page lists, and lacks something the night asks of it (`tpCourse.fits`, handed to the runtime
+  as `fits` in `index.html`), the screen says that it has not come to this phone yet, as for a board that is missing,
+  and the right one is asked for in the copy's place: at once, by «Probar de nuevo», and when the connection is back.
+  What the copy knows it shows as ever (`tests/test-tales.js`; part 92 of `site-checks.js`).
 - The worker of the site's earlier versions let a file's copy go as soon as the new one began to come, so a visit right
   after a deploy that broke off halfway left the phone with no copy of those files, and the app did not open without a
   connection. This `sw.js` does not; but the visit that brings it, still in the earlier worker's charge, is guarded by
@@ -181,12 +190,12 @@ in play. `sw.js`, a service worker, does it:
   over before that name goes. Opened from the home screen, the page also asks the browser to keep the site's data when
   the phone runs short of space (`navigator.storage.persist()`). In a browser's tab it asks once the child has a star,
   and only a browser made on Chromium, which answers by itself: another one might put a question to the child.
-- The family is told, where the browser can do all this. The first screen says «La primera vez baja 1 o 2 megas. Después
-  anda sin internet; cada grado pide internet una vez, para su voz.» (in Safari on an iPhone, the steps to the home
-  screen are there instead), and so does the grown-ups' screen. The figure is measured: a first visit in one grade, its
-  voice in it, downloads 1 to 2 MB, compressed as the site sends it, no file twice (3.º grado the most: its four units
-  have 201 clips), and a new unit's clips add up to 0.6 MB to its grade's. Part 72 of `site-checks.js` fails once they
-  take one past 2.5 MB: both sentences change then.
+- The family is told, where the browser can do all this. The first screen says «La primera vez baja de 1 a 3 megas.
+  Después anda sin internet; cada grado pide internet una vez, para su voz.» (in Safari on an iPhone, the steps to the
+  home screen are there instead), and so does the grown-ups' screen. The figure is measured: a first visit in one grade,
+  its voice in it, downloads 1.1 to 2.6 MB, compressed as the site sends it, no file twice (3.º grado the most: its five
+  units have 276 clips), and a new unit's clips add up to 0.6 MB to its grade's. Part 72 of `site-checks.js` fails once
+  they take one past 3.5 MB: both sentences change then.
 - A file never loaded with a connection (another grade's voice) is not there offline. Once its download has failed
   (`tpSound.lost`; one that is only slow is waited for, however long), every game on that grade is as with the voice
   off, its words written and their speakers crossed out (`tpCourse.lost`), and tonight's card on the path tells the

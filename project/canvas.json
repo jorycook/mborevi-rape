@@ -31,6 +31,8 @@
     "Make.dc.html": {"x": 5640, "y": 2568, "w": 390, "h": 844, "radius": 44, "title": "29 · Ejapo peteĩ mombe'u: hacé un cuento y contalo", "is_interactive": true},
     "Jars.dc.html": {"x": 6110, "y": 2568, "w": 390, "h": 844, "radius": 44, "title": "32 · Embyaty muã: las luciérnagas y las letras dobles", "is_interactive": true},
     "Day.dc.html": {"x": 6580, "y": 2568, "w": 390, "h": 844, "radius": 44, "title": "33 · Ko'ẽ guive pyhare peve: el día, de la mañana a la noche", "is_interactive": true},
+    "Stars.dc.html": {"x": 7050, "y": 2568, "w": 390, "h": 844, "radius": 44, "title": "34 · Ñandu Guasu: el ñandú de estrellas", "is_interactive": true},
+    "Why.dc.html": {"x": 7520, "y": 2568, "w": 390, "h": 844, "radius": 44, "title": "35 · Mba'érepa?: por qué lo hace", "is_interactive": true},
     "Check.dc.html": { "x": 0, "y": 3852, "w": 390, "h": 844, "radius": 44, "title": "16 · Mbyja guasu: la estrella grande de la unidad", "is_interactive": true },
     "Shine.dc.html": { "x": 470, "y": 3852, "w": 390, "h": 844, "radius": 44, "title": "17 · Se enciende una estrella de la figura", "is_interactive": true },
     "Mascot.dc.html": { "x": 0, "y": 5136, "w": 1440, "h": 480, "title": "18 · Los momentos de Mborevi'i" },
@@ -66,6 +68,8 @@
     "Make.dc.html",
     "Jars.dc.html",
     "Day.dc.html",
+    "Stars.dc.html",
+    "Why.dc.html",
     "Check.dc.html",
     "Shine.dc.html",
     "Mascot.dc.html",
@@ -79,7 +83,7 @@
   "notes": {
     "t1": { "x": 0, "y": -300, "text": "Ñepyrũ: Mborevi'i se despierta, el grado y la lengua de casa", "kind": "title1", "maxW": 2270 },
     "t2": { "x": 0, "y": 984, "text": "Cada noche: Mborevi'i camina por la Vía Láctea", "kind": "title1", "maxW": 2270 },
-    "t3": { "x": 0, "y": 2268, "text": "Jugar: mirar, escuchar, leer, armar, decir, ordenar, ¿sí o no?, atrapar estrellas, preguntar, inventar cuentos, juntar luciérnagas y contar el día", "kind": "title1", "maxW": 6970 },
+    "t3": { "x": 0, "y": 2268, "text": "Jugar: mirar, escuchar, leer, armar, decir, ordenar, ¿sí o no?, atrapar estrellas, preguntar, inventar cuentos, juntar luciérnagas, contar el día, despertar al ñandú de estrellas y decir por qué", "kind": "title1", "maxW": 7910 },
     "t4": { "x": 0, "y": 3552, "text": "La estrella grande enciende la figura del grado", "kind": "title1", "maxW": 860 },
     "t5": { "x": 0, "y": 4836, "text": "Mborevi'i, su componente, el ícono y las escenas de los cuentos", "kind": "title1", "maxW": 3572 },
     "t6": { "x": 0, "y": 5916, "text": "El cielo guaraní y las reglas del diseño", "kind": "title1", "maxW": 2240 }

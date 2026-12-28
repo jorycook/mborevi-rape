@@ -50,8 +50,10 @@ nights.forEach((s) => TRACKS.forEach((t) => {
   check(where + ': its games', v.games.length === keys.length, [v.games.length, keys]);
   v.games.forEach((g, i) => {
     rows++;
-    /* the night of orders has the name of the house's game, and is heard and tapped on pictures: Pick's */
-    const G = C.GAMES[keys[i]], own = G && G.gn === g.gn ? G.pic : 'g:pick';
+    /* the night of orders has the name of the house's game, and is heard and tapped on pictures: Pick's. A game with a
+       name of the night's own (the map of 3.º grado's legends) keeps its picture */
+    const G = C.GAMES[keys[i]], named = (s.data.names || {})[keys[i]], own = g.gn === (named || G).gn ? G.pic : 'g:pick';
+    if (own === 'g:pick' && keys[i] !== 'pick') check(where + ', «' + g.gn + '»: the only other name is the one of the house\'s game', keys[i] === 'place' && g.gn === C.GAMES.house.gn, keys[i]);
     check(where + ', «' + g.gn + '»: the picture of its own game', g.has && JSON.stringify(g.pic) === JSON.stringify(C.pic(own)), own);
   });
   check(where + ': no two pictures alike', new Set(v.games.map((g) => JSON.stringify(g.pic))).size === v.games.length, keys);

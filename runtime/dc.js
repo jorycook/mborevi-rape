@@ -614,8 +614,9 @@
   function fetchText(url, tries) {
     count(url);
     return ask(url).then(function (got) {
-      took(url, got);
-      return got.text;
+      var looked = took(url, got);
+      /* (a copy is looked at first: is it of another version? unfit, below) */
+      return (got.copy && !got.sure) || aged[url] ? looked.then(function () { return got.text; }) : got.text;
     }).catch(function (e) {
       /* a request that did not come through (not one the site answered with an error): the connection */
       if (e && (e.name === 'TypeError' || e.name === 'AbortError')) e.network = true;
@@ -649,10 +650,12 @@
     var counts = !!counted[url], list = hasList();
     if (counts && !list) marks[url] = hash(got.text);
     if (counts && got.sure) delete odd[url];
-    if (!list || got.sure) return;
+    if (got.sure) delete aged[url];
+    if (!list || got.sure) return Promise.resolve();
     if (counts) finding++;
-    versionOf(got.text).then(function (is) {
+    return versionOf(got.text).then(function (is) {
       var right = listed[url] && (is ? is === listed[url] : !got.copy);
+      if (right) delete aged[url]; else aged[url] = true;
       if (counts) finding--;
       if (counts && right) delete odd[url];
       else if (counts) { odd[url] = is || hash(got.text).toString(16); if (got.copy) older = true; }
@@ -764,6 +767,26 @@
   /* Does a board wait for this one, which it imports? Not for one that the app starts without, unless it is such a one
      itself: a tale is not told without its scenes */
   function needs(url, kid) { return rest.indexOf(kid) < 0 || rest.indexOf(url) >= 0; }
+  /* A board can be there and yet not be the one its screen needs: a copy of another version (aged) may lack what the
+     lessons ask of it, or a board it draws may. The page can tell (DC.configure({ fits: function (name of the board, its
+     props) }); tpCourse.fits). Such a screen waits for the right board, as for one that has not come; where no part of
+     it is of another version it is drawn as it is. */
+  var aged = {};
+  function copies(url) {
+    var kids = boards[url] ? boards[url].children : {};
+    return [url].concat(Object.keys(kids).map(function (k) { return kids[k]; })).filter(function (u, i, all) { return aged[u] && boards[u] && all.indexOf(u) === i; });
+  }
+  function unfit(url, props) {
+    return had(url) && typeof options.fits === 'function' && copies(url).length > 0 && !options.fits(url.split('/').pop().replace('.dc.html', ''), props);
+  }
+  /* one asked for again in the place of its copy, which stays in use where no other comes. (The version mark says what
+     the app started with, build: this one does not count) */
+  function anew(url) {
+    var was = boards[url];
+    delete boards[url];
+    delete counted[url];
+    return load(url).catch(function (e) { if (!boards[url]) boards[url] = was; throw e; });
+  }
   /* is this board one that the app started without, and still on its way? (not once an ask for it has failed) */
   function coming(url) { url = resolve(url); return rest.indexOf(url) >= 0 && !had(url) && !failed[url]; }
   function askLate(wait) {
@@ -773,7 +796,10 @@
     }, wait);
   }
   if (typeof window.addEventListener === 'function') {
-    window.addEventListener('online', function () { if (begun && missing().length) askLate(300); });
+    window.addEventListener('online', function () {
+      if (begun && missing().length) askLate(300);
+      Object.keys(late).forEach(function (u) { late[u].online(); });
+    });
     ['touchstart', 'touchmove', 'pointerdown', 'pointermove', 'keydown'].forEach(function (what) {
       window.addEventListener(what, function () { touched = Date.now(); }, { capture: true, passive: true });
     });
@@ -800,7 +826,7 @@
       componentDidMount() {
         var self = this;
         shown.push(this);
-        this.was = had(url);
+        this.was = this.ready();
         if (this.was) return;
         this.title = this.head();
         /* (its ink goes by the ground it is on, which the page paints once the app has said which screen this is) */
@@ -811,7 +837,7 @@
       componentWillUnmount() { shown.splice(shown.indexOf(this), 1); (this.timers || []).forEach(clearTimeout); }
       componentDidUpdate() {
         if (this.was) return;
-        this.was = had(url);
+        this.was = this.ready();
         if (this.was) this.timers.forEach(clearTimeout);
         /* (another title in the place of the one that had the focus: the message's, or the board's) */
         var t = this.head();
@@ -819,20 +845,21 @@
         this.title = t;
         if (this.was && this.props.whole && typeof options.drawn === 'function') options.drawn(this.state.seen);
       }
+      ready() { return had(url) && !unfit(url, this.props.props); }
       /* the element that holds this screen, and the screen's title */
       place() { var el = ReactDOM.findDOMNode(this); return el && el.parentNode; }
       head() { var at = this.props.whole && this.place(); return at && at.querySelector('h1'); }
       ask() {
-        var self = this;
+        var self = this, old = unfit(url, this.props.props) ? copies(url) : [];
         this.setState({ asking: true });
         hurry(url);
-        load(url).catch(function () { self.fails = true; }).then(function () {
-          if (shown.indexOf(self) >= 0) self.setState({ asking: false, first: self.state.first && !self.fails });
+        Promise.all(old.map(anew).concat(old.indexOf(url) < 0 ? load(url) : [])).catch(function () { self.fails = true; }).then(function () {
+          if (shown.indexOf(self) >= 0) self.setState({ asking: false, first: self.state.first && !self.fails && self.ready() });
         });
       }
       render() {
         var self = this, p = this.props, ink = this.state.ink;
-        if (had(url)) return h(boards[url].Component, p.props);
+        if (this.ready()) return h(boards[url].Component, p.props);
         if (!p.whole) return null;
         var box = { padding: 'calc(var(--list-h, 844px) * .2) 28px', textAlign: 'center', color: ink, font: '700 17px/1.45 system-ui, sans-serif' };
         var title = function (text) { return h('h1', { tabIndex: -1, style: { margin: 0, font: 'inherit', fontSize: '20px', outline: 'none' } }, text); };
@@ -857,6 +884,7 @@
     Late.displayName = url.split('/').pop().replace('.dc.html', '') + ' (late)';
     Late.late = true;
     Late.come = function () { shown.forEach(function (x) { x.setState({ asking: false }); }); };
+    Late.online = function () { shown.forEach(function (x) { if (unfit(url, x.props.props)) x.ask(); }); };
     return Late;
   }
   var STAR = 'M12 2.8l2.8 5.9 6.4.8-4.7 4.5 1.2 6.4L12 17.3l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z';

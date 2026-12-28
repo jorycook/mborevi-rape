@@ -440,8 +440,10 @@ return this.qList;
    lines' answers, so that the lines can still be asked. None of the kind can be made (a clip held: the rhyme needs its
    four words heard; by ear a line with no clip): its night gets a word question instead. A unit with instructions (3.º
    grado unit 1) or tales (its unit 2) has the second kind too, one for each night: a thing's task and what it needs, a
-   recipe's step and the next one, a tale's page and who, where, when or what (tpCourse.asksOf); only their answers go
-   into seen. Nothing for a unit with neither, nor beside an older engine that knows none (a phone's copy of the site
+   recipe's step and the next one, a tale's page and who, where, when or what (tpCourse.asksOf); so have the day (its
+   unit 4: what comes next, and when something is done) and the legends (its unit 5: a tale's page and why, or how
+   somebody feels, besides; and on a night with deeds, now one of its tale, now why somebody does something). Only their
+   answers go into seen. Nothing for a unit with neither, nor beside an older engine that knows none (a phone's copy of the site
    can run one beside this board): its big stars ask words, as they always did. */
 textQuestions(g, unitN, oral, seed, seen, again) {
 const C = window.tpCourse;
@@ -723,10 +725,14 @@ const say = st.right ? (kind === 'rhyme' ? { gn: C.VOICE.good, es: '«' + rh.cue
    lights the lamp that is dark, here the right picture is the lamp once it is lit, with the dark one beside it) */
 const two = rh ? C.TEXT_UI.rhymeAsk : ln || lt ? (ln || lt).ask : target.turn ? { gn: "Mba'éichapa opyta?", es: '¿Cómo queda?' } : C.GAMES[read ? 'read' : 'pick'];
 const tries = C.firstTry ? C.firstTry(first, n) : first + ' de ' + n + ' a la primera.';
+/* what somebody does, asked why («Anguja okañy. Mba'érepa?»): written without its question, which stands under it; and
+   after a miss it is written where it was heard, with its Spanish: the child may not have met it in the why game, which
+   asks some of a night's deeds each time */
+const does = ln && ln.does, missed = !!does && wrong.length > 0;
 /* a screen reader: the question as it is written (what is asked of a line or of a rhyme, how a lamp ends up, what to do
    with a word to read), then the word or the line to read itself, as Guarani (readGn) */
 const reads = kind === 'line' ? read || !!st.lineOut : kind === 'word' && read;
-const told = C.told ? C.told(this, { right: st.right && '¡Muy bien! ' + say.es, misses: wrong.length, glows: hint, at: r, of: n, more: kind !== 'word' || target.turn ? two.es : read ? 'Leé y tocá el dibujo:' : '' }) : say.es;
+const told = C.told ? C.told(this, { right: st.right && '¡Muy bien! ' + say.es, misses: wrong.length, glows: hint, why: missed ? does.es : '', at: r, of: n, more: kind !== 'word' || target.turn ? two.es : read ? 'Leé y tocá el dibujo:' : '' }) : say.es;
 return {
 field: C.starfield('check', 390, 40, 760, 60, finished ? C.SKY_CLEAR.concat([END_CLEAR], keptLine ? [KEPT_CLEAR] : []) : C.SKY_CLEAR),
 /* the figure's name beside the unit's, where the line has room for both (188 px, some 33 letters) */
@@ -738,7 +744,7 @@ qLine: 'PREGUNTA ' + Math.min(r + 1, n) + ' DE ' + n,
 /* the speaker alone (a word or a line heard), the word written (a word read), the word of a rhyme or of a letter on its
    tile beside the speaker, the line written (read, or heard when its clip could not play) */
 listenMode: kind !== 'rhyme' && !lt && !read, readMode: kind === 'word' && read,
-tileMode: kind === 'rhyme' || !!lt, rhymeMode: kind === 'rhyme', lineRead: kind === 'line' && (read || !!st.lineOut),
+tileMode: kind === 'rhyme' || !!lt, rhymeMode: kind === 'rhyme', lineRead: kind === 'line' && (read || !!st.lineOut || missed),
 /* the word heard in the rhyme: its picture on a tile (a screen reader hears it said in Spanish) and the word written
    under it (not by ear), its last syllable marked once the word that ends the same is found */
 cue: rh ? { size: '96px', align: 'flex-start', pic: rh.cue.pic, aria: 'Palabra: ' + rh.cue.gn + ' (' + rh.cue.es + ')', wordOn: !oral, head: cp.head, tail: cp.tail, tailBg: st.right ? MARK : 'transparent' }
@@ -747,9 +753,9 @@ cue: rh ? { size: '96px', align: 'flex-start', pic: rh.cue.pic, aria: 'Palabra: 
 gap: { on: !!lt && !!lt.b, lang: st.right ? 'gn' : 'es', a: lt ? lt.a : '', b: lt && st.right ? lt.b : '', c: lt ? lt.c : '', w: '44px',
 border: st.right ? '3px solid #3B2418' : '3px dashed #6B4FD8', bg: st.right ? '#B8F0E0' : '#FFFFFF', anim: st.right ? 'tp-pop 300ms ease-out' : 'none',
 aria: !lt ? '' : st.right ? target.gn : 'La palabra, letra por letra: ' + C.letters(lt.a).concat(['espacio vacío'], C.letters(lt.c)).map((l) => (l === "'" ? 'puso' : l)).join(', ') },
-line: { gn: ln ? ln.gn : '' },
+line: { gn: does ? does.gn : ln ? ln.gn : '' },
 target, wordSize: (C.sized || ((px) => px + 'px'))(C.chars(target.gn).length > 14 ? 28 : 40, 330, target.gn),
-two: { gn: two.gn, es: two.es },
+two: { gn: two.gn, es: missed ? does.es + ' ' + two.es : two.es },
 options, listen,
 cardsH: lt ? '104px' : opts.length > 2 ? '390px' : '190px', labelH: kind === 'rhyme' ? '22px' : lt ? '0px' : '17px',
 earAnim: help ? nudge(0) : 'none',

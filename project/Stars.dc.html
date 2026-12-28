@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ñandu Guasu</title>
+<script src="./support.js"></script>
+<script src="./tp-sound.js"></script>
+<script src="./tp-course.js"></script>
+<script src="./tp-grades.js"></script>
+<script src="./tp-pics.js"></script>
+<script src="./tp-sky.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&amp;family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:#2A1B3D;text-decoration:none}a:hover{color:#2A1B3D}
+button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([aria-disabled='true']),a:active:not([aria-disabled='true']){transform:translateY(2px) scale(.98)}
+/* the title, where the App moves the focus on a new screen: the keyboard's ring goes round it and the line under it */
+@supports selector(:has(*)){[data-ring="head"]>h1:focus-visible{outline:none}[data-ring="head"]:has(>h1:focus-visible){outline:2px solid currentColor;outline-offset:3px;border-radius:10px;z-index:2;pointer-events:none}}
+@keyframes tp-legA{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
+@keyframes tp-legB{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+@keyframes tp-blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.12)}}
+@keyframes tp-talk-a{0%{opacity:1}50%{opacity:0}100%{opacity:0}}
+@keyframes tp-talk-b{0%{opacity:0}50%{opacity:1}100%{opacity:1}}
+@keyframes tp-hop-a{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}38%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}76%{transform:scale(1.06,.9)}88%{transform:scale(.98,1.03)}100%{transform:none}}
+@keyframes tp-hop-b{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}38%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}76%{transform:scale(1.06,.9)}88%{transform:scale(.98,1.03)}100%{transform:none}}
+@keyframes tp-hop2-a{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}22%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}44%{transform:scale(1.05,.92)}50%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}68%{transform:translateY(-9%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}86%{transform:scale(1.04,.94)}100%{transform:none}}
+@keyframes tp-hop2-b{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}22%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}44%{transform:scale(1.05,.92)}50%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}68%{transform:translateY(-9%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}86%{transform:scale(1.04,.94)}100%{transform:none}}
+@keyframes tp-recoil-a{0%,100%{transform:none}30%{transform:translateX(-4%) rotate(-5deg)}}
+@keyframes tp-recoil-b{0%,100%{transform:none}30%{transform:translateX(-4%) rotate(-5deg)}}
+@keyframes tp-perk-a{0%,100%{transform:none}40%{transform:translateY(-3%)}}
+@keyframes tp-perk-b{0%,100%{transform:none}40%{transform:translateY(-3%)}}
+@keyframes tp-tw{0%,100%{opacity:1;animation-timing-function:steps(10)}50%{opacity:.35;animation-timing-function:steps(10)}}
+@keyframes tp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes tp-pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes tp-fade{from{opacity:0}to{opacity:1}}
+@keyframes tp-shake-a{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes tp-shake-b{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes tp-yes{0%{transform:scale(1)}35%{transform:scale(1.1)}65%{transform:scale(.97)}100%{transform:scale(1)}}
+@keyframes tp-dot{0%{transform:scale(1.7)}100%{transform:none}}
+@keyframes tp-glow{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes tp-ring{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+@keyframes tp-ring-mic{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.3);opacity:0}}
+@keyframes tp-wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
+@keyframes tp-nudge-a{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
+@keyframes tp-nudge-b{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
+@keyframes tp-nod{0%,100%{transform:none}25%{transform:rotate(16deg)}50%{transform:rotate(-6deg)}75%{transform:rotate(14deg)}}
+@keyframes tp-stretch{0%,100%{transform:none}35%,65%{transform:rotate(-3deg) scale(1.02,1.13)}}
+@keyframes tp-lift{0%,100%{transform:none}20%,60%{transform:rotate(34deg) scaleY(1.12)}40%{transform:rotate(-4deg)}80%{transform:rotate(-3deg)}}
+@keyframes tp-wag{0%,100%{transform:none}20%,60%{transform:rotate(18deg)}40%{transform:rotate(-10deg)}80%{transform:rotate(-6deg)}}
+@keyframes tp-kick{0%,100%{transform:none}30%{transform:rotate(-34deg)}60%{transform:rotate(8deg)}}
+@keyframes tp-paw{0%,100%{transform:none}25%,65%{transform:translateY(-4px) rotate(16deg)}45%{transform:rotate(-8deg)}}
+@keyframes tp-hold{0%,100%{transform:none}50%{transform:scale(1.9)}}
+@keyframes tp-wake{0%,100%{transform:none}30%{transform:translateY(-6px) scale(1.03)}55%{transform:translateY(1px) scale(1.02,.97)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-need="680" style="width: 390px; height: var(--list-h, 844px); position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #110A38 0%, #1E1460 55%, #33207E 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
+
+<svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0" aria-hidden="true">
+<path d="{{ field.dim }}" fill="#FFF6DD" opacity="0.45"/>
+<path d="{{ field.dots }}" fill="#FFF6DD" style="animation: tp-tw 3.6s ease-in-out infinite"/>
+</svg>
+
+<div style="position: relative; display: flex; align-items: center; gap: 10px; min-height: 44px; flex-shrink: 0">
+<a href="Tonight.dc.html" onClick="{{ close }}" aria-label="Cerrar el juego" style="width: 64px; height: 64px; margin: -10px -10px -10px -16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+<div data-ring="head" style="flex-grow: 1; display: flex; flex-direction: column; min-width: 0">
+<h1 lang="gn" style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.05">{{ titleGn }}</h1>
+<div style="font-size: 12px; font-weight: 700; color: #CFC6FF">{{ titleEs }}</div>
+</div>
+<div role="img" aria-label="{{ dotsAria }}" style="display: flex; gap: 4px; flex-shrink: 0">
+<sc-for list="{{ dots }}" as="d" hint-placeholder-count="9">
+<div style="width: 10px; height: 10px; border-radius: 5px; background: {{ d.bg }}; border: 2px solid #FFF7EC; box-sizing: border-box; animation: {{ d.anim }}"></div>
+</sc-for>
+</div>
+</div>
+
+<sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}">
+<div style="position: relative; margin-top: 14px; box-sizing: border-box; min-height: calc(92px + (var(--letters, 1) - 1) * 80px); padding: 0 14px 0 10px; border-radius: 30px; background: {{ ask.card }}; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; align-items: center; gap: 12px; flex-shrink: 0">
+<div style="position: relative; width: 70px; height: 70px; flex-shrink: 0">
+<sc-if value="{{ wave.on }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -7px; border-radius: 42px; border: 4px solid #FFD34E; opacity: 0.6; pointer-events: none; animation: tp-ring-mic 1.4s ease-out infinite"></div></sc-if>
+<button type="button" onClick="{{ listen }}" aria-label="{{ listenAria }}" style="position: relative; width: 70px; height: 70px; padding: 0; border-radius: 35px; background: #8EC5FF; border: 3px solid #3B2418; box-shadow: 0 4px 0 #3B2418; display: flex; align-items: center; justify-content: center; animation: {{ earAnim }}">
+<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/><path d="M16.5 9.500l5 5M21.500 9.500l-5 5" opacity="{{ wave.mute }}"/></svg>
+</button>
+</div>
+<div style="position: relative; z-index: 0; flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ ask.size }}; line-height: 1.2">{{ ask.a }}<span style="position: relative; z-index: -1; border-radius: 7px; background: {{ ask.bg }}">{{ ask.b }}</span>{{ ask.c }}</div>
+<div style="font-size: 14px; font-weight: 700; line-height: 1.3; color: #5C4E86">{{ ask.es }}</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; margin-top: 12px; box-sizing: border-box; min-height: 106px; padding: 4px 14px; border-radius: 30px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; align-items: center; gap: 12px; flex-shrink: 0; animation: tp-pop 420ms ease-out">
+<svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true" style="flex-shrink: 0"><path d="{{ bigStar }}" fill="#FFD34E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/><path d="M22 31q3.6-5 7.2 0M34.8 31q3.6-5 7.2 0M27 38q5 5 10 0" fill="none" stroke="#3B2418" stroke-width="2.8" stroke-linecap="round"/></svg>
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<sc-if value="{{ well }}" hint-placeholder-val="{{ true }}"><div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 26px; line-height: 1">Iporãite!</div></sc-if>
+<sc-if value="{{ fresh }}" hint-placeholder-val="{{ true }}"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 16px; line-height: 1.2">Rehupyty peteĩ mbyja.</div></sc-if>
+<sc-if value="{{ bye.on }}" hint-placeholder-val="{{ false }}"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 17px; line-height: 1.2; animation: tp-pop 420ms ease-out">{{ bye.gn }}</div></sc-if>
+<div style="font-size: 13.5px; font-weight: 700; line-height: 1.3; color: #5C4E86">{{ doneLine }}</div>
+<sc-if value="{{ bye.credit }}" hint-placeholder-val="{{ false }}"><div style="font-size: 12px; font-weight: 700; line-height: 1.3; color: #5C4E86">{{ bye.credit }}</div></sc-if>
+</div>
+</div>
+</sc-if>
+
+<div role="group" aria-label="{{ scene.aria }}" style="position: relative; margin-top: 16px; width: 358px; height: clamp(338px, calc(var(--list-h, 844px) - 342px), 466px); box-sizing: border-box; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; border-radius: 30px; overflow: hidden; flex-shrink: 0; background: linear-gradient(180deg, #0D0730 0%, #1C1257 46%, #3B2A8C 88%, #5B48B4 100%)">
+<div data-sky="" style="position: absolute; left: 0; bottom: calc((clamp(338px, calc(var(--list-h, 844px) - 342px), 466px) - 338px) * 0.22); width: 352px; height: 332px">
+<svg width="352" height="620" viewBox="0 -170 352 620" aria-hidden="true" style="position: absolute; left: 0; top: -170px; pointer-events: none">
+<path d="M-20 262C40 210 90 180 150 140C210 100 260 50 300 -20L372 -120V60C330 120 280 170 220 210C150 256 70 300 -20 350Z" fill="#7A66D6" opacity=".3"/>
+<path d="M-20 290C50 236 110 200 170 158C230 116 280 64 322 -10L352 -70V74C310 114 256 146 196 188C130 234 60 272 -20 322Z" fill="#D9D2FF" opacity=".14"/>
+<path d="{{ sky.dim }}" fill="#FFF6DD" opacity="0.5"/>
+<path d="{{ sky.dots }}" fill="#FFF6DD" opacity="0.9"/>
+<path d="{{ sky.sparks }}" fill="#FFF6DD" opacity="0.9"/>
+</svg>
+<svg width="370" height="370" viewBox="0 0 100 100" style="position: absolute; left: -24px; top: -20px; overflow: visible" aria-hidden="true">
+<path data-tap="" onClick="{{ tap.sky }}" d="{{ bird.near }}" fill="#FFF7EC" fill-opacity="0.001"/>
+<g style="transform-origin: 48px 88px; transform: {{ bird.back }}; transition: transform 900ms ease-in-out"><g style="transform-origin: 48px 88px; animation: {{ bird.all }}">
+<path d="{{ bird.ghost }}" fill="#8C7BE0" fill-opacity="{{ bird.ghostFill }}" stroke="#C9BCFF" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="0.4 2" stroke-linecap="round" opacity="{{ bird.ghostO }}" style="transition: opacity 600ms ease"/>
+<g data-tap="" data-part="tail" onClick="{{ tap.tail }}" style="transform-origin: 31px 57px; animation: {{ move.tail }}"><path d="{{ part.tail.d }}" fill="{{ part.tail.c }}" fill-opacity="{{ lit.tail.fill }}" stroke="{{ bird.edge }}" stroke-opacity="{{ lit.tail.edge }}" stroke-width="{{ bird.w }}" stroke-linejoin="round" style="transition: fill-opacity 500ms ease, stroke-opacity 500ms ease, stroke 600ms ease"/></g>
+<g data-tap="" data-part="leg" onClick="{{ tap.leg }}" style="transform-origin: 45px 62px; animation: {{ move.legB }}"><path d="{{ part.legB.d }}" fill="{{ part.legB.c }}" fill-opacity="{{ lit.leg.fill }}" stroke="{{ bird.edge }}" stroke-opacity="{{ lit.leg.edge }}" stroke-width="{{ bird.w }}" stroke-linejoin="round" style="transition: fill-opacity 500ms ease, stroke-opacity 500ms ease, stroke 600ms ease"/></g>
+<g data-tap="" data-part="foot" onClick="{{ tap.foot }}" style="transform-origin: 39px 71px; animation: {{ move.foot }}"><path d="{{ part.footB.d }}" fill="{{ part.footB.c }}" fill-opacity="{{ lit.foot.fill }}" stroke="{{ bird.edge }}" stroke-opacity="{{ lit.foot.edge }}" stroke-width="{{ bird.w }}" stroke-linejoin="round" style="transition: fill-opacity 500ms ease, stroke-opacity 500ms ease, stroke 600ms ease"/></g>
+<g style="transform-origin: 53px 61px; animation: {{ move.leg }}">
+<path data-tap="" data-part="leg" onClick="{{ tap.leg }}" d="{{ part.legF.d }}" fill="{{ part.legF.c }}" fill-opacity="{{ lit.leg.fill }}" stroke="{{ bird.edge }}" stroke-opacity="{{ lit.leg.edge }}" stroke-width="{{ bird.w }}" stroke-linejoin="round" style="transition: fill-opacity 500ms ease, stroke-opacity 500ms ease, stroke 600ms ease"/>
+<path data-tap="" data-part="foot" onClick="{{ tap.foot }}" d="{{ part.footF.d }}" fill="{{ part.footF.c }}" fill-opacity="{{ lit.foot.fill }}" stroke="{{ bird.edge }}" stroke-opacity="{{ lit.foot.edge }}" stroke-width="{{ bird.w }}" stroke-linejoin="round" style="transition: fill-opacity 500ms ease, stroke-opacity 500ms ease, stroke 600ms ease"/>
+</g>
+<path data-tap="" onClick="{{ tap.sky }}" d="{{ part.body.d }}" fill="{{ part.body.c }}" fill-opacity="{{ lit.body.fill }}" stroke="{{ bird.edge }}" stroke-opacity="{{ lit.body.edge }}" stroke-width="{{ bird.w }}" stroke-linejoin="round" style="transition: fill-opacity 500ms ease, stroke-opacity 500ms ease, stroke 600ms ease"/>
+<g style="transform-origin: 58px 50px; transform: {{ bird.dip }}; transition: transform 1200ms cubic-bezier(.45,0,.3,1); animation: {{ move.neck }}">
+<path data-tap="" data-part="neck" onClick="{{ tap.neck }}" d="{{ part.neck.d }}" fill="{{ part.neck.c }}" fill-opacity="{{ lit.neck.fill }}" stroke="{{ bird.edge }}" stroke-opacity="{{ lit.neck.edge }}" stroke-width="{{ bird.w }}" stroke-linejoin="round" style="transition: fill-opacity 500ms ease, stroke-opacity 500ms ease, stroke 600ms ease"/>
+<g data-tap="" data-part="head" onClick="{{ tap.head }}" style="transform-origin: 79px 20px; animation: {{ move.head }}">
+<path d="{{ part.beak.d }}" fill="{{ part.beak.c }}" fill-opacity="{{ lit.head.fill }}" stroke="{{ bird.edge }}" stroke-opacity="{{ lit.head.edge }}" stroke-width="{{ bird.w }}" stroke-linejoin="round" style="transition: fill-opacity 500ms ease, stroke-opacity 500ms ease, stroke 600ms ease"/>
+<path d="{{ part.head.d }}" fill="{{ part.head.c }}" fill-opacity="{{ lit.head.fill }}" stroke="{{ bird.edge }}" stroke-opacity="{{ lit.head.edge }}" stroke-width="{{ bird.w }}" stroke-linejoin="round" style="transition: fill-opacity 500ms ease, stroke-opacity 500ms ease, stroke 600ms ease"/>
+<g opacity="{{ bird.face }}" style="transition: opacity 500ms ease"><path d="M83.5 13a1.7 1.7 0 1 0 3.4 0a1.7 1.700 0 1 0 -3.4 0Z" fill="#2A1B3D"/><path d="M85.200 12.400a.6 .6 0 1 0 1.200 0a.6 .6 0 1 0 -1.200 0Z" fill="#FFFFFF"/><path d="M81 17.800a1.800 1.100 0 1 0 3.600 0a1.800 1.100 0 1 0 -3.600 0Z" fill="#FF8FAB" opacity=".85"/></g>
+</g>
+</g>
+<g data-tap="" data-part="wing" onClick="{{ tap.wing }}" style="transform-origin: 56px 47px; animation: {{ move.wing }}"><path d="{{ part.wing.d }}" fill="{{ part.wing.c }}" fill-opacity="{{ lit.wing.fill }}" stroke="{{ bird.edge }}" stroke-opacity="{{ lit.wing.edge }}" stroke-width="{{ bird.w }}" stroke-linejoin="round" style="transition: fill-opacity 500ms ease, stroke-opacity 500ms ease, stroke 600ms ease"/>
+<path d="M35 49.600C39 48.800 43 49.400 46 51M39.600 54C43.400 53 47.400 53.400 50 54.600" stroke="#2A1B3D" stroke-width=".9" fill="none" stroke-linecap="round" opacity="{{ bird.quill }}"/></g>
+<path d="{{ bird.linesOn }}" fill="none" stroke="#FFD34E" stroke-width="1.1" stroke-linecap="round" opacity="{{ bird.linesO }}" style="pointer-events: none; transition: opacity 600ms ease"/>
+</g></g>
+<g style="transform-origin: 77px 12.500px; animation: {{ bird.hold }}">
+<path d="M74 15L77 9" fill="none" stroke="#8FD3FF" stroke-width=".8" stroke-linecap="round" opacity="{{ cross.arm }}" style="transition: opacity 500ms ease"/>
+<path d="M81 15L73 10" fill="none" stroke="#8FD3FF" stroke-width=".8" stroke-linecap="round" opacity="{{ cross.post }}" style="transition: opacity 500ms ease"/>
+<path d="{{ cross.s0.d }}" fill="{{ cross.s0.c }}" stroke="#2A1B3D" stroke-width=".4" stroke-linejoin="round" opacity="{{ cross.s0.o }}" style="transform-box: fill-box; transform-origin: 50% 50%; transition: opacity 500ms ease; animation: {{ cross.s0.pop }}"/>
+<path d="{{ cross.s1.d }}" fill="{{ cross.s1.c }}" stroke="#2A1B3D" stroke-width=".4" stroke-linejoin="round" opacity="{{ cross.s1.o }}" style="transform-box: fill-box; transform-origin: 50% 50%; transition: opacity 500ms ease; animation: {{ cross.s1.pop }}"/>
+<path d="{{ cross.s2.d }}" fill="{{ cross.s2.c }}" stroke="#2A1B3D" stroke-width=".4" stroke-linejoin="round" opacity="{{ cross.s2.o }}" style="transform-box: fill-box; transform-origin: 50% 50%; transition: opacity 500ms ease; animation: {{ cross.s2.pop }}"/>
+<path d="{{ cross.s3.d }}" fill="{{ cross.s3.c }}" stroke="#2A1B3D" stroke-width=".4" stroke-linejoin="round" opacity="{{ cross.s3.o }}" style="transform-box: fill-box; transform-origin: 50% 50%; transition: opacity 500ms ease; animation: {{ cross.s3.pop }}"/>
+</g>
+</svg>
+<sc-for list="{{ stars }}" as="t" hint-placeholder-count="6">
+<button type="button" onClick="{{ t.pick }}" aria-label="{{ t.aria }}" aria-disabled="{{ t.off }}" style="position: absolute; left: {{ t.x }}; top: {{ t.y }}; width: 64px; height: 64px; padding: 0; border: none; border-radius: 32px; background: transparent; display: flex; align-items: center; justify-content: center; opacity: {{ starsO }}; visibility: {{ starsV }}; transition: opacity 500ms ease, visibility 500ms; animation: {{ t.anim }}">
+<sc-if value="{{ t.hint }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: 2px; border-radius: 32px; border: 5px solid #FFD34E; box-shadow: 0 0 0 2px #2A1B3D, inset 0 0 0 2px #2A1B3D; pointer-events: none; animation: tp-glow 1.2s ease-in-out infinite"></div></sc-if>
+<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" style="display: block; pointer-events: none"><circle cx="32" cy="32" r="{{ t.halo }}" fill="{{ t.glow }}" opacity="{{ t.glowO }}" style="transition: opacity 400ms ease"/><path d="{{ t.d }}" fill="{{ t.fill }}" stroke="#2A1B3D" stroke-width="2.4" stroke-linejoin="round" style="transform-box: fill-box; transform-origin: 50% 50%; animation: {{ t.pop }}"/></svg>
+</button>
+</sc-for>
+<sc-if value="{{ tag.on }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; left: {{ tag.x }}; top: {{ tag.y }}; width: 140px; display: flex; justify-content: center; pointer-events: none"><div lang="gn" style="padding: 1px 12px 3px; border-radius: 16px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 3px 0 #3B2418; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: min(20px * var(--letters, 1), 30px); line-height: 1.25; white-space: nowrap; animation: tp-pop 320ms ease-out">{{ tag.gn }}</div></div></sc-if>
+</div>
+<svg width="352" height="{{ water.h }}" viewBox="0 0 352 60" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; left: 0; bottom: 0; height: calc(24px + (clamp(338px, calc(var(--list-h, 844px) - 342px), 466px) - 338px) * 0.2); transform-origin: 50% 100%; transform: {{ water.low }}; transition: transform 1600ms ease-in-out {{ water.after }}; pointer-events: none"><path d="M-4 14C40 8 70 18 116 12C168 6 206 18 254 11C298 6 326 14 356 9V64H-4Z" fill="#2E6CA8" stroke="#131F45" stroke-width="3"/><path d="M24 30h40M96 40h52M196 28h44M270 42h50" stroke="#8FD3FF" stroke-width="3" stroke-linecap="round" opacity=".6"/></svg>
+<sc-if value="{{ look.on }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 11px; top: 9px; width: 214px; box-sizing: border-box; padding: 5px 10px 6px; border-radius: 14px; background: rgba(13, 7, 48, 0.62); color: #FFF6DD; font-size: min(13px, calc(18px / var(--letters, 1))); font-weight: 700; line-height: 1.3; pointer-events: none; animation: tp-pop 420ms ease-out">{{ look.es }}</div></sc-if>
+</div>
+
+<div style="flex-grow: 1"></div>
+<div style="position: relative; display: flex; align-items: flex-end; gap: 10px; flex-shrink: 0">
+<div style="flex-shrink: 0; animation: tp-bob 2.6s ease-in-out infinite">
+<dc-import name="Mborevi" pose="{{ pose }}" talk="{{ talk }}" size="96" hint-size="96px,78px"></dc-import>
+</div>
+<sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}">
+<div style="flex-grow: 1; min-width: 0; margin-bottom: 10px; display: flex; flex-direction: column">
+<div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 24px; line-height: 1.1; color: {{ say.ink }}">{{ say.gn }}</div>
+<div style="font-size: 14px; font-weight: 700; line-height: 1.3; color: #CFC6FF">{{ say.es }}</div>
+</div>
+</sc-if>
+<sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
+<a href="Tonight.dc.html" onClick="{{ done }}" ref="{{ doneRef }}" style="flex-grow: 1; height: 64px; margin-bottom: 6px; border-radius: 32px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D">
+<span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px">Jaha!</span>
+<span style="font-size: 15px; font-weight: 800; color: #5C4E86">¡Vamos!</span>
+</a>
+</sc-if>
+</div>
+
+<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"><span lang="gn">{{ praise }}</span>{{ announce }}<span lang="gn">{{ readGn }}</span>{{ readEs }}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
+/* The rhea in the sky (3.º grado unit 5, «Mombe'upy»): Ñandu Guasu, the great rhea of the Guarani sky, put together
+   star by star. A question is heard («Moõpa oĩ ipepo?», where is its wing?), and the child taps the star, or the dotted
+   shape, of that part of its body: it lights up, a line joins it to the others, and its word is said and written. Five
+   parts are asked (tpCourse.starsPlan), the sixth lights by itself, and the bird is awake. Four more are asked then, any
+   part each time: the part that is touched moves (it nods, stretches its neck, lifts its wing, wags its tail, kicks,
+   scratches), and each lights one of the four stars of the Southern Cross, faint until then, beside its head. The stars
+   are real ones, where they stand as the rhea rises in the south-east on evenings at the beginning of June, as seen from
+   Paraguay: Acrux (the foot of the Southern Cross), Alpha Centauri, Gamma Lupi, Antares, Shaula, Alpha Arae; they are the
+   grade's figure too (tp-sky.js), so that it can be found in the real sky.
+   - In the app the question plays by itself, and the speaker plays it again. It is heard, not written: it shows written
+     after a miss, with the part's word marked. Where it has no clip, or with the voice off (the speaker is then crossed
+     out), it is written from the start, to be read.
+   - Another star: it shakes, a soft note, «Eha'ã jey» (try again), and the line says which part it is; then the question
+     again; after two misses the right one's ring glows.
+   At the end a star (a game played again keeps the one it had), said and announced, and «Jaha!», which takes the focus;
+   and the legend, in two lines that are said as they are seen (tpCourse.GAME_END): the rhea bends down, it wants all the
+   water of the Earth; and those four stars hold its head. With the second the card says who tells it (the night's
+   credit), and the sky when to look for it: the whole rhea and the Cross are not there in the evenings of summer. The
+   close button, and the phone's Back, go back to tonight's games, keeping the star once the game is over.
+   With reduced motion everything changes at once.
+   On its own (silent, the same game every time): 3.º grado, unit 5, night 3; or the step a test or a screenshot asks
+   for (tpCourse.sampleOf). */
+/* the six stars and the bird drawn round them, in a box of 100 by 100 (up is up, as seen looking south-east) */
+const AT = { head: [81, 15], neck: [68, 34], wing: [39, 43], tail: [19, 61], foot: [39, 76], leg: [56, 69] };
+const CROSS = [[73, 10], [74, 15], [77, 9], [81, 15]];
+const LINES = [['head', 'neck'], ['neck', 'wing'], ['wing', 'tail'], ['wing', 'foot'], ['neck', 'leg']];
+const PART = {
+tail: { d: 'M25.6 45.4C19.4 46.4 13.6 50 10.6 56.4C12.8 56.2 14.4 56.6 15.6 57.6C11.8 59.8 9.4 63.4 9.2 68.2C11.8 66.8 14 66.4 16 66.8C14.6 69.6 14.6 73 16.4 76.6C22.8 74.6 29 69.8 33 63.2Z', c: '#A8957C' },
+legB: { d: 'M42 61C41.2 63.8 39.6 66 36.8 68L36.4 73.6L40.6 74L41.2 70.6C44.4 68.4 46.6 65.4 47.6 61.6Z', c: '#D8A58C' },
+footB: { d: 'M36.8 71.2C33.2 72.4 30.4 74.8 29 78.2C32.4 79.2 35.2 78.8 37.4 77.4C38.4 80 40.4 81.6 43.4 82.2C44 80 43.6 78 42.6 76.4C45.2 76.4 47.6 75.6 49.6 73.6C46.4 71.8 43.8 70.8 40.6 70.8Z', c: '#F2A65A' },
+legF: { d: 'M50.6 61C53 63.6 54.8 66 55.8 68.8L53.4 79.6L57 80.4L60 69.4C59 65.6 57.4 62.4 55.2 59.4Z', c: '#D8A58C' },
+footF: { d: 'M54 78.6C50.6 79.8 47.8 82 46.4 85.2C49.6 86.2 52.4 85.8 54.6 84.4C55.6 87 57.6 88.6 60.4 89.2C61 86.8 60.6 85 59.8 83.4C62.4 83.4 64.8 82.6 66.6 80.8C63.6 79 60 78 57 78.4Z', c: '#F2A65A' },
+body: { d: 'M22 55C21.6 45 30 37.4 41.6 36.6C50.4 36 58.6 38.4 64 43.6C67 47.6 66.6 54.6 62 59.4C60.8 62 57.8 63.4 55 62.4C53 65.2 49.2 66.2 46.2 64.4C43.4 67 38.8 67 36.2 64.4C33.2 66 29.4 65.2 27.6 62.4C24 61.4 22.2 58.6 22 55Z', c: '#BCA98F' },
+neck: { d: 'M53.4 41.6C59.4 41 63 37.2 65 31.6C67.2 25 70.8 18.8 77.4 13.8L84.4 20C78.6 24.2 75.4 29.4 73.2 35.8C70.6 44.2 66 50.4 58.6 53.2Z', c: '#D3C3A9' },
+beak: { d: 'M88 12.2C91.6 13 94.6 14.8 96.8 17.6C93.8 19.4 90.4 20.2 86.6 19.8Z', c: '#F2A65A' },
+head: { d: 'M75.6 15C75.6 9.8 79.4 6.8 83.6 7.2C88.2 7.6 91 11.2 90.4 15.4C89.8 19.6 86 22.2 81.8 21.6C78 21 75.6 18.6 75.6 15Z', c: '#DCCDB4' },
+wing: { d: 'M55.6 44C49.4 39.4 38 39 29.4 44.6C31.4 45.8 31.8 47.4 31 49.4C33.4 49.8 34.6 51.2 34.2 53.6C36.6 53 38.6 54.2 38.8 56.8C45.6 59.4 54.6 56 57.6 50.4C58.4 48 57.6 45.6 55.6 44Z', c: '#EADFCB' }
+};
+/* the whole bird's outline, dotted until its parts light up: the bird of the grade's figure in the sky (tp-sky.js), which
+   an older copy of that file may not have */
+const GHOST = 'M82.2 7.1L79.2 8.1L77.2 9.8L75.9 12.5L75.4 15.3L72 18.8L68.7 23.3L67.1 26.2L63.5 34.9L61.7 37.6L59.6 39.4L58.7 39.8L53.2 37.6L47.7 36.6L41 36.6L36.5 37.4L34.2 38.1L31 39.6L28.6 41.2L26.6 43L24.6 45.4L20.8 46.7L18 48.1L16.1 49.5L14.7 50.6L12.7 52.8L10.9 55.7L10.8 56.3L13.9 56.6L15.1 57.2L15.3 57.7L13.4 59.1L11.1 61.7L9.6 65.2L9.3 66.5L9.4 67.9L14 66.6L15.2 66.6L15.8 67L15.1 69.5L15.1 72.7L15.6 74.9L16.5 76.5L18.2 76L22.2 74L24.6 72.4L26.9 70.6L29.6 68L31.8 65.1L33.2 65.3L34.7 65L36.2 64.4L37.1 65.2L38.8 66L38.6 66.5L36.9 68L36.5 71.1L32.7 73.3L30.5 75.6L29.1 78.2L32 78.8L33.2 78.8L34.9 78.5L37.4 77.6L38.2 79.1L39.8 80.7L41.7 81.8L43.2 82.1L43.6 81.7L43.6 78.7L42.7 76.5L44.7 76.3L46.5 75.6L47.4 75.3L49.3 73.9L49.5 73.7L49.3 73.5L46.2 71.9L43.9 71.1L41.3 70.8L41.2 70.6L44.1 68.2L46.5 64.6L48.7 65.3L50.2 65.3L52.2 64.8L53.2 64.2L54.8 66.5L55.8 69L53.8 78.2L53.4 78.8L49.5 81.1L48 82.6L46.4 85.2L49.2 85.8L50.4 85.8L52.2 85.5L54.6 84.6L56.3 87.2L58.8 88.7L60.2 89.1L60.6 88.7L60.6 85.5L59.9 83.5L62.9 83L64.7 82.3L66.2 81.1L66.1 80.5L64.4 79.6L61.4 78.6L57.6 78.2L60 69.5L59 66.2L57.4 62.7L59.2 62.3L60.1 61.7L61.7 60.1L63.8 57.2L65 54.7L65.8 52.2L65.9 48.7L68.2 46.1L70.5 42.4L72 39.2L73.6 34.5L75.4 30.5L77.2 27.3L80 23.8L82.5 21.6L85.7 21.3L88 19.9L90.7 19.8L93.2 19.3L95.7 18.3L96.5 17.6L96.4 17.1L94.8 15.5L93.1 14.2L90.5 12.8L89.4 10.6L87.8 8.7L86.4 7.9L84.9 7.4Z';
+/* how each part moves once the bird is awake */
+const MOVES = { head: 'tp-nod', neck: 'tp-stretch', wing: 'tp-lift', tail: 'tp-wag', leg: 'tp-kick', foot: 'tp-paw' };
+/* the box drawn 370 px wide, its left and top edges a little outside the sky's */
+const K = 3.7, OFF = [-24, -20];
+/* how near a star a finger is meant for it, in px: on the star and its light, whatever else is drawn there; and, where
+   no part of the bird is drawn, a good deal further */
+const ON = 25, NEAR = 52;
+/* the sky about the stars, as far as a finger beside one is meant for it */
+const NEARS = Object.keys(AT).map((k) => { const r = NEAR / K, [x, y] = AT[k]; return 'M' + (x - r).toFixed(1) + ' ' + y + 'a' + r.toFixed(1) + ' ' + r.toFixed(1) + ' 0 1 0 ' + (2 * r).toFixed(1) + ' 0a' + r.toFixed(1) + ' ' + r.toFixed(1) + ' 0 1 0 ' + (-2 * r).toFixed(1) + ' 0Z'; }).join('');
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { q: 0, wrong: [], right: false, said: false, voiced: false, oops: false, first: 0, waking: false, awake: false, finished: false, bow: false, bye: 0 };
+this.timers = [];
+/* mixed into every seed: a new game at every play, '' on its own and in the tests */
+this.salt = window.tpCourse.salt(props);
+this.misses = 0;
+this.doneRef = (el) => { this.doneEl = el; };
+}
+componentWillUnmount() { this.gone = true; this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
+/* the phone's Back on the site (App) asks this screen what its close button would do */
+componentDidMount() { this.onBack(); this.autoPlay(); }
+onBack() { const act = this.props.act; if (!act) return; const f = () => this.leave(); f.board = this; act.leave = f; }
+offBack() { const act = this.props.act; if (act && act.leave && act.leave.board === this) act.leave = null; }
+/* the end card is up: its star is kept on the phone at once, not only as the card is left (an engine from before
+   act.won keeps it then) */
+keep() { const act = this.props.act; if (act && act.won) act.won(); }
+componentDidUpdate() {
+const f = !!this.state.finished;
+if (f && !this.wasFinished) { this.keep(); if (this.doneEl) this.doneEl.focus(); this.beep('star'); window.tpCourse.say(this.endLine); this.legend(); }
+this.wasFinished = f;
+this.autoPlay();
+}
+later(ms, f) { this.timers.push(setTimeout(() => { if (!this.gone) f(); }, ms)); }
+/* the end: the rhea bends down to the water, and the legend's first line says why; the Cross pulls its head up, and the
+   second line says that (C.listenSeq: one after the other, written for a while where they cannot be heard; if the sound
+   is taken away, the last one stands; on its own the board says nothing). It stops where it is if the board is left */
+legend() {
+const C = window.tpCourse, lines = this.lastLines, put = (i) => this.setState({ bye: i + 1 });
+/* a line that is only written stands for as long as it takes to read it in both languages */
+const readMs = (x) => Math.max(5000, 100 * C.chars((x.gn || '') + (x.es || '')).length);
+this.later(1300, () => this.setState({ bow: true }));
+if (!this.props.act || !C.listenSeq) { let at = 2700; lines.forEach((x, i) => { this.later(at, () => put(i)); at += readMs(x); }); return; }
+this.later(2700, () => C.listenSeq(this, lines, { gap: 300, readMs, onItem: (i, how) => { if (how !== 'end') put(i); }, onEnd: (all) => { if (!all && !this.gone) put(lines.length - 1); } }));
+}
+/* Which part does a finger mean? The star it is on, or within its light; else the part drawn under it, also where the
+   round of a star's button lies over that; else the nearest star, if it is near: a tap beside a star is one for it. The
+   belly and the rump are none of the six words. A key, or a test, means the star or the part itself (own) */
+meant(own, e) {
+const box = e && e.detail !== 0 && e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest('[data-sky]') : null, r = box && box.getBoundingClientRect();
+if (!r || !r.width) return own;
+const k = 352 / r.width, x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k;
+const far = (p) => Math.hypot(OFF[0] + AT[p][0] * K - x, OFF[1] + AT[p][1] * K - y);
+const near = Object.keys(AT).sort((a, b) => far(a) - far(b))[0];
+if (far(near) <= ON) return near;
+const under = (document.elementsFromPoint ? document.elementsFromPoint(e.clientX, e.clientY) : []).map((el) => el.closest && el.closest('[data-part]')).filter(Boolean)[0];
+return under ? under.getAttribute('data-part') : far(near) <= NEAR ? near : '';
+}
+/* a little sound that is not a voice (it answers with the voice off too), in the app only */
+beep(kind) { const S = window.tpSound; if (this.props.act && S && S.beep) S.beep(kind); }
+/* a question to hear plays by itself a moment after it is asked, in the app only (on its own the board stays silent),
+   unless the child was quicker: a tap on the speaker or on a star */
+autoPlay() {
+const id = this.askId;
+if (!this.props.act || id === undefined || id === this.spoken) return;
+this.spoken = id;
+this.help(id);
+if (!id || !this.askHeard || !this.listenNow) return;
+const listen = this.listenNow;
+this.timers.push(setTimeout(() => window.tpCourse.shown(this, () => {
+const st = this.state;
+if (this.spoken === id && this.askId === id && this.heardIn !== id && !st.right && !st.wrong.length && !st.finished) listen();
+}), 450));
+}
+/* A child who touches nothing for a while (tpCourse.idle) hears the question again and its speaker bounces; the second
+   time the stars bounce too, one after another (at once for a question to read). */
+help(id) {
+const C = window.tpCourse;
+if (C.idle) C.idle(this, id, (n) => {
+const st = this.state;
+if (this.askId !== id || st.right || st.finished) return;
+this.setState({ help: n, helped: id });
+if (this.askHeard && this.listenNow) this.listenNow();
+});
+}
+view() {
+const C = window.tpCourse;
+if (this.props.app) return this.props.app;
+/* the step a test or a screenshot asks for (window.__tpSample), else this board's own */
+const asked = C.sampleOf ? C.sampleOf() : null;
+if (asked) return asked;
+if (!this.sample) {
+const id = 'g3u05n3';
+const st = C.sample('g3', 'L2', Math.max(0, C.sessions('g3').findIndex((x) => x.id === id)));
+st.cur = id; st.done[id] = { meet: 1 }; st.game = 'stars';
+this.sample = C.view(st);
+}
+return this.sample;
+}
+/* this play's questions in their order, made once */
+plan() {
+const C = window.tpCourse;
+const s = this.view().step;
+const key = (s ? s.id : '') + '|' + (this.salt || '');
+if (this.made && this.made.key === key) return this.made;
+const p = s && C.starsPlan ? C.starsPlan(s, s.id + 'stars' + (this.salt || '')) : { asks: [], wake: 0, last: '' };
+this.made = { key, asks: p.asks, wake: p.wake, last: p.last, credit: p.credit || '' };
+return this.made;
+}
+/* after a right answer: the next question; before the first one with the bird awake, the last star lights by itself and
+   the bird wakes; after the last one, the end */
+next(q, n) {
+const P = this.plan(), fresh = { wrong: [], right: false, said: false, voiced: false, oops: false };
+if (q + 1 >= n) { this.setState(Object.assign(fresh, { finished: true })); return; }
+if (q + 1 !== P.wake) { this.setState(Object.assign(fresh, { q: q + 1 })); return; }
+this.setState(Object.assign(fresh, { waking: true }));
+this.beep('star');
+this.later(1300, () => this.setState({ awake: true }));
+this.later(2900, () => this.setState({ waking: false, q: q + 1 }));
+}
+renderVals() {
+const C = window.tpCourse;
+const S = window.tpSound;
+const act = this.props.act;
+const app = this.view();
+const s = app.step;
+const st = this.state;
+const G = C.GAMES.stars || { gn: '', es: '' };
+const P = this.plan();
+const n = P.asks.length;
+const q = Math.min(st.q, Math.max(0, n - 1));
+const blank = C.word({ gn: '', es: '', pic: '' });
+const ask = P.asks[q] || { part: '', word: blank, ask: { gn: '', es: '', key: '' } };
+const finished = st.finished || n === 0;
+/* (the card goes on saying what it came with: another copy of the app may bring its star here meanwhile) */
+const again = this.again = this.wasFinished ? this.again : !!(s && ((app.done || {})[s.id] || {}).stars);
+this.endLine = again ? C.VOICE.good : C.VOICE.star;
+const END = C.GAME_END ? C.GAME_END.stars : null, lines = this.lastLines = END ? [END.first, END].filter(Boolean).map((x) => ({ key: 'w:' + C.fold(x.gn), gn: x.gn, es: x.es })) : [];
+const bye = finished && lines[st.bye - 1] || null, whole = !!bye && st.bye >= lines.length;
+/* and, with the last of them, when to look for it: the figure's own words in the grade's sky, up to what it tells */
+const when = whole && /^(al|de) [^:]+/.exec(((window.__tpSky || {}).nanduguasu || {}).when || ''), look = when ? 'Se ve entero ' + when[0] + '.' : '';
+const key = ask.ask.key, name = 'w:' + C.fold(ask.word.gn);
+const quiet = app.voice === false;
+/* read: no clip of it, the voice off, or its voice file failed (tpCourse.lost: until it comes); its speaker is crossed
+   out then */
+const read = quiet || !C.voicedKey(key) || (!!C.lost && C.lost(app, key));
+const waking = st.waking && !finished;
+const id = finished || waking ? '' : (s ? s.id : '') + ':' + q;
+const listen = () => { if (waking) return; this.heardIn = id; C.listen(this, this.state.right ? name : key); };
+this.askId = id;
+this.askHeard = !read;
+this.listenNow = listen;
+const wrong = st.wrong;
+const help = id && st.helped === id ? st.help : 0;
+const nudge = (k) => 'tp-nudge-' + (help % 2 ? 'a' : 'b') + ' 1.6s ease-in-out' + (k ? ' ' + k * 120 + 'ms' : '');
+const open = !finished && !waking && !st.right;
+const hint = wrong.length >= 2 && open;
+/* a tap reads the question as it is when it comes: one after the right answer does nothing; nor does another miss
+   right after a miss, wherever it lands (a finger that trembles, or taps twice, misses once; a slip mended at once,
+   on the right star, counts) */
+const pick = (own) => (e) => {
+const now = this.state, part = this.meant(own, e);
+if (now.finished || now.waking || now.right || now.q !== q || !ask.part || !part) return;
+/* (nor does a finger that goes on from the question before: C.hasty) */
+if (C.hasty && C.hasty(this)) return;
+/* (nor, in the app, where the question comes by itself, a tap before it: on a slow line its voice may still be on the
+   way. It is put now: said, or written until it can be) */
+if (act && !read && this.heardIn !== id) { listen(); return; }
+if (part !== ask.part && this.missed && this.missed.q === q && Math.abs(Date.now() - this.missed.t) < 450) return;
+if (part === ask.part) {
+this.missed = null;
+this.beep('right');
+/* the part's word, after the chime, as it lights up and is written: when it has a clip */
+const said = !quiet && !!(S && S.has && S.has(name));
+if (said) { this.heardIn = id; C.listen(this, name); } else C.say(C.VOICE.good);
+this.setState({ right: true, oops: false, first: now.first + (now.wrong.length ? 0 : 1) });
+this.later(Math.max(2000, said && S.ms ? S.ms(name) + 1000 : 0), () => this.next(q, n));
+} else {
+this.beep('wrong');
+/* (the word written until its voice comes waits no more: it is said again after «Eha'ã jey») */
+this.dueWord = null;
+C.say(C.VOICE.again);
+const m = ++this.misses;
+this.missed = { q, t: Date.now() };
+this.setState({ wrong: now.wrong.concat([part]), oops: true });
+/* surprised for a moment, then listening again; the question again once «Eha'ã jey» has been said */
+this.later(900, () => { if (this.misses === m) this.setState({ oops: false }); });
+this.later(1500, () => {
+const then = this.state;
+if (this.misses === m && then.q === q && !then.right && !then.finished && !read) listen();
+});
+}
+};
+const wordOf = {};
+P.asks.forEach((a) => { wordOf[a.part] = a.word; });
+const last = wrong[wrong.length - 1];
+/* the parts found so far: all of them once the bird wakes */
+const awake = st.awake || finished;
+const found = awake || waking ? Object.keys(AT) : P.asks.slice(0, Math.min(P.wake, st.right ? q + 1 : q)).map((a) => a.part);
+const has = (k) => found.indexOf(k) >= 0;
+const shape = (on) => ({ fill: awake ? 1 : on ? 0.94 : 0.001, edge: awake || on ? 1 : 0 });
+const lit = {}, move = {}, tap = {};
+Object.keys(AT).forEach((k) => {
+lit[k] = shape(has(k));
+tap[k] = pick(k);
+move[k] = awake && st.right && ask.part === k ? MOVES[k] + ' 1200ms ease-in-out' : 'none';
+});
+/* (the body is none of the words: it stays dotted until the bird wakes) */
+lit.body = shape(awake);
+tap.sky = pick('');
+/* a leg that kicks is the one in front; the other stays */
+move.legB = 'none';
+/* the legend: the head is at the water while its first line stands, and drinks; the last one lifts it */
+const dip = st.bow && lines.length > 1 && !whole;
+if (dip) move.head = 'tp-nod 1200ms ease-in-out 1200ms 2';
+/* a question playing: the speaker rings and its bars move, and Mborevi'i talks */
+const talk = !!(st.said && st.voiced);
+const bar = (ms) => (talk ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
+/* what is written on the card: only to listen, while it is heard; the question itself to read, after a miss, or when it
+   was asked for and could not play; and once it is found, the part's word with its Spanish */
+const show = read || wrong.length > 0 || (st.said && !st.voiced), wrote = read || (st.said && !st.voiced);
+const t = C.norm(ask.ask.gn), i = C.fold(t).indexOf(C.fold(ask.word.gn)), end = i + ask.word.gn.length;
+const whyNot = wrong.length && wordOf[last] ? 'Ahí está ' + wordOf[last].es + '.' : '';
+const Cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+const told = waking ? '¡El ñandú se despierta!' : C.told ? C.told(this, { right: st.right && '¡Muy bien! ' + Cap(ask.word.es) + '.' + (awake ? ' Se enciende una estrella de la Cruz del Sur.' : ''), misses: wrong.length, glows: hint, why: whyNot, at: q, of: n, more: wrote ? 'Dice:' : '' }) : '';
+const filled = finished ? n - 1 : st.right ? q : q - 1;
+const doneLine = bye ? bye.es : (C.firstTry ? C.firstTry(st.first, n) : st.first + ' de ' + n + ' a la primera.') + ' ¡Mirá lo que hace el ñandú!';
+/* the Southern Cross: a star of it for each part found once the bird is awake, all four at the end */
+const crossed = finished ? 4 : st.awake && !waking ? Math.max(0, q - P.wake) + (st.right ? 1 : 0) : 0, left = 4 - crossed;
+const cross = { arm: crossed > 2 ? 1 : 0, post: crossed > 3 ? 1 : 0 };
+CROSS.forEach(([x, y], k) => { cross['s' + k] = { d: C.starD(x, y, k < crossed ? 2.5 : 1.3, 0.5), c: k < crossed ? '#CDEBFF' : '#FFF6DD', o: k < crossed ? 1 : 0.45, pop: st.right && k === crossed - 1 && !finished ? 'tp-pop 420ms ease-out' : 'none' }; });
+const line = (list) => list.map(([a, b]) => 'M' + AT[a].join(' ') + 'L' + AT[b].join(' ')).join('') || 'M0 0';
+const names = Object.keys(AT);
+const stars = names.map((k, i) => {
+const on = has(k), isIt = k === ask.part, w = wordOf[k] || blank, r = awake ? 9 : on ? 16 : 14;
+const missed = open && wrong.indexOf(k) >= 0;
+return {
+x: OFF[0] + AT[k][0] * K - 32 + 'px', y: OFF[1] + AT[k][1] * K - 32 + 'px',
+d: C.starD(32, 32, r, 0.54), fill: missed ? '#FFB98A' : on ? '#FFD34E' : '#FFF7EC',
+halo: awake ? 15 : 25, glow: on ? '#FFD34E' : '#FFF7EC', glowO: on ? 0.28 : 0.16,
+pick: tap[k],
+/* its name: the part it is, as one sees it; the word that is asked for only once it is no answer any more (found,
+   touched), or the question would tell which button it is */
+aria: 'Estrella: ' + w.es + ((on && !awake) || missed || (st.right && isIt) ? ', ' + C.norm(w.gn) : '') + (on && !awake ? ', encontrada' : '') + (hint && isIt ? ', brilla' : ''),
+off: open ? 'false' : 'true',
+hint: hint && isIt,
+pop: (st.right && isIt) || (waking && k === P.last && !st.awake) ? 'tp-pop 420ms ease-out' : 'none',
+anim: st.oops && last === k ? 'tp-shake-' + (this.misses % 2 ? 'a' : 'b') + ' 420ms ease-out' : open && help > (read ? 0 : 1) ? nudge(i) : 'none'
+};
+});
+/* the part's word beside its star for a moment: over it, or under it at the top of the sky and where the wing lifts */
+const tagOf = st.right ? ask.part : waking && !st.awake ? P.last : '';
+const here = AT[tagOf] || [0, 0], low = here[1] < 30 || (awake && tagOf === 'wing');
+const tag = { on: !!tagOf, gn: (wordOf[tagOf] || blank).gn, x: Math.max(4, Math.min(352 - 144, OFF[0] + here[0] * K - 70)) + 'px', y: OFF[1] + here[1] * K + (low ? 24 : -60) + 'px' };
+const field = C.starfield('stars-sky', 352, -160, 440, 90);
+/* what the close button does, which the phone's Back does too (a game that is over keeps its star, and so does one
+   whose last answer is in while its end card is still to come) */
+this.leave = () => { if (finished || (st.right && q + 1 >= n)) act.finish('stars'); else act.go('Tonight'); };
+return {
+field: C.starfield('stars', 390, 40, 760, 60, C.SKY_CLEAR),
+titleGn: G.gn, titleEs: G.es,
+dots: P.asks.map((x, k) => ({ bg: finished || k < q || (k === q && (st.right || waking)) ? '#FFD34E' : k === q ? '#FFF7EC' : 'transparent', anim: k === filled ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
+dotsAria: 'Pregunta ' + Math.min(q + 1, n) + ' de ' + n,
+playing: !finished, finished,
+listen,
+listenAria: read ? (quiet ? 'Voz apagada' : 'Sin voz todavía') + ': la pregunta está escrita' : 'Escuchar la pregunta',
+wave: { on: talk, arcs: talk || read ? 0 : 1, bars: talk ? 1 : 0, mute: read ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
+ask: waking ? { card: '#FFE7A3', a: 'Ñandu Guasu', b: '', c: '', bg: 'transparent', es: '¡Se despierta!', size: '24px' }
+: st.right ? { card: '#B8F0E0', a: ask.word.gn, b: '', c: '', bg: 'transparent', es: ask.word.es, size: '26px' }
+: show ? { card: '#FFF7EC', a: i < 0 ? t : t.slice(0, i), b: i < 0 ? '' : t.slice(i, end), c: i < 0 ? '' : t.slice(end), bg: wrong.length ? '#FFD34E' : 'transparent', es: wrong.length ? ask.ask.es : read ? 'Leé y tocá su estrella.' : 'Tocá su estrella.', size: '23px' }
+: { card: '#FFF7EC', a: 'Ehendu', b: '', c: '', bg: 'transparent', es: 'Escuchá y tocá su estrella.', size: '23px' },
+sky: { dots: field.dots, sparks: field.sparks, dim: field.dim },
+scene: { aria: 'El ñandú de estrellas en el cielo' + (awake ? ', despierto' : found.length ? ', con ' + found.length + ' de sus seis estrellas encendidas' : '') + (crossed ? ', y ' + (crossed < 4 ? crossed + ' de ' : '') + 'las cuatro de la Cruz del Sur' : '') },
+part: PART, lit, move, tap,
+bird: {
+all: st.awake && waking ? 'tp-wake 1100ms ease-in-out' : 'none',
+ghost: GHOST, ghostFill: 0.1, ghostO: awake ? 0 : 0.95,
+edge: awake ? '#2A1B3D' : '#FFE7A3', w: awake ? 1.15 : 0.95, face: awake || has('head') ? 1 : 0, quill: awake || has('wing') ? 0.55 : 0,
+linesOn: line(LINES.filter(([a, b]) => has(a) && has(b))), linesO: awake ? 0 : 1,
+near: NEARS, dip: dip ? 'rotate(112deg)' : 'none',
+hold: whole && lines.length > 1 ? 'tp-hold 900ms ease-in-out 500ms 2' : 'none', back: finished ? 'translateX(-5px) scale(.88)' : 'none'
+},
+water: { h: 60, low: dip ? 'scaleY(.5)' : 'none', after: dip ? '1100ms' : '0ms' },
+stars, cross, tag, starsO: finished ? 0 : 1, starsV: finished ? 'hidden' : 'visible',
+earAnim: help ? nudge(0) : 'none',
+say: waking ? { gn: C.VOICE.good, es: '¡Ya están todas sus estrellas!', ink: '#B8F0E0' }
+: st.right ? { gn: C.VOICE.good, es: '¡Muy bien!' + (awake ? ' Se encendió una estrella de la Cruz del Sur.' : ''), ink: '#B8F0E0' }
+: wrong.length ? { gn: C.VOICE.again, es: whyNot + ' Probá otra vez.', ink: '#FFB98A' }
+: { gn: 'Moõpa oĩ?', es: awake ? 'Encendé la Cruz del Sur: ' + (left < 2 ? 'falta una estrella.' : 'faltan ' + ['dos', 'tres', 'cuatro'][left - 2] + ' estrellas.') : '¿Dónde está? Cada estrella es una parte de su cuerpo.', ink: '#FFF7EC' },
+pose: finished ? 'cheer' : st.right || waking ? 'happy' : st.oops ? 'oops' : wrong.length || st.said ? 'listen' : 'stand',
+talk,
+doneLine,
+well: !bye, fresh: !again && !bye, bye: { on: !!bye, gn: bye ? bye.gn : '', credit: whole ? P.credit : '' }, look: { on: !!look, es: look },
+praise: finished && n && !bye ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') : '',
+announce: finished && n ? (bye ? '' : doneLine) : told,
+/* the question written, after «Dice:», as Guarani; and the legend's line, what it means and, at last, who tells it and
+   when to look for it */
+readGn: bye ? bye.gn : finished || !wrote || st.right || waking || wrong.length || !told ? '' : ' ' + t,
+readEs: bye ? ' ' + bye.es + (whole ? ' ' + P.credit + ' ' + look : '') : '',
+doneRef: this.doneRef,
+bigStar: C.puffyD(32, 33.5, 28),
+close: (e) => { if (act) { e.preventDefault(); this.leave(); } },
+done: (e) => { if (act) { e.preventDefault(); act.finish('stars'); } }
+};
+}
+}
+</script>
+</body>
+</html>

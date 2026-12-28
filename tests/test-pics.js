@@ -2,7 +2,8 @@
    six outlined fills, since tpCourse.pic keeps f0 to f5 and drops a seventh without a word; every word of every lesson
    has its picture; every scene card shows its own scene, of a relation its ref allows, and the scene of every relation
    that ref allows is drawn (the place game shows them side by side); project/tp-pics.js is what tools/art/pics.js
-   writes now. And two picture fixes stay fixed: asking leave has pictures of its own, apart from the thing and the wish
+   writes now, and so are the pictures that the scenes of the tales have in their own board, and nobody in a scene is an
+   empty box. And two picture fixes stay fixed: asking leave has pictures of its own, apart from the thing and the wish
    (2.º grado «Aikotevẽ»), and a word written the same is drawn the same in every grade (Preescolar's «Mba'éichapa?» is
    the question picture, as in 1.º grado, and «Mba'éichapa nde réra?» has its own). A word that has a picture of its
    name shows that one; and two words show one picture only where one is the other in a phrase, or in another form (each
@@ -10,6 +11,7 @@
    own (g:…), which tonight's list shows beside its title, and no word has one of those. Fails (exit code 1) on any. */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
+global.DCLogic = class { constructor() { this.props = {}; this.state = {}; } };
 ['tp-course.js', 'tp-grades.js', 'tp-pics.js'].forEach((f) => require('../project/' + f));
 const C = window.tpCourse;
 const PICS = window.__tpPics, SCENES = window.__tpScenes || {};
@@ -52,6 +54,35 @@ Object.keys(SCENES).forEach((ref) => SCENES[ref].forEach((rel) => {
   if (keys(now.pics) !== keys(PICS)) problems.push('project/tp-pics.js does not have the pictures tools/art/pics.js draws: export them again (docs/pictures.md)');
   else Object.keys(PICS).forEach((k) => { if (JSON.stringify(now.pics[k]) !== JSON.stringify(PICS[k])) problems.push(k + ': project/tp-pics.js differs from tools/art/pics.js (export them again)'); });
   if (JSON.stringify(now.scenes) !== JSON.stringify(SCENES)) problems.push('window.__tpScenes differs from the relations tools/art/pics.js allows');
+
+  /* the scenes' own pictures (STAGE in tools/art/pics.js) are in the scenes' board, as drawn now; nothing else names
+     one of them, and none that only the scenes name is left with the words', where the first screen waits for it (but
+     for the older ones, which an older copy of that board looks for there) */
+  const fs = require('fs'), text = (f) => fs.readFileSync(f, 'utf8');
+  const BEFORE = ['ñandu guasu-tired', "ka'i-run", "ka'i-look", 'jaguarete-hasy', 'jaguarete-oops', 'guasu-walk'];
+  const script = /<script type="text\/x-dc" data-dc-script[^>]*>([\s\S]*?)<\/script>/.exec(text('project/Scene.dc.html'))[1];
+  const { OWN, SCENES: STORIES, Component } = new Function(script + '\nreturn { OWN, SCENES, Component };')();
+  if (JSON.stringify(OWN) !== JSON.stringify(now.stage)) problems.push('project/Scene.dc.html does not have the scenes\' own pictures as tools/art/pics.js draws them: export them again (docs/pictures.md)');
+  const others = fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f) && f !== 'Scene.dc.html').map((f) => 'project/' + f)
+    .concat(['project/tp-course.js', 'project/tp-grades.js', 'project/tp-sky.js', 'index.html']);
+  const names = (f, k) => ["'" + k.replace(/'/g, "\\'") + "'", '"' + k + '"', '`' + k + '`'].some((x) => all[f].indexOf(x) >= 0);
+  const all = {}; others.concat('project/Scene.dc.html').forEach((f) => { all[f] = text(f).replace(/^const OWN = .*;$/m, ''); });
+  Object.keys(OWN).filter((k) => k.indexOf('~') < 0).forEach((k) => {
+    others.filter((f) => names(f, k)).forEach((f) => problems.push(k + ' is named in ' + f + ', and only the scenes have it (STAGE in tools/art/pics.js)'));
+    if (!names('project/Scene.dc.html', k)) problems.push(k + ' is with the scenes, and none of them draws it');
+  });
+  Object.keys(PICS).map((k) => k.split('~')[0]).filter((k, i, l) => l.indexOf(k) === i && BEFORE.indexOf(k) < 0).forEach((k) => {
+    if (names('project/Scene.dc.html', k) && !others.some((f) => names(f, k)) && !words.some((o) => (o.w.pic || o.w.gn) === k)) {
+      problems.push(k + ' is drawn by the scenes alone: it belongs with them (STAGE in tools/art/pics.js), for the first screen waits for every picture here');
+    }
+  });
+  /* each scene, drawn: nobody in it is an empty box */
+  Object.keys(STORIES).forEach((show) => {
+    const board = new Component(); board.props = { show };
+    const v = board.renderVals(), sc = STORIES[show];
+    (sc.cast || []).forEach((k, i) => { if (!v.cast[i].a.has) problems.push('the scene ' + show + ': no picture ' + k.pic); });
+    if (sc.says && sc.says.pic && !v.says.p.has) problems.push('the scene ' + show + ': no picture ' + sc.says.pic + ' in its bubble');
+  });
 }
 
 /* asking leave (2.º grado unit 3, night 2) has its own picture: neither the thing's (y, the water) nor the wish's

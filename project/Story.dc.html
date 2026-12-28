@@ -148,7 +148,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </div>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
 <sc-for list="{{ guesses }}" as="o" hint-placeholder-count="2">
-<button type="button" onClick="{{ o.pick }}" aria-label="{{ o.aria }}" aria-pressed="{{ o.on }}" style="position: relative; height: 172px; box-sizing: border-box; padding: 6px 4px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 3px solid #3B2418; background: {{ o.bg }}; box-shadow: {{ o.shadow }}; color: #2A1B3D; animation: {{ o.anim }}">
+<button type="button" onClick="{{ o.pick }}" aria-label="{{ o.aria }}" aria-pressed="{{ o.on }}" style="position: relative; height: {{ guess.high }}; box-sizing: border-box; padding: 6px 4px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 3px solid #3B2418; background: {{ o.bg }}; box-shadow: {{ o.shadow }}; color: #2A1B3D; animation: {{ o.anim }}">
 <svg viewBox="0 0 100 100" width="{{ o.size }}" height="{{ o.size }}" aria-hidden="true">
 <path d="{{ o.pic.f0.d }}" fill="{{ o.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ o.pic.rule }}"/>
 <path d="{{ o.pic.f1.d }}" fill="{{ o.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
@@ -176,13 +176,14 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 
 <sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
-<div style="position: relative; margin-top: 16px; box-sizing: border-box; padding: 20px 18px; border-radius: 30px; background: #FFFFFF; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; flex-shrink: 0; animation: tp-pop 420ms ease-out">
-<svg viewBox="0 0 64 64" width="88" height="88" aria-hidden="true"><path d="{{ bigStar }}" fill="#FFD34E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/><path d="M22 31q3.6-5 7.2 0M34.8 31q3.6-5 7.2 0M27 38q5 5 10 0" fill="none" stroke="#3B2418" stroke-width="2.8" stroke-linecap="round"/></svg>
+<div style="position: relative; margin-top: 16px; box-sizing: border-box; padding: {{ end.pad }}; border-radius: 30px; background: #FFFFFF; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; flex-shrink: 0; animation: tp-pop 420ms ease-out">
+<svg viewBox="0 0 64 64" width="{{ end.star }}" height="{{ end.star }}" aria-hidden="true"><path d="{{ bigStar }}" fill="#FFD34E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/><path d="M22 31q3.6-5 7.2 0M34.8 31q3.6-5 7.2 0M27 38q5 5 10 0" fill="none" stroke="#3B2418" stroke-width="2.8" stroke-linecap="round"/></svg>
 <div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 30px; line-height: 1">Iporãite!</div>
 <sc-if value="{{ fresh }}" hint-placeholder-val="{{ true }}"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 18px">Rehupyty peteĩ mbyja.</div></sc-if>
 <div style="font-size: 14px; font-weight: 700; color: #5C4E86">{{ doneLine }}</div>
 <sc-if value="{{ guessOn }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 700; color: #5C4E86">{{ guessLine }}</div></sc-if>
-<sc-if value="{{ told }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; right: 12px; top: 26px"><dc-import name="Mborevi" pose="happy" size="96" flip="true" hint-size="96px,78px"></dc-import></div></sc-if>
+<sc-if value="{{ homeOn }}" hint-placeholder-val="{{ false }}"><div style="margin-top: 4px; padding: 7px 14px; border-radius: 16px; background: #FFF1D0; font-size: 14px; font-weight: 800; line-height: 1.35">{{ home }}</div></sc-if>
+<sc-if value="{{ told }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; right: 12px; top: {{ end.his }}"><dc-import name="Mborevi" pose="happy" size="96" flip="true" hint-size="96px,78px"></dc-import></div></sc-if>
 </div>
 </sc-if>
 
@@ -237,7 +238,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    contenidas en un texto… a partir de imágenes»: the scene stays, the question is read, and the child taps one of two
    pictures («Upéi» waits for it, and asks again when it is tapped before): its words are said, then «¡Ya vamos a
    ver!». There is no wrong answer, and the choice can be changed; the end card says kindly whether it went as the
-   child thought. A tale's star is kept under «tale» (an engine without tales never opens one here). */
+   child thought, and, where the tale has it, what to do with it at home (home: «contá esta leyenda»). A tale's star is
+   kept under «tale» (an engine without tales never opens one here). */
 const SCENES = {
 forest: { moon: 0, mw: 0, forest: 1, stream: 0, trail: 0, shine: 0, skyTrail: 0, tap: { left: 118, top: 168, pose: 'stand', size: 120 } },
 night: { moon: 1, mw: 0, forest: 1, stream: 0, trail: 0, shine: 0, skyTrail: 0, tap: { left: 40, top: 170, pose: 'walk', size: 120 } },
@@ -404,6 +406,8 @@ const stop = (t) => (/[.!?…]$/.test(t) ? t : t + '.');
 const filled = st.fwd ? p : -1;
 /* what the close button does, which the phone's Back does too (a story that is over keeps its star) */
 this.leave = () => { this.hush(); if (this.state.finished) act.finish(kind); else act.go('Tonight'); };
+/* whether it went as the child thought */
+const foretold = chosen && chosen.was ? '¡Pasó lo que vos pensabas!' : 'No pasó lo que vos pensabas: ¡los cuentos dan sorpresas!';
 /* a guess: the card's words, then what Mborevi'i says to it, and «Upéi» bounces; the words said are not marked on the
    question (it is not being read) */
 const choose = (k) => {
@@ -434,7 +438,8 @@ show: page.scene,
 /* a tale's teller: he listens while the child guesses, and for a voice on its way */
 teller: (asking && !st.telling) || (waits && due) ? 'listen' : 'stand',
 guessing: asking,
-guess: { gn: g ? g.gn : '', es: g ? g.es : '', seeGn: g && g.see ? g.see.gn : '', seeEs: g && g.see ? g.see.es : '' },
+/* (a question of two lines: its two cards ten pixels lower) */
+guess: { gn: g ? g.gn : '', es: g ? g.es : '', high: g && C.chars(g.gn).length > 25 ? '162px' : '172px', seeGn: g && g.see ? g.see.gn : '', seeEs: g && g.see ? g.see.es : '' },
 guessed: !!chosen,
 guesses: guesses.map((o, k) => {
 const on = k === st.guess;
@@ -445,9 +450,13 @@ anim: on ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : !chosen && help > (quiet ||
 pick: () => { if (calm()) choose(k); }
 };
 }),
-doneLine: tale ? 'Escuchaste «' + tale.es + '».' : 'Escuchaste el cuento del cielo.',
-guessOn: !!chosen,
-guessLine: chosen ? (chosen.was ? '¡Pasó lo que vos pensabas!' : 'No pasó lo que vos pensabas: ¡los cuentos dan sorpresas!') : '',
+/* (where the end card has a line for home, it is made lower: a smaller star, and what was heard and what was foretold
+   in one paragraph) */
+end: tale && tale.home ? { pad: '12px 18px 14px', star: '66', his: '10px' } : { pad: '20px 18px', star: '88', his: '26px' },
+doneLine: tale ? 'Escuchaste «' + tale.es + '».' + (tale.home && chosen ? ' ' + foretold : '') : 'Escuchaste el cuento del cielo.',
+guessOn: !!chosen && !(tale && tale.home),
+guessLine: chosen ? foretold : '',
+homeOn: !!(tale && tale.home), home: (tale && tale.home) || '',
 stars,
 mwDust: C.dust(mw, 'story-mw', 90, 50).a,
 leaves,
@@ -479,7 +488,7 @@ firstOff: p === 0 ? 'true' : 'false',
 prevO: p === 0 ? 0.4 : 1,
 fresh: !again, again,
 praise: finished ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') : '',
-announce: finished ? (tale ? 'Escuchaste «' + tale.es + '».' : 'Escuchaste el cuento del cielo.')
+announce: finished ? (tale ? 'Escuchaste «' + tale.es + '».' + (tale.home ? ' ' + tale.home : '') : 'Escuchaste el cuento del cielo.')
 /* a screen reader: which page it is, then what the page says once it has been read; a guess, and what was chosen */
 : C.told ? C.told(this, asking ? { right: chosen && 'Elegiste: ' + stop(chosen.es) + (g.see ? ' ' + g.see.es : ''), more: g.es }
 : { more: quiet || none ? pageAt + ' ' + page.es : this.readIn === id ? page.es : pageAt }) : '',

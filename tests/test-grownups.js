@@ -239,7 +239,7 @@ check('a grade with its last star lit early was played', early > 0, early);
   check('a browser with no workers is not told that the app works with no connection', !offline() && first() === PLAIN, first());
   navigator.serviceWorker = {};
   check('…and one that has them is', offline() && within('Grownups', 'Después de abrirla una vez con internet').join() === 'offline', within('Grownups', 'Después de abrirla una vez con internet'));
-  check('…on the first screen too', first() === LINE && within('Welcome', 'La primera vez baja 1&nbsp;o&nbsp;2&nbsp;megas.').join() === 'offline' && within('Welcome', 'Sigue los grados de la escuela paraguaya.').join() === 'others', first());
+  check('…on the first screen too', first() === LINE && within('Welcome', 'La primera vez baja de&nbsp;1&nbsp;a&nbsp;3&nbsp;megas.').join() === 'offline' && within('Welcome', 'Sigue los grados de la escuela paraguaya.').join() === 'others', first());
   navigator.standalone = false;
   check('in Safari on an iPhone the first screen has the two steps to the home screen in their place', first() === STEPS && within('Welcome', 'y «Agregar a inicio» (o «Agregar a pantalla de inicio»)').join() === 'ios' && offline(), first());
   navigator.standalone = true;
@@ -519,10 +519,11 @@ const twoGrades = () => {
 for (const text of ['LAS CUATRO CAPACIDADES', 'Los juegos que ya hizo, de los que hay en']) check('a grade with no game yet has no «' + text + '»', within('Grownups', text).join() === 'hasSkills', within('Grownups', text));
 check('the app says that it does not hear the child speak', within('Grownups', 'Al hablar, la app no escucha ni graba').join() === 'hasSkills,speaks', within('Grownups', 'Al hablar, la app no escucha ni graba'));
 /* the unit with scissors and a fire in it says so, the one whose tale is won by a trick asks to talk about it, the one
-   of the letters sends the child to look for them in print, and the one of the day gives the words people use too */
+   of the letters sends the child to look for them in print, the one of the day gives the words people use too, and the
+   one of the legends, where a stranger claps at a gate, says who opens */
 const units3 = new Board.Grownups({ app: C.view(Object.assign(C.fresh(), { grade: 'g3', home: 'g3' })), act: {} }).renderVals().units;
-const CARE3 = [/tijera.*fuego.*persona grande/, /carrera.*trampa.*conversen/, /busquen palabras.*mb, nd, ng, nt, rr o g̃/, /ahuga \(añembosarái\).*asena \(akaru pyhare\)/];
-check('3.º grado\'s units 1 to 4 each say their own line for a grown-up, and no other unit says anything',
+const CARE3 = [/tijera.*fuego.*persona grande/, /carrera.*trampa.*conversen/, /busquen palabras.*mb, nd, ng, nt, rr o g̃/, /ahuga \(añembosarái\).*asena \(akaru pyhare\)/, /golpea las manos.*persona grande.*leyenda.*por qué/];
+check('3.º grado\'s units 1 to 5 each say their own line for a grown-up, and no other unit says anything',
   CARE3.every((re, i) => re.test(units3[i].care)) && units3.slice(CARE3.length).every((u) => !u.hasCare), units3.map((u) => u.care));
 /* an engine from before a unit could be opened: the units to read */
 {

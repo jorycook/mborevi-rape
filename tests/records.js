@@ -16,10 +16,10 @@
    - sha(b): the name a record gives an audio, the first ten signs of the SHA-1 of its base64.
    - voice(record, bad): each clip of «voice» is the recorded one in every sound file that has its key, is the app's on
      the listening page under the id recorded, heard there as recorded, and was made at the rate and with the seed that
-     tools/audio/make_sound.py's schedule gives that take (of its own key, or of the phrase it is cut from); each of
-     «copied» (a word an earlier grade teaches) is in the files it says, the same audio in all; each of «still_held» is
-     held on the page and in no sound file. What is not so goes to bad(text). Returns { said, silent }: the keys with a
-     clip on record, and those said to have none.
+     tools/audio/make_sound.py's schedule gives that take (of its own key, of another that it names, saying why, or
+     of the phrase it is cut from); each of «copied» (a word an earlier grade teaches) is in the files it says, the
+     same audio in all; each of «still_held» is held on the page and in no sound file. What is not so goes to
+     bad(text). Returns { said, silent }: the keys with a clip on record, and those said to have none.
    - unitsOf(grade): what the records of a grade's units (docs/<grade>-unit*-check.json, each one there is) say between
      them of their clips, { said, silent } as voice() gives for one: a unit's test takes the others' clips from it, so a
      new unit's record is read as soon as it is there.
@@ -78,15 +78,17 @@ const sha = (b64) => crypto.createHash('sha1').update(b64).digest('hex').slice(0
 const fold = (s) => window.tpCourse.fold(s);
 
 function madeAsSaid(v, at, bad) {
-  const own = /^take (\d+) of make_sound\.py's schedule \(rate ([\d.]+), seed (\d+)(, the pause first)?\), read as a (word|phrase|line|story)$/.exec(v.made);
+  /* (where every take of its own key failed, one of another key, which names nothing but its seed: it says so, and why) */
+  const own = /^take (\d+) of make_sound\.py's schedule(?: under the key «([^»]+)»)? \(rate ([\d.]+), seed (\d+)(, the pause first)?\), read as a (word|phrase|line|story)$/.exec(v.made);
   const cut = /^cut from take (\d+) of «([^»]+)» \(rate ([\d.]+), seed (\d+)(, the pause first)?\), (from [\d.]+ ms|to [\d.]+ ms|from [\d.]+ ms, to [\d.]+ ms)$/.exec(v.made);
   if (!own && !cut) { bad(at + ': made as «' + v.made + '», which no form says'); return; }
   const n = +(own || cut)[1] - 1;
-  const rate = Math.round((own && own[5] === 'word' ? 0.85 : 0.92) * FACTOR[n % 3] * 1e4) / 1e4;
+  if (own && own[2] && !v.why) bad(at + ' was made under another key, and does not say why');
+  const rate = Math.round((own && own[6] === 'word' ? 0.85 : 0.92) * FACTOR[n % 3] * 1e4) / 1e4;
   /* a phrase's seed is of the phrase as written, or of its key as the voice tools make it (make_sound.py's clean) */
   const clean = (t) => t.replace(/[¿¡?!.,;:«»"“”()]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
-  const seeds = own ? [v.key + '#' + n] : ['w:' + fold(cut[2]) + '#' + n, 'w:' + clean(cut[2]) + '#' + n, cut[2] + '#' + n];
-  const got = own ? { rate: +own[2], seed: +own[3], pause: !!own[4] } : { rate: +cut[3], seed: +cut[4], pause: !!cut[5] };
+  const seeds = own ? [(own[2] || v.key) + '#' + n] : ['w:' + fold(cut[2]) + '#' + n, 'w:' + clean(cut[2]) + '#' + n, cut[2] + '#' + n];
+  const got = own ? { rate: +own[3], seed: +own[4], pause: !!own[5] } : { rate: +cut[3], seed: +cut[4], pause: !!cut[5] };
   if (got.rate !== rate) bad(at + ': rate ' + got.rate + ', and the schedule gives that take ' + rate);
   if (seeds.map((s) => zlib.crc32(Buffer.from(s, 'utf8')) >>> 0).indexOf(got.seed) < 0) bad(at + ': seed ' + got.seed + ', which that take of the schedule has not');
   if (got.pause !== (Math.floor(n / 3) % 2 === 1)) bad(at + ': the pause first is said wrong');

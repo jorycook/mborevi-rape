@@ -222,7 +222,7 @@ dayNights.forEach((s) => TRACKS.forEach((t) => MODES.forEach((m) => {
     const real = P.asks.slice().sort((x, y) => s.data.day.findIndex((d) => C.norm(d.gn) === C.norm(x.word.gn)) - s.data.day.findIndex((d) => C.norm(d.gn) === C.norm(y.word.gn))).map((x) => stop(x.word.es));
     if (seen.join() !== real.join()) bad(where, 'the day goes by as ' + list(seen) + ', not ' + list(real));
     if (!v.scene.night || v.times.some((x) => x.kept.some((z) => z.edge.indexOf('solid') < 0))) bad(where, 'the end is not at night, or a place is empty');
-    if (!v.bye.on || v.bye.gn !== END.gn || v.doneLine !== END.es || v.readGn !== END.gn || v.announce || v.praise) bad(where, 'the day over, it says «' + v.bye.gn + '» «' + v.doneLine + '», and a screen reader is told «' + v.announce + v.readGn + '»');
+    if (!v.bye.on || v.bye.gn !== END.gn || v.doneLine !== END.es || v.readGn !== END.gn || v.readEs !== ' ' + END.es || v.announce || v.praise) bad(where, 'the day over, it says «' + v.bye.gn + '» «' + v.doneLine + '», and a screen reader is told «' + v.announce + v.readGn + '»');
     if (said.filter((x) => x === W(END.gn)).length !== (on ? 1 : 0)) bad(where, 'the day over, it plays ' + list(said));
     v.done(E);
     if (ended.join() !== 'day') bad(where, '«Jaha!» ends ' + list(ended));

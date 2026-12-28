@@ -16,9 +16,10 @@
 //     before it); the first game of 3.º grado's unit 1 (its cards have a row more), each game that unit brings (what a
 //     task needs, the house at night, the recipe in order, a sentence in its words), each game its unit 2 brings (a
 //     tale, its pages in order, who, where and when, a tale of one's own), its unit 3 (the fireflies, the missing
-//     letter) and its unit 4 (the day), and the big star of each. A unit may be missing from a mix only when it is new
-//     in this version: one the old version offers must be offered still. Each step is a page load with the child's
-//     progress for it kept on the device.
+//     letter), its unit 4 (the day) and its unit 5 (a legend, why somebody does something, the questions of a legend,
+//     the rhea of stars), and the big star of each. A unit may be missing from a mix only when it is new in this
+//     version: one the old version offers must be offered still. Each step is a page load with the child's progress for
+//     it kept on the device.
 //     A board is walked through the steps that draw it, a script or a voice file through those that ask for it (the
 //     control tells which), and every file through the first one: the others would be the control's again;
 //   - also with tp-course.js and tp-grades.js failing together («pair»), tp-course.js and tp-pics.js («pair of
@@ -29,7 +30,9 @@
 //     the path, and the walk goes on (a new voice file is a case like the others: the app plays without it). A board
 //     new in this version keeps nothing else from opening: the game that is that board says that it has not come to
 //     this phone, and once the line is given back «Probar de nuevo» draws it there; a part of a screen (a tale's
-//     picture) is left out;
+//     picture) is left out. The same message is right where the phone's copy of a board, or of the scenes it draws,
+//     lacks what the night asks of it (tpCourse.fits); and a scene that the copy does not know is wrong anywhere (it
+//     would be another tale's picture);
 //   - first a control: the same walk with nothing failing, which also tells which files the site loads.
 // A case fails on «Algo no salió bien», «No se pudo abrir la app», an error the page throws, or a screen that does
 // not become usable (one with a button to go on) within 25 s. It reports, for each case, how many requests for F
@@ -153,6 +156,18 @@ const LOADED = `performance.getEntriesByType('resource').map((r) => r.name.split
 /* a screen whose board is on its way, and one whose board has not come to the phone */
 const COMING = /^Ya viene…/;
 const GONE = /Esta pantalla todavía no llegó a este (aparato|teléfono)/;
+/* whether what the screen's board, or the scenes' one, has here lacks something the night asks of it */
+const UNFIT = `(() => { const C = window.tpCourse, x = ${SCREEN}; return !!(C && C.fits && x.cur && !C.fits(x.screen, { step: C.session(x.cur) })); })()`;
+/* the scenes on the screen that the board of the scenes here does not know: it draws another tale's in their place */
+const STRANGE = `(() => {
+  const f = document.getElementById('frame'), k = f && Object.keys(f).find((x) => x.startsWith('__reactContainer')), out = new Set();
+  const stack = k ? [f[k].stateNode && f[k].stateNode.current || f[k]] : [], seen = new Set();
+  while (stack.length) { const n = stack.pop(); if (!n || seen.has(n)) continue; seen.add(n);
+    if (n.type && n.type.displayName === 'Scene' && n.memoizedProps && typeof n.memoizedProps.show === 'string') out.add(n.memoizedProps.show);
+    if (n.child) stack.push(n.child); if (n.sibling) stack.push(n.sibling); }
+  const C = window.tpCourse, all = C && C.knows && C.knows.Scene;
+  return [...out].filter((x) => (all ? all.indexOf(x) < 0 : !/^(race|cave):/.test(x)));
+})()`;
 
 /* the child's progress for each step of the walk, written by the new version's engine (each a page load with ?seed=n,
    which an init script puts on the device before the app starts) */
@@ -200,7 +215,7 @@ async function plan(b, base) {
     const before = C.sessions('g2').filter((s) => s.kind === 'check' && s.unit < 6).pop();
     steps.push({ name: 'unit 6\'s big star, played to its end, and Shine', kind: 'star', grade: 'g2', id: star.id, seed: put(child('g2', at('g2', star.id))),
       instead: { id: before.id, seed: put(child('g2', at('g2', before.id))) } });
-    [['meet', 'use', 'house', 'steps', 'sentence'], ['tale', 'order', 'wh', 'make'], ['jars', 'letters'], ['day']].forEach((brings, i) => {
+    [['meet', 'use', 'house', 'steps', 'sentence'], ['tale', 'order', 'wh', 'make'], ['jars', 'letters'], ['day'], ['tale', 'why', 'wh', 'stars']].forEach((brings, i) => {
       const unit = C.sessions('g3').filter((s) => s.unit === i + 1), asked = {};
       unit.filter((s) => s.kind === 'night' && s.ready !== false).forEach((s) => {
         const games = C.gamesFor(s, 'L2');
@@ -268,7 +283,7 @@ async function visit(profile, site, plan_, opts) {
       s = await look();
       if (/Algo no salió bien/.test(s.text)) throw new Error(what + ': «Algo no salió bien»');
       if (/No se pudo abrir la app/.test(s.text)) throw new Error(what + ': «' + s.text.slice(0, 70) + '»');
-      if (GONE.test(s.text) && !opts.fresh) throw new Error(what + ': «' + s.text.slice(0, 70) + '»');
+      if (GONE.test(s.text) && !opts.fresh && !(await p.evaluate(UNFIT).catch(() => false))) throw new Error(what + ': «' + s.text.slice(0, 70) + '»');
       if (!s.loading && s.screen && s.actions > 0 && !COMING.test(s.text) && (!want || want(s))) return s;
       await wait(250);
     }
@@ -335,6 +350,8 @@ async function visit(profile, site, plan_, opts) {
     const had = r.gone, g = await come(await usable((s) => s.screen !== 'Tonight', 'the game'));
     await poke();
     await usable(null, 'the game, after a tap');
+    const strange = await p.evaluate(STRANGE).catch(() => []);
+    if (strange.length) throw new Error('scenes that the board of the scenes here does not know: ' + strange.join(', '));
     return g.screen + (g.game ? ' (' + g.game + ')' : '') + (st.game && g.game !== st.game ? ', not ' + st.game : '') + (r.gone > had ? ', which had not come: the line back, «Probar de nuevo» drew it' : '');
   };
   /* a big star from the path, played to its end, then Shine */

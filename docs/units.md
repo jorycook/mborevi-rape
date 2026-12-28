@@ -1,11 +1,11 @@
 # Adding a unit
 
 The units that are planned and not written are the `soon(…)` lines of `project/tp-grades.js`: a number, a title and its
-Spanish. The app shows them as «Noches en preparación». To write one, here 3.º grado's unit 5:
+Spanish. The app shows them as «Noches en preparación». To write one, here 3.º grado's unit 6:
 
 1. **Settle its Guarani first,** each string from a source (`tests/test-strings.js` names those in no record), and keep
-   how it was settled in `docs/g3-unit5-check.json`: `made_by`, the strings as they stay (`final`), the verdict on each,
-   what a review changed, and what is left for a teacher (`left`). `docs/g3-unit4-check.json` is the newest to follow.
+   how it was settled in `docs/g3-unit6-check.json`: `made_by`, the strings as they stay (`final`), the verdict on each,
+   what a review changed, and what is left for a teacher (`left`). `docs/g3-unit5-check.json` is the newest to follow.
    The tests of a grade's units read the records of all of them, so a clip that no record tells of fails.
 2. **Write the lessons.** The unit takes the place of its `soon(…)` line: `nights`, each with its title, its Spanish,
    three to six `words` (the word, its Spanish, its picture, its syllables), the `say` lines, and `games` when a night
@@ -21,7 +21,7 @@ Spanish. The app shows them as «Noches en preparación». To write one, here 3.
 5. **Give it its voice.** The keys it needs, and those of them that another grade says already:
 
    ```bash
-   node tools/audio/unit_keys.js project g3 5 tools/audio/unit.json
+   node tools/audio/unit_keys.js project g3 6 tools/audio/unit.json
    ```
 
    ```bash
@@ -64,7 +64,7 @@ Spanish. The app shows them as «Noches en preparación». To write one, here 3.
 7. **Test it.** First `node tools/files.js`: the lessons have changed, and it writes the new version of each file into
    `index.html`, by which every phone knows what to ask for ([Without a connection](offline.md)). A new game's board
    goes into `BOARDS` there too, after the first nine, which are all that the start waits for. Then every
-   `tests/test-*.js`, with a test of its own like `tests/test-g3-unit4.js`, one line that holds it to its record
+   `tests/test-*.js`, with a test of its own like `tests/test-g3-unit5.js`, one line that holds it to its record
    (`tests/settled.js`). If the unit has a game that the version before cannot play, or a picture that it lacks,
    `tests/test-mix.js` has to say so in `MIXES`: that version shows it as being written. Then its screens with `fits.js`
    and `overflow.js`, and the site with `site-checks.js` ([Previewing locally](preview.md)).

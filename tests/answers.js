@@ -119,6 +119,26 @@ const PLAYERS = {
     },
     wrong(v) { const r = this.right(v)[0]; const o = v.times.find((x) => x.pick !== r); return o && o.pick; },
     rings: (v) => v.times.map((o) => !!o.hint), labels: (v) => v.times.map((o) => o.aria), at: (v, f) => v.times.findIndex((o) => o.pick === f), good: (v) => v.say.gn === GOOD
+  }),
+  /* the star of the part that the question heard, or written, asks for: each star is labelled with its part's word */
+  stars: (s) => ({
+    right(v) {
+      const said = lastWord(), a = s.data.stars.find((x) => same(x.gn, said || v.ask.a + v.ask.b + v.ask.c));
+      const w = a && s.data.words.find((x) => x.gn === a.word), list = w ? v.stars.filter((o) => o.aria.split(', ')[0] === 'Estrella: ' + w.es) : [];
+      return list.length === 1 ? [list[0].pick] : [];
+    },
+    wrong(v) { const r = this.right(v)[0]; const o = v.stars.find((x) => x.pick !== r); return o && o.pick; },
+    rings: (v) => v.stars.map((o) => !!o.hint), labels: (v) => v.stars.map((o) => o.aria), at: (v, f) => v.stars.findIndex((o) => o.pick === f), good: (v) => v.say.gn === GOOD
+  }),
+  /* the reason of the deed that is heard, or written */
+  why: (s) => ({
+    right(v) {
+      const said = lastWord(), a = s.data.whys.find((x) => same(x.gn, said || v.order.a + v.order.b + v.order.c));
+      const list = a ? v.whys.filter((o) => same(o.gn, a.word)) : [];
+      return list.length === 1 ? [list[0].pick] : [];
+    },
+    wrong(v) { const r = this.right(v)[0]; const o = v.whys.find((x) => x.pick !== r); return o && o.pick; },
+    rings: (v) => v.whys.map((o) => !!o.hint), labels: (v) => v.whys.map((o) => o.aria), at: (v, f) => v.whys.findIndex((o) => o.pick === f), good: (v) => v.say.gn === GOOD
   })
 };
 /* the word's syllables (or the sentence's words), one after another: the lessons say them in order */
@@ -147,5 +167,7 @@ function orderer(s) {
 const lineOf = (v) => { const x = v.say || v.line; return x.gn + ' · ' + x.es; };
 const SCREEN = (game) => (game === 'recall' ? 'Pick' : C.GAMES[game].screen);
 const roundOf = (v) => v.dotsAria;
+/* the moment (ms) a game may take, besides its answer's word, before its next question: the rhea wakes after the fifth */
+const MOMENT = { stars: 3000 };
 
-module.exports = { same, lower, known, wordsOf, lastWord, calledOf, PLAYERS, SCREEN, roundOf, lineOf, AGAIN, GOOD };
+module.exports = { same, lower, known, wordsOf, lastWord, calledOf, PLAYERS, SCREEN, roundOf, lineOf, MOMENT, AGAIN, GOOD };

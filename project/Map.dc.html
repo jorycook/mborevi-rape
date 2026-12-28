@@ -55,7 +55,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
-<div data-need="794" style="width: 390px; height: var(--list-h, 844px); position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #1E1460 0%, #33207E 60%, #4A2A8F 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
+<div data-need="{{ need }}" style="width: 390px; height: var(--list-h, 844px); position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #1E1460 0%, #33207E 60%, #4A2A8F 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
 
 <svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0" aria-hidden="true">
 <path d="{{ field.dim }}" fill="#FFF6DD" opacity="0.35"/>
@@ -80,12 +80,12 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <span lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 15px; line-height: 20px">{{ tale.gn }}</span>
 <span style="font-size: 13px; font-weight: 700; color: #CFC6FF">{{ tale.es }}</span>
 </div>
-<div style="position: relative; margin-top: 6px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; flex-shrink: 0; animation: {{ turn }}">
+<div style="position: relative; margin-top: 6px; display: grid; grid-template-columns: repeat({{ many }}, minmax(0, 1fr)); gap: 10px; flex-shrink: 0; animation: {{ turn }}">
 <sc-for list="{{ windows }}" as="w" hint-placeholder-count="4">
 <div role="img" aria-label="{{ w.aria }}" style="position: relative; height: 92px; box-sizing: border-box; padding: 6px 2px 4px; border-radius: 20px; border: 3px solid {{ w.rim }}; background: {{ w.bg }}; color: #2A1B3D; display: flex; flex-direction: column; align-items: center; justify-content: space-between">
 <sc-if value="{{ w.now }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -8px; border-radius: 26px; border: 3px solid #FFD34E; pointer-events: none"></div></sc-if>
 <div style="display: flex; opacity: {{ w.o }}; animation: {{ w.anim }}">
-<svg viewBox="0 0 100 100" width="54" height="54" aria-hidden="true">
+<svg viewBox="0 0 100 100" width="{{ w.px }}" height="{{ w.px }}" aria-hidden="true">
 <path d="{{ w.pic.f0.d }}" fill="{{ w.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ w.pic.rule }}"/>
 <path d="{{ w.pic.f1.d }}" fill="{{ w.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
 <path d="{{ w.pic.f2.d }}" fill="{{ w.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
@@ -98,7 +98,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <path d="{{ w.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ w.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
 </div>
-<div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ w.size }}; line-height: 1.1; white-space: nowrap">{{ w.word }}</div>
+<div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ w.size }}; line-height: 1.1; text-align: center; letter-spacing: {{ w.gap }}; white-space: {{ w.wrap }}">{{ w.word }}</div>
 </div>
 </sc-for>
 </div>
@@ -122,8 +122,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-if>
 <sc-if value="{{ page.open }}" hint-placeholder-val="{{ false }}">
 <div style="min-height: 176px; box-sizing: border-box; padding: 0; border-radius: 26px; border: 3px solid #3B2418; background: #FFF7EC; color: #2A1B3D; display: flex; overflow: hidden; animation: tp-pop 320ms ease-out">
-<button type="button" onClick="{{ reread }}" ref="{{ pageRef }}" aria-label="{{ page.aria }}" style="position: relative; width: 190px; height: 170px; box-sizing: border-box; padding: 0; border: none; border-right: 3px solid #3B2418; background: #140D45; overflow: hidden; flex-shrink: 0">
-<div style="position: absolute; left: -8px; top: 0; width: 352px; height: 294px; transform: scale(.5796); transform-origin: 0 0">
+<button type="button" onClick="{{ reread }}" ref="{{ pageRef }}" aria-label="{{ page.aria }}" style="--page: clamp(.44, .58 - (var(--letters, 1) - 1) * .4, .58); position: relative; width: calc(328px * var(--page)); height: calc(293px * var(--page)); box-sizing: border-box; padding: 0; border: none; border-right: 3px solid #3B2418; background: #140D45; overflow: hidden; flex-shrink: 0">
+<div style="position: absolute; left: -8px; top: 0; width: 352px; height: 294px; transform: scale(var(--page)); transform-origin: 0 0">
 <dc-import name="Scene" show="{{ page.scene }}" talk="{{ page.talk }}" hint-size="352px,294px"></dc-import>
 </div>
 </button>
@@ -137,7 +137,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 
 <div style="position: relative; margin-top: 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; flex-shrink: 0">
 <sc-for list="{{ options }}" as="o" hint-placeholder-count="3">
-<button type="button" onClick="{{ o.pick }}" aria-label="{{ o.aria }}" aria-disabled="{{ o.off }}" style="position: relative; height: calc(150px + max(0px, (var(--letters, 1) - 1.15) * 200px)); box-sizing: border-box; padding: 6px 4px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 3px solid #3B2418; background: {{ o.bg }}; box-shadow: {{ o.shadow }}; color: #2A1B3D; animation: {{ o.anim }}; opacity: {{ o.opacity }}">
+<button type="button" onClick="{{ o.pick }}" aria-label="{{ o.aria }}" aria-disabled="{{ o.off }}" style="position: relative; height: calc(150px + max(0px, (var(--letters, 1) - {{ o.from }}) * 200px)); box-sizing: border-box; padding: 6px 4px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 3px solid #3B2418; background: {{ o.bg }}; box-shadow: {{ o.shadow }}; color: #2A1B3D; animation: {{ o.anim }}; opacity: {{ o.opacity }}">
 <sc-if value="{{ o.hint }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -6px; border-radius: 28px; border: 4px solid #FFD34E; pointer-events: none; animation: tp-ring 1.4s ease-out infinite"></div></sc-if>
 <svg viewBox="0 0 100 100" width="{{ o.size }}" height="{{ o.size }}" aria-hidden="true">
 <path d="{{ o.pic.f0.d }}" fill="{{ o.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ o.pic.rule }}"/>
@@ -192,13 +192,13 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
 /* Mávapa, moõpa, araka'épa? («¿Quién, dónde, cuándo?», 3.º grado unit 2; the MEC's «Analiza un texto narrativo
    considerando personajes, acciones, lugar y tiempo» and «Identifica los personajes de un texto escuchado»): a tale's
-   map, four windows, one for each question word of the night (who, where, when, what), which fill with the answers'
-   pictures as the child finds them. Two maps at every play, the night's own tale and then the unit's earlier one
-   (tpCourse.talesOf), four questions each, in the windows' order.
+   map, a window for each kind of question that the tale asks, four at most (who, where, when, what, why, how somebody
+   feels: tpCourse.kindsOf), which fill with the answers' pictures as the child finds them. Two maps at every play, the
+   night's own tale and then the unit's earlier one (tpCourse.talesOf), their questions in the windows' order.
    - A question is heard as it comes (and again on the speaker) and stays written: its answer is among three cards, each
      its picture and its words, in a new order at every play. One of the two wrong ones answers another question of the
-     same tale (a place where a person is asked for), so that the question word decides. The Spanish of the question and
-     of the cards comes once a card has been tapped.
+     same tale, one already asked (a person where a place is asked for), so that the question word decides. The Spanish
+     of the question and of the cards comes once a card has been tapped.
    - Right: the card turns mint, its picture goes to its window, the whole answer is written in the question's place and
      said, and the next question comes.
    - Not yet: the card shakes, «Eha'ã jey», and the page of the tale that tells it opens, its scene and its words, and
@@ -210,8 +210,13 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    Mborevi'i says to read it. The close button, and the phone's Back, go back to tonight's games, keeping the star once
    the game is over. On its own (silent, the same game every time): 3.º grado, unit 2, night 2; or the step a test or a
    screenshot asks for (tpCourse.sampleOf). */
+/* the map's windows in an engine from before tales asked why (tpCourse.kindsOf says them now); and, for each kind of
+   question, which other question's answer is a wrong card of it: the first of these that the tale asks */
 const WINDOWS = ['who', 'where', 'when', 'what'];
-const OTHER = { who: 'where', where: 'when', when: 'where', what: 'when' };
+const OTHER = { who: ['where', 'when', 'what'], where: ['when', 'who', 'what'], when: ['where', 'who', 'what'], what: ['when', 'where', 'who'], why: ['who', 'where', 'when', 'what'], feel: ['who', 'where', 'when', 'what'] };
+/* the kinds of question asked here, for the engine: a phone may have kept this board from another version than the
+   lessons, and one that lacks what they ask is not shown */
+if (window.tpCourse && window.tpCourse.knows) window.tpCourse.knows.Map = Object.keys(OTHER);
 class Component extends DCLogic {
 constructor(props) {
 super(props);
@@ -296,8 +301,9 @@ const tales = C.talesOf ? C.talesOf(s) : [];
 const n = tales.length;
 const t = Math.min(st.t, Math.max(0, n - 1));
 const tale = tales[t] || { gn: '', es: '', pages: [], asks: [] };
-/* the tale's questions in the windows' order */
-const asks = WINDOWS.map((k) => tale.asks.filter((a) => a.wh === k)[0]).filter(Boolean);
+/* the tale's questions in the windows' order: one window for each kind it asks */
+const KINDS = C.kindsOf ? C.kindsOf(tale) : WINDOWS;
+const asks = KINDS.map((k) => tale.asks.filter((a) => a.wh === k)[0]).filter(Boolean);
 const of = asks.length;
 const q = Math.min(st.q, Math.max(0, of - 1));
 const blank = C.word({ gn: '', es: '', pic: '' });
@@ -307,7 +313,7 @@ const total = tales.reduce((sum, x) => sum + x.asks.length, 0);
 /* (the card goes on saying what it came with: another copy of the app may bring its star here meanwhile) */
 const again = this.again = this.wasFinished ? this.again : !!(s && ((app.done || {})[s.id] || {}).wh);
 this.endLine = again ? C.VOICE.good : C.VOICE.star;
-const G = C.GAMES.wh;
+const G = C.nameOf ? C.nameOf('wh', s) : C.GAMES.wh;
 const quiet = app.voice === false;
 const id = finished ? '' : s.id + ':' + t + ':' + q;
 const pg = tale.pages[ask.page - 1] || { gn: '', es: '', scene: 'race:1', key: '' };
@@ -340,20 +346,28 @@ else if (t + 1 < n) this.setState(Object.assign(fresh, { t: t + 1, q: 0 }));
 else this.setState(Object.assign(fresh, { finished: true }));
 };
 const deal = 'tp-deal-' + ((q + t) % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2,1) ';
-/* one of the two wrong answers is the right answer to another question of the same tale (a place where a person is
-   asked for, a time where a place is), so that the question word decides, and not the tale alone */
-const twin = (asks.filter((a) => a.wh === OTHER[ask.wh])[0] || {}).right;
-const foils = twin ? ask.foils.filter((x) => x.picKey !== twin.picKey).slice(0, 1).concat([twin]) : ask.foils;
+/* one of the two wrong answers is the right answer to another question of the same tale (a person where a place is
+   asked for, a place where a time is), so that the question word decides, and not the tale alone: to one already
+   asked, since a wrong card seen again would give away the question it is right for. (The first question of a tale has
+   two wrong cards of its own.) What moves somebody and how somebody feels lend each other nothing: «está contento»
+   answers «¿por qué grita?» too. Where a question has more wrong cards than are shown, each play takes others: a face
+   that is never the right one would else be known as such */
+const twin = ((OTHER[ask.wh] || []).map((k) => asks.slice(0, q).filter((a) => a.wh === k && a.right.picKey !== ask.right.picKey)[0]).filter(Boolean)[0] || {}).right;
+const own = C.shuffle(ask.foils, id + 'foils' + (this.salt || ''));
+const foils = twin ? own.filter((x) => x.picKey !== twin.picKey).slice(0, 1).concat([twin]) : own.slice(0, 2);
 const cards = id ? C.shuffle([Object.assign({ yes: true }, ask.right)].concat(foils), id + 'wh' + (this.salt || '')) : [];
 /* the Spanish of the question and of the answers comes once a card has been tapped: before it, the Guarani is what
    there is to read and to hear, and the pictures (with the voice off, or where a question has no clip, too) */
 const told = st.right || wrong.length > 0;
 const hint = wrong.length >= 2 && !st.right && !finished;
+/* from which size of the letters on the cards grow with them: at once where a sentence in Spanish takes three rows or
+   more, or its picture would be too small to see */
+const from = cards.some((o) => C.chars(o.es).length > 26) ? 1 : 1.15;
 const options = cards.map((o, k) => {
 const bad = wrong.indexOf(k) >= 0, good = st.right && o.yes;
 const long = C.chars(o.gn).length, run = Math.max.apply(null, o.gn.split(' ').map((x) => C.chars(x).length));
 return {
-pic: o.pic, key: o.picKey, gn: o.gn, es: o.es, esVis: told ? 'visible' : 'hidden',
+pic: o.pic, key: o.picKey, gn: o.gn, es: o.es, esVis: told ? 'visible' : 'hidden', from,
 size: long > 16 ? 72 : 84, gnSize: (C.sized || ((px) => px + 'px'))(run > 13 ? 13 : long > 16 ? 14 : long > 10 ? 15 : 16, 90, o.gn),
 aria: o.gn + ': ' + o.es + (hint && o.yes ? ', brilla' : ''),
 bg: good ? '#B8F0E0' : bad ? '#FFB98A' : '#FFF7EC',
@@ -394,12 +408,17 @@ hear('page', pg.key);
 }
 };
 });
-const windows = WINDOWS.map((k, i) => {
+const roomy = KINDS.length < 4;
+const windows = KINDS.map((k, i) => {
 const a = asks[i], w = C.whOf ? C.whOf(s, k) : blank;
 const full = i < q || (i === q && st.right);
 const now = i === q && !st.right;
+/* a question of two words («Mba'éichapa oñeñandu?») takes two rows, a little closer set, under a smaller picture;
+   three windows leave more room for a word than four */
+const words = w.gn.split(' '), long = words.reduce((x, y) => C.chars(y).length > C.chars(x).length ? y : x), len = C.chars(long).length;
 return {
-word: w.gn, size: (C.sized || ((px) => px + 'px'))(C.chars(w.gn).length > 9 ? 12 : C.chars(w.gn).length > 7 ? 13 : 15, 72, w.gn), pic: full && a ? a.right.pic : w.pic,
+word: w.gn, px: words.length > 1 ? '47' : '54', wrap: words.length > 1 ? 'normal' : 'nowrap', gap: words.length > 1 ? '-.03em' : 'normal',
+size: (C.sized || ((px) => px + 'px'))(roomy ? 15 : len > 9 ? 12 : len > 7 ? 13 : 15, roomy ? 100 : 72, long), pic: full && a ? a.right.pic : w.pic,
 aria: w.es + (full && a ? ' ' + a.said.es : now ? ' (la pregunta de ahora)' : ''),
 bg: full ? '#B8F0E0' : '#FFF7EC', rim: '#3B2418', o: full || now ? 1 : 0.62, now,
 anim: full && i === q ? 'tp-pop 420ms ease-out' : 'none'
@@ -418,17 +437,19 @@ this.leave = () => { if (finished || (last && t + 1 >= n)) act.finish('wh'); els
 const score = '¡Muy bien! ' + (C.firstTry ? C.firstTry(st.first, total) : st.first + ' de ' + total + ' a la primera.');
 return {
 /* no star on the tale's name nor on the closed page's words */
-field: C.starfield('map', 390, 40, 760, 46, C.SKY_CLEAR.concat([[16, 98, 374, 130], [16, 336, 374, 524]])),
-titleGn: G.gn, titleEs: G.es,
+field: C.starfield('map', 390, 40, 760, 46, C.SKY_CLEAR.concat([[16, 98, 374, 142], [16, 336, 374, 536]])),
+/* (a title that takes two rows needs their room, and so does a question that takes three, for the whole map: or it
+   would be drawn smaller from one question to the next) */
+titleGn: G.gn, titleEs: G.es, need: (C.chars(G.gn).length > 27 ? 806 : 794) + (tales.some((x) => x.asks.some((a) => C.chars(a.gn).length > 44)) ? 16 : 0),
 dots: tales.map((x, k) => ({ bg: finished || k < t || (k === t && last) ? '#FFD34E' : k === t ? '#FFF7EC' : 'transparent', anim: k === filled ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
 dotsAria: 'Cuento ' + Math.min(t + 1, n) + ' de ' + n + ', pregunta ' + (q + 1) + ' de ' + of,
 playing: !finished, finished,
 tale: { gn: tale.gn, es: tale.es },
 /* the next tale's map comes in from the side */
 turn: t ? 'tp-slide-' + (t % 2 ? 'a' : 'b') + ' 420ms cubic-bezier(.2,.8,.2,1)' : 'none',
-windows, options, listen,
+windows, many: windows.length, options, listen,
 earAnim: help ? nudge(0) : 'none',
-ask: { gn: lineGn, es: st.right ? ask.said.es : ask.es, esVis: told ? 'visible' : 'hidden', bg: st.right ? '#B8F0E0' : '#FFF7EC', size: C.chars(lineGn).length > 24 ? '19px' : '22px', anim: st.right ? 'tp-pop 320ms ease-out' : 'none' },
+ask: { gn: lineGn, es: st.right ? ask.said.es : ask.es, esVis: told ? 'visible' : 'hidden', bg: st.right ? '#B8F0E0' : '#FFF7EC', size: C.chars(lineGn).length > 44 ? '17px' : C.chars(lineGn).length > 24 ? '19px' : '22px', anim: st.right ? 'tp-pop 320ms ease-out' : 'none' },
 wave: { arcs: waving || mute ? 0 : 1, bars: waving ? 1 : 0, mute: mute ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
 listenAria: (quiet ? 'Voz apagada: un grande lee ' : none ? 'Sin voz todavía: un grande lee ' : 'Escuchar ') + (st.right ? 'la respuesta' : 'la pregunta') + (mute ? ' en voz alta' : ''),
 /* the page that tells the answer, shut until it is asked for or a card misses */

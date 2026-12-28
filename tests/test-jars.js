@@ -184,7 +184,7 @@ jarNights.forEach((s) => TRACKS.forEach((t) => MODES.forEach((m) => {
     v.lights.forEach((l) => { const p = /translate\((-?\d+)px,(-?\d+)px\)/.exec(l.at); if (+p[1] < 16 || +p[1] > 374 || +p[2] < 240 || +p[2] > 400) bad(where, 'a light rises to ' + p[1] + ',' + p[2]); });
     if (k < 4 ? v.doneLine.indexOf('Te salieron las ' + n + '. ') !== 0 : v.doneLine.indexOf(n - 3 + ' de ' + n + ' a la primera.') !== 0) bad(where, 'its end card says «' + v.doneLine + '»');
     /* and what the sky looks like now: written, read, and said once the star's own line is over */
-    if (!v.fin.on || v.fin.gn !== END.gn || v.fin.es !== END.es || v.readGn !== ' ' + END.gn) bad(where, 'at the end it writes «' + v.fin.gn + '» «' + v.fin.es + '», and a screen reader reads «' + v.readGn + '»');
+    if (!v.fin.on || v.fin.gn !== END.gn || v.fin.es !== END.es || v.readGn !== ' ' + END.gn || v.readEs !== ' ' + END.es) bad(where, 'at the end it writes «' + v.fin.gn + '» «' + v.fin.es + '», and a screen reader reads «' + v.readGn + '»');
     run(4000);
     if (said.filter((x) => x === W(END.gn)).length !== (on ? 1 : 0)) bad(where, 'at the end it plays ' + list(said));
     v.done(E);

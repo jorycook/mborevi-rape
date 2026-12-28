@@ -1,6 +1,7 @@
 /* What each screen shows and says is so, beside what is right and wrong: small things that a slip of the hand turns
    round, which a child or a parent would meet at once while every other test goes on saying «no problems».
-   - The games: two cards that are no pair can be looked at before they turn back, and one face down does not tell what
+   - The games: every card to choose from shows its own picture and is called by its own name; two cards that are no
+     pair can be looked at before they turn back, and one face down does not tell what
      it hides; the tick is on «Héẽ»; the boxes of a word read it from its start; the ordered cards stand in their places,
      each with its number; who says a line; which way Mborevi'i walks; each window of the map, and the picture of a tale
      made up, has what was chosen; a lamp or a television is drawn, and told, as it is.
@@ -11,7 +12,7 @@
    - The lessons: a word means here what it means on the listening page, and is cut in syllables; a page of the sky
      story is what its clip says; each voice file is in the player's list; the sound of right is above that of wrong.
    Each of these was first put wrong, and no test saw it (tests/faults.js puts them wrong again).
-   Usage: node tests/test-shown.js [PART…]   (the parts: pairs yesno build order story say map make house, welcome grade
+   Usage: node tests/test-shown.js [PART…]   (the parts: cards pairs yesno build order story say map make house, welcome grade
    ready main sky shine words grownups app, lessons sound) */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 const fs = require('fs');
@@ -27,6 +28,41 @@ const on = (game) => nights.flatMap((s) => TRACKS.filter((t) => K.games(s, t).in
 const px = (x) => parseFloat(x);
 
 /* ---------- the games ---------- */
+/* who does not read chooses by the picture: each card shows that of its own word, and a screen reader calls it by it
+   (the picking and the catching games, the big star, the map; why: its faces, and whoever each reason keeps) */
+part('cards', () => {
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), seen = {};
+  const card = (name, where, gn, pic, key) => { seen[name] = (seen[name] || 0) + 1; check(where + ': «' + gn + '» shows its own picture', !!pic && same(pic, C.pic(key)), key); };
+  K.steps().forEach((s) => TRACKS.forEach((t) => (s.kind === 'night' ? K.games(s, t) : ['check']).forEach((game) => {
+    const name = game === 'check' ? 'Check' : C.screenOf(game, s);
+    if (['Pick', 'Catch', 'Check', 'Map', 'Why'].indexOf(name) < 0) return;
+    [0, 1, 2].forEach((k) => {
+      const b = open(name, s, t, { game: game === 'check' ? null : game, salt: 'own' + k }), where = s.id + ' ' + t + ' ' + game;
+      const at = (st) => { b.c.setState(st); return b.draw(); };
+      b.draw();
+      if (name === 'Why') {
+        const P = b.c.plan();
+        P.asks.forEach((a, q) => at({ q, right: true }).whys.forEach((w) => {
+          card('a reason', where, w.gn, w.face, P.words.find((x) => x.gn === w.gn).picKey);
+          P.asks.slice(0, q + 1).filter((x) => x.word.gn === w.gn).forEach((x, i) => card('whoever a reason keeps', where + ', ' + w.gn, x.by, w.kept[i].pic, x.who));
+        }));
+      } else if (name === 'Map') {
+        C.talesOf(s).forEach((tale, x) => C.kindsOf(tale).forEach((wh, q, all) => {
+          const v = at({ t: x, q, right: false, wrong: [] });
+          v.options.forEach((o) => { card('an answer', where, o.gn, o.pic, o.key); check(where + ': «' + o.gn + '» is called by its name', o.aria.indexOf(o.gn + ': ' + o.es) === 0, o.aria); });
+          v.windows.forEach((w, i) => { const word = C.whOf(s, all[i]); check(where + ': window ' + (i + 1) + ' asks its own question', w.word === word.gn && (i < q || same(w.pic, word.pic)), w.word); });
+        }));
+      } else if (name === 'Catch') {
+        b.c.plan(b.c.view()).rounds.forEach((R, r) => {
+          const v = at({ r, right: false, wrong: [] });
+          R.stars.forEach((w, i) => { if (!w) return; card('a star to catch', where, w.gn, v.stars[i].pic, w.picKey); check(where + ': the star of «' + w.gn + '» is called by its name', v.stars[i].aria.indexOf('Dibujo: ' + w.es) === 0, v.stars[i].aria); });
+        });
+      } else for (let r = 0; r < b.draw().dots.length; r++) (at({ r, right: false, wrong: [] }).options || []).forEach((o) => { if (o.key && o.pic && o.picOn !== false) card(name === 'Pick' ? 'a card to pick' : 'an answer of the big star', where, o.aria, o.pic, o.key); });
+      b.close();
+    });
+  })));
+  ['a card to pick', 'a star to catch', 'an answer of the big star', 'an answer', 'a reason', 'whoever a reason keeps'].forEach((x) => check('cards: ' + x + ' was looked at', seen[x] > 40, seen[x] || 0));
+});
 /* the pairs: two that are no pair stay up for 0.8 s at least, then lie down again; a pair found by ear shows its
    picture on both; and a card face down says its place and no more */
 part('pairs', () => {
@@ -165,7 +201,7 @@ part('map', () => {
   on('wh').forEach(([s, t]) => {
     const b = open('Map', s, t, { game: 'wh', salt: 'shown' }), tales = C.talesOf(s);
     for (let k = 0; k < 400 && !b.draw().finished; k++) {
-      const st = b.c.state, v = b.draw(), asks = ['who', 'where', 'when', 'what'].map((x) => tales[st.t] && tales[st.t].asks.find((a) => a.wh === x)).filter(Boolean);
+      const st = b.c.state, v = b.draw(), asks = C.kindsOf(tales[st.t]).map((x) => tales[st.t].asks.find((a) => a.wh === x));
       v.windows.forEach((w, i) => { if (i < st.q && asks[i]) check(s.id + ' ' + t + ': window ' + (i + 1) + ' keeps its answer while question ' + (st.q + 1) + ' is asked', JSON.stringify(w.pic) === JSON.stringify(asks[i].right.pic), asks[i].right.gn); });
       if (st.right) { pass(b, 1000); continue; }
       hand(700); v.options.find((x) => x.gn === asks[st.q].right.gn).pick();

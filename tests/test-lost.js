@@ -340,9 +340,9 @@ function slow() {
   const count = { ear: 0, read: 0 }, first = {};
   /* what was said, but for Mborevi'i's own lines */
   const words = () => K.said.filter((k) => !/^u:/.test(k)).length;
-  const all = (v) => (v.options || v.stars || v.answers || v.jars || v.times || (v.rooms ? v.rooms.flatMap((r) => [r.lamp, r.tv]) : null) || []).map((o) => o.pick).filter((f) => typeof f === 'function');
+  const all = (v) => (v.options || v.stars || v.answers || v.jars || v.times || v.whys || (v.rooms ? v.rooms.flatMap((r) => [r.lamp, r.tv]) : null) || []).map((o) => o.pick).filter((f) => typeof f === 'function');
   K.steps().forEach((s) => TRACKS.forEach((t) => (s.kind === 'check' ? ['check'] : K.games(s, t)).forEach((g) => {
-    if (g !== 'check' && !/^(pick|place|use|catch|yesno|house|day|read|rhyme|letters|jars)$/.test(g)) return;
+    if (g !== 'check' && !/^(pick|place|use|catch|yesno|house|day|stars|why|read|rhyme|letters|jars)$/.test(g)) return;
     const where = s.id + ' ' + t + ' ' + g + ', the voice slow to come', o = { game: g === 'check' ? null : g, salt: where };
     const P = g === 'check' ? null : PLAYERS[g](s), screen = P ? SCREEN(g) : 'Check';
     /* what is asked by ear: with its file there, a word is said, and the board neither writes it nor shows its picture */
@@ -455,7 +455,7 @@ function slow() {
   /* and so each question asked by ear: a child who answers once its word has been put (written, by the help that comes
      by itself) has the next one put as soon as any */
   let calm = 0;
-  ['pick', 'place', 'use', 'catch', 'yesno', 'house', 'day'].forEach((g) => TRACKS.forEach((t) => {
+  ['pick', 'place', 'use', 'catch', 'yesno', 'house', 'day', 'stars', 'why'].forEach((g) => TRACKS.forEach((t) => {
     const s = K.steps().find((x) => x.kind !== 'check' && K.games(x, t).indexOf(g) >= 0); if (!s) return;
     const where = s.id + ' ' + t + ' ' + g + ', the voice never in, with a calm child', b = open(SCREEN(g), s, t, { late: true, game: g, salt: where });
     let v = pass(b, 100);
@@ -475,7 +475,7 @@ function slow() {
     const s = K.steps().find((x) => (g === 'check' ? x.kind === 'check' : x.kind !== 'check' && K.games(x, t).indexOf(g) >= 0));
     if (s) f(s, t, g, g === 'check' ? 'Check' : SCREEN(g), { late: true, game: g === 'check' ? null : g, salt: s.id + t + g + ' late' }, s.id + ' ' + t + ' ' + g);
   }));
-  const EAR = ['pick', 'place', 'use', 'catch', 'yesno', 'house', 'day', 'jars', 'check'];
+  const EAR = ['pick', 'place', 'use', 'catch', 'yesno', 'house', 'day', 'stars', 'why', 'jars', 'check'];
   /* the word stands written, the phone is put away, and the voice comes: it is said to nobody then, and once the child
      is back */
   let away = 0;

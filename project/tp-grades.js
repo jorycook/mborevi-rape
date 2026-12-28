@@ -119,10 +119,11 @@ window.__tpHad = {
   }
   /* a night's text: its kind ('poem', 'twister' or 'song'), its lines, and more: rhymes, the poem's rhyming pairs (each
      two of tonight's words); asks, the big star's questions about a line ({ line, gn, es, right, foils }: the line
-     asked about, the question, the word that answers it and words to choose among, all words with pictures); alt, the
-     tongue twister's alternate lines, should a line's clip be held, and altAsks, the questions that go with them,
-     written as asks, which take the place of asks if alt is swapped in (the engine never reads alt nor altAsks;
-     tools/audio/unit_keys.js lists both apart, so that a swap has every clip it needs) */
+     asked about, the question, the word that answers it and words to choose among, all words with pictures); marks, the
+     syllables of a tongue twister that are coloured (those in mb if it names none); alt, its alternate lines, should a
+     line's clip be held, and altAsks, the questions that go with them, written as asks, which take the place of asks if
+     alt is swapped in (the engine never reads alt nor altAsks; tools/audio/unit_keys.js lists both apart, so that a
+     swap has every clip it needs) */
   function text(kind, lines, more) { return Object.assign({ kind: kind, lines: lines }, more || {}); }
   /* a night with a text says its lines in the say game: each line once as the night's say lines (Mborevi'i's as his,
      with the cloze of the child's), so that Say, and Say by ear, work with a text as with a dialogue */
@@ -138,8 +139,9 @@ window.__tpHad = {
   /* a tale and its questions (3.º grado's «Mombe'u»; tp-course.js says what the engine makes of each part): page, one
      of its pages with the scene drawn for it (project/Scene.dc.html, by its name); pick, one thing to choose, by its
      picture (was: it is what happens); guess, what the child foretells after a page, and what Mborevi'i says to it;
-     ask, a question (wh: who, where, when or what), the page that tells it, the whole answer, the right one and its
-     foils */
+     ask, a question (wh: who, where, when, what, why, or feel, how somebody feels; three or four of them, each of
+     another kind), the page that tells it, the whole answer, the right one and its foils. A night whose map asks other
+     questions than the game's name says gives it a name of its own (names: { wh: { gn, es } }; tpCourse.nameOf) */
   function page(gn, es, scene) { return { gn: gn, es: es, scene: scene }; }
   function pick(gn, es, pic, was) { var o = { gn: gn, es: es, pic: pic }; if (was) o.was = true; return o; }
   function guess(after, gn, es, see, options) { return { after: after, gn: gn, es: es, see: see, options: options }; }
@@ -627,7 +629,98 @@ window.__tpHad = {
             { gn: 'Roipytyvõta. Ha upéi ñañembosarái!', es: 'Te voy a ayudar. ¡Y después jugamos!', who: 'mborevi' }, { gn: 'Néi, aguyje!', es: '¡Bueno, gracias!', pic: 'aguyje' }],
           games: { all: ['meet', 'sentence', 'say'] } }
       ] },
-      soon(5, "Mombe'ugua'u", 'Leyendas, también las del cielo guaraní'),
+      /* Legends: «Comprende la información contenida en textos breves escuchados o leídos: … cuentos, descripciones,
+         fábulas, leyendas, …» (Priorización 2021, 3.º grado, item 7, p. 27); and, of a story's characters, why they do
+         what they do («Establece relaciones de causa y efecto.», the grade's program, p. 54) and how they feel
+         («personajes y su actitud emocional», p. 52; «Identificación de actitud de los personajes en el texto», the
+         planning guide's week 9). Night 1: how somebody is, said of another (unit 4 says it of oneself: chevare'a), and
+         why (whys: what an animal does, and its reason among three; tpCourse.whysPlan), then how the yerba mate came to
+         be. Night 2: how the stars got their name, then the map of both legends, which asks why and how somebody feels
+         (names: so the game has another name that night). Night 3: the parts of the great rhea's body, found in the
+         rhea of the sky (stars: tpCourse.starsPlan), and a talk about it. A legend ends with who told it, and its end
+         card says who wrote it down. docs/g3-unit5-check.json says who checked each string and with what */
+      { n: 5, gn: "Mombe'upy", es: 'Leyendas, también las del cielo guaraní',
+        mec: 'programa de 3.º grado (pp. 52, 54 y 56); Priorización 2021, guaraní, puntos 7, 9 y 11 (p. 27); guía de planificación, semana 9 (p. 66)',
+        care: 'Si alguien golpea las manos, abre siempre una persona grande. Y conversen: ¿cuál leyenda les gustó más, y por qué?', nights: [
+        { gn: 'Jopói', es: 'El regalo',
+          words: [w('tujami', 'viejito', 'tujami', ['tu', 'ja', 'mi']), w("ikane'õ", 'está cansado', "ikane'õ", ['i', 'ka', 'ne', "'õ"]),
+            w("ivare'a", 'tiene hambre', "ivare'a", ['i', 'va', 're', "'a"]), w('okyhyje', 'tiene miedo', 'okyhyje', ['o', 'ky', 'hy', 'je']),
+            w('oñembyasy', 'está triste', 'oñembyasy', ['o', 'ñe', 'mbya', 'sy']), w("Mba'érepa?", '¿Por qué?', "mba'érepa", ['Mba', "'é", 're', 'pa'])],
+          whys: [
+            { who: 'anguja', by: 'el ratón', gn: "Anguja okañy. Mba'érepa?", es: 'El ratón se esconde. ¿Por qué?', deed: 'okañy', word: 'okyhyje', said: { gn: 'Okyhyjégui.', es: 'Porque tiene miedo.' }, scene: 'hide' },
+            { who: "ka'i-walk", by: 'el mono', gn: "Ka'i ndoikéi itakuápe. Mba'érepa?", es: 'El mono no entra en la cueva. ¿Por qué?', deed: 'ndoikéi', word: 'okyhyje', said: { gn: 'Okyhyjégui.', es: 'Porque tiene miedo.' }, scene: 'stay' },
+            { who: 'ñandu guasu', by: 'el ñandú', gn: "Ñandu guasu oñani. Mba'érepa?", es: 'El ñandú corre. ¿Por qué?', deed: 'oñani', word: 'okyhyje', said: { gn: 'Okyhyjégui.', es: 'Porque tiene miedo.' }, scene: 'flee' },
+            { who: 'anguja', by: 'el ratón', gn: "Anguja ho'u avati. Mba'érepa?", es: 'El ratón come maíz. ¿Por qué?', deed: "ho'u", word: "ivare'a", said: { gn: "Vare'águi.", es: 'Porque tiene hambre.' }, scene: 'corn' },
+            { who: "ka'i-walk", by: 'el mono', gn: "Ka'i ho'u pakova. Mba'érepa?", es: 'El mono come una banana. ¿Por qué?', deed: "ho'u", word: "ivare'a", said: { gn: "Vare'águi.", es: 'Porque tiene hambre.' }, scene: 'fruit' },
+            { who: 'ñandu guasu', by: 'el ñandú', gn: "Ñandu guasu ho'u yvoty. Mba'érepa?", es: 'El ñandú come flores. ¿Por qué?', deed: "ho'u", word: "ivare'a", said: { gn: "Vare'águi.", es: 'Porque tiene hambre.' }, scene: 'bloom' },
+            { who: 'anguja', by: 'el ratón', gn: "Anguja oke. Mba'érepa?", es: 'El ratón duerme. ¿Por qué?', deed: 'oke', word: "ikane'õ", said: { gn: "Ikane'õgui.", es: 'Porque está cansado.' }, scene: 'nap' },
+            { who: "ka'i-walk", by: 'el mono', gn: "Ka'i oguapy. Mba'érepa?", es: 'El mono se sienta. ¿Por qué?', deed: 'oguapy', word: "ikane'õ", said: { gn: "Ikane'õgui.", es: 'Porque está cansado.' }, scene: 'perch' },
+            { who: 'ñandu guasu', by: 'el ñandú', gn: "Ñandu guasu oguapy. Mba'érepa?", es: 'El ñandú se sienta. ¿Por qué?', deed: 'oguapy', word: "ikane'õ", said: { gn: "Ikane'õgui.", es: 'Porque está cansado.' }, scene: 'rest' }],
+          tale: { id: 'guest', credit: 'Una leyenda que cuenta David Galeano Olivera. Acá, con palabras nuestras.', home: 'Cuando veas un mate, contá esta leyenda.',
+            pages: [
+              page("Peteĩ ka'aru ndaje ou peteĩ tujami.", 'Dicen que una tarde venía un viejito.', 'guest:1'),
+              page("Tujami ikane'õ. Ikane'õgui oheka peteĩ óga.", 'El viejito está cansado. Como está cansado, busca una casa.', 'guest:2'),
+              page("Ojepopete, ojepopete… Avave ndoipe'ái okẽ. Tujami oñembyasy.", 'Golpea las manos, golpea las manos… Nadie abre la puerta. El viejito está triste.', 'guest:3'),
+              page("Ojepopete jey. Peteĩ karai oipe'a okẽ: «Eike, eguapy!»", 'Golpea las manos otra vez. Un señor abre la puerta: «¡Pasá, sentate!»', 'guest:4'),
+              page("Karai rajy ome'ẽ tujamíme y ha tembi'u.", 'La hija del señor le da agua y comida al viejito.', 'guest:5'),
+              page("Pyhareve tujami ohóma. Okẽ renondépe heñói ka'a!", 'A la mañana, el viejito ya se fue. ¡Delante de la puerta brota la yerba!', 'guest:6'),
+              page("Upe tujami ndaje Ñande Ru. Ome'ẽ ñandéve ka'a.", 'Dicen que ese viejito era Ñande Ru, Nuestro Padre. Nos dio la yerba.', 'guest:7'),
+              page("Péicha omombe'u chéve che jarýi.", 'Así me lo contó mi abuela.', 'fire:1')],
+            guess: guess(5, "Ha tujami, mba'épa ome'ẽta?", 'Y el viejito, ¿qué va a dar?', { gn: 'Jahecháta!', es: '¡Ya vamos a ver!' },
+              [pick("Peteĩ ka'avo.", 'Una planta.', "ka'a-heñói", true), pick('Peteĩ panambi.', 'Una mariposa.', 'panambi')]),
+            asks: [
+              ask('what', 6, "Mba'épa heñói pyhareve?", '¿Qué brota a la mañana?',
+                { gn: "Okẽ renondépe heñói ka'a.", es: 'Delante de la puerta brota la yerba.' },
+                pick("ka'a", 'la yerba mate', "ka'a"), [pick('avati', 'el maíz', 'avati'), pick('yvoty', 'una flor', 'yvoty')]),
+              ask('why', 2, "Mba'érepa tujami oheka peteĩ óga?", '¿Por qué busca una casa el viejito?',
+                { gn: "Ikane'õgui.", es: 'Porque está cansado.' },
+                pick("Ikane'õgui.", 'Porque está cansado.', "ikane'õ"), [pick('Okyhyjégui.', 'Porque tiene miedo.', 'okyhyje'), pick("Ovy'águi.", 'Porque está contento.', "ovy'a"), pick('Ipochýgui.', 'Porque está enojado.', 'ipochy')]),
+              ask('feel', 3, "Avave ndoipe'ái okẽ. Mba'éichapa oñeñandu tujami?", 'Nadie abre la puerta. ¿Cómo se siente el viejito?',
+                { gn: 'Tujami oñembyasy.', es: 'El viejito está triste.' },
+                pick('oñembyasy', 'está triste', 'oñembyasy'), [pick('okyhyje', 'tiene miedo', 'okyhyje'), pick('ipochy', 'está enojado', 'ipochy'), pick("ovy'a", 'está contento', "ovy'a")])] },
+          games: { all: ['meet', 'why', 'tale'] } },
+        { gn: 'Jasy memby', es: 'Los hijos de la Luna', names: { wh: { gn: "Mávapa, mba'érepa, mba'éichapa?", es: '¿Quién, por qué, cómo?' } },
+          words: [w("ka'a", 'yerba mate (la planta)', "ka'a", ['ka', "'a"]), w('memby', 'hijo, hija (de una mamá)', 'memby', ['me', 'mby']),
+            w('ohayhu', 'quiere mucho', 'ohayhu', ['o', 'hay', 'hu']), w("ovy'a", 'está contento', "ovy'a", ['o', 'vy', "'a"]),
+            w('ipochy', 'está enojado', 'ipochy', ['i', 'po', 'chy']), w("Mba'éichapa oñeñandu?", '¿Cómo se siente?', "mba'éicha")],
+          tale: { id: 'moon', credit: 'Una leyenda que David Galeano Olivera escuchó de su papá. Acá, con palabras nuestras.', home: 'Probá vos: decí «memby jasy» cada vez más rápido.',
+            pages: [
+              page('Jasy ndaje imemby heta.', 'Dicen que la Luna tiene muchos hijos.', 'moon:1'),
+              page('Pyhare omimbi hikuái yvágape.', 'De noche brillan en el cielo.', 'moon:2'),
+              page('Ohayhu hikuái isýpe.', 'Quieren mucho a su mamá.', 'moon:3'),
+              page("Ohayhúgui isýpe, he'i ha he'i: «Jasy memby, memby jasy…»", 'Como quieren mucho a su mamá, dicen y dicen: «Hijos de la Luna, de la Luna, hijos…»', 'moon:4'),
+              page("Pya'e, pya'eve: «Memby jasy, memby jasy…»", 'Rápido, más rápido: «De la Luna, hijos, de la Luna, hijos…»', 'moon:5'),
+              page("Ha opyta peteĩ ñe'ẽnte: «Mbyja!»", 'Y queda una sola palabra: «¡Mbyja!» (¡Estrella!)', 'moon:6'),
+              page("Jasy ohendu ha ovy'a. «Che memby!», he'i.", 'La Luna escucha y está contenta. «¡Hijos míos!», dice.', 'moon:7'),
+              page("Péicha omombe'u chéve che jarýi.", 'Así me lo contó mi abuela.', 'fire:2')],
+            guess: guess(5, "Mba'e ñe'ẽpa osẽta?", '¿Qué palabra va a salir?', { gn: 'Jahecháta!', es: '¡Ya vamos a ver!' },
+              [pick('Mbyja!', '¡Estrella!', 'mbyja', true), pick('Mbeju!', '¡Mbejú!', 'mbeju')]),
+            asks: [
+              ask('who', 1, 'Mávapa imemby heta?', '¿Quién tiene muchos hijos?',
+                { gn: 'Jasy imemby heta.', es: 'La Luna tiene muchos hijos.' },
+                pick('jasy', 'la Luna', 'jasy'), [pick('arai', 'la nube', 'arai'), pick('ysyry', 'el arroyo', 'ysyry')]),
+              ask('why', 4, "Mba'érepa umi mbyja he'i «memby jasy»?", '¿Por qué las estrellas dicen «memby jasy»?',
+                { gn: 'Ohayhúgui isýpe.', es: 'Porque quieren mucho a su mamá.' },
+                pick('Ohayhúgui isýpe.', 'Porque quieren mucho a su mamá.', 'ohayhu'), [pick('Okyhyjégui.', 'Porque tienen miedo.', 'okyhyje'), pick("Ikane'õgui.", 'Porque están cansadas.', "ikane'õ"), pick("Vare'águi.", 'Porque tienen hambre.', "ivare'a")]),
+              ask('feel', 7, "Mba'éichapa oñeñandu jasy?", '¿Cómo se siente la Luna?',
+                { gn: "Jasy ovy'a.", es: 'La Luna está contenta.' },
+                pick("ovy'a", 'está contenta', "ovy'a"), [pick('oñembyasy', 'está triste', 'oñembyasy'), pick('ipochy', 'está enojada', 'ipochy'), pick("ivare'a", 'tiene hambre', "ivare'a")])] },
+          games: { all: ['meet', 'tale', 'wh'] } },
+        { gn: 'Ñandu Guasu', es: 'El ñandú de estrellas', credit: 'Lo cuentan los guaraní del Brasil. Lo escribió Germano Bruno Afonso.',
+          words: [w('iñakã', 'su cabeza', 'iñakã', ['i', 'ña', 'kã']), w('ijajúra', 'su cuello', 'ijajúra', ['i', 'ja', 'jú', 'ra']), w('ipepo', 'su ala', 'ipepo', ['i', 'pe', 'po']),
+            w('huguái', 'su cola', 'huguái', ['hu', 'guái']), w('hetyma', 'su pierna (la pata)', 'hetyma', ['he', 'ty', 'ma']), w('ipy', 'su pie', 'ipy', ['i', 'py'])],
+          stars: [{ part: 'head', word: 'iñakã', gn: 'Moõpa oĩ iñakã?', es: '¿Dónde está su cabeza?' }, { part: 'neck', word: 'ijajúra', gn: 'Moõpa oĩ ijajúra?', es: '¿Dónde está su cuello?' },
+            { part: 'wing', word: 'ipepo', gn: 'Moõpa oĩ ipepo?', es: '¿Dónde está su ala?' }, { part: 'tail', word: 'huguái', gn: 'Moõpa oĩ huguái?', es: '¿Dónde está su cola?' },
+            { part: 'leg', word: 'hetyma', gn: 'Moõpa oĩ hetyma?', es: '¿Dónde está su pierna?' }, { part: 'foot', word: 'ipy', gn: 'Moõpa oĩ ipy?', es: '¿Dónde está su pie?' }],
+          say: [{ gn: 'Ahecha heta mbyja!', es: '¡Veo muchas estrellas!', who: 'irũ' },
+            { gn: 'Amóva ndaje ñandu guasu.', es: 'Dicen que aquello es un ñandú.', pic: 'mbyja-ñandu' },
+            { gn: "Ha mba'épa oipota?", es: '¿Y qué quiere?', who: 'irũ' },
+            { gn: "Hoy'use! Hoy'upase opaite y!", es: '¡Tiene sed! ¡Quiere tomarse toda el agua!', pic: "hoy'use" },
+            { gn: "Ha mba'érepa ndoy'úi?", es: '¿Y por qué no la toma?', who: 'irũ' },
+            { gn: 'Irundy mbyja ojoko iñakã!', es: '¡Cuatro estrellas le sostienen la cabeza!', pic: 'ojoko' },
+            { gn: "Péicha omombe'u chéve Mborevi'i.", es: "Así me lo contó Mborevi'i.", pic: "mborevi'i" }],
+          games: { all: ['meet', 'stars', 'say'] } }
+      ] },
       soon(6, "Ñe'ẽpoty ha maravichu", 'Poesías, adivinanzas y descripciones')
     ] },
     g4: { units: [
@@ -671,15 +764,16 @@ window.__tpHad = {
   /* A unit the engine that runs beside these lessons cannot play shows as being written (soon: its title and Spanish,
      no night written), as it did before that engine learned what it needs, instead of breaking the screens: a phone's
      copy of the site can answer a dropped request with an older tp-course.js (sw.js), and every page runs tp-course.js
-     before this file. Such a unit has a night with a game the engine does not know (tpCourse.GAMES), or a text or a
-     tale where the engine has no tpCourse.textOf or taleOf. Without an engine to ask (a tool that reads the lessons
-     alone), nothing changes. */
+     before this file. Such a unit has a night with a game the engine does not know (tpCourse.GAMES), a text or a tale
+     where the engine has no tpCourse.textOf or taleOf, or a tale that asks why or how someone feels where it has no
+     kindsOf. Without an engine to ask (a tool that reads the lessons alone), nothing changes. */
   var C = window.tpCourse;
   if (!C || !C.GAMES) return;
   var unknown = function (games) {
     var lists = Array.isArray(games) ? [games] : Object.keys(games || {}).map(function (t) { return games[t]; });
     return lists.some(function (l) { return (l || []).some(function (k) { return !C.GAMES[k]; }); });
   };
+  var asksWhy = function (tale) { return ((tale && tale.asks) || []).some(function (a) { return a.wh === 'why' || a.wh === 'feel'; }); };
   var had = window.__tpHad;
   var asBefore = function (nt) {
     (nt.words || []).forEach(function (w) { var k = w.pic || w.gn; if (had[k]) w.pic = had[k]; });
@@ -688,7 +782,7 @@ window.__tpHad = {
   Object.keys(window.__tpGrades).forEach(function (g) {
     var units = window.__tpGrades[g].units || [];
     units.forEach(function (u, i) {
-      if ((u.nights || []).some(function (nt) { return unknown(nt.games) || (nt.text && typeof C.textOf !== 'function') || (nt.tale && typeof C.taleOf !== 'function'); })) units[i] = soon(u.n, u.gn, u.es);
+      if ((u.nights || []).some(function (nt) { return unknown(nt.games) || (nt.text && typeof C.textOf !== 'function') || (nt.tale && typeof C.taleOf !== 'function') || (asksWhy(nt.tale) && typeof C.kindsOf !== 'function'); })) units[i] = soon(u.n, u.gn, u.es);
       else if (!C.fitPics) (u.nights || []).forEach(asBefore);
     });
   });

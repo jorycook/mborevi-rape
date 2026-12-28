@@ -1,12 +1,12 @@
 /* Words that come back («Nemandu'ápa?», tpCourse.RECALL): the few words of nights played before that a night not begun
    yet opens with.
-   - Which words (tpCourse.recallWords), on every night and track with all before it played: two or three, or none where
-     there are fewer than two; each from an earlier night, never a word the night teaches nor its picture, no word and no
+   - Which words (tpCourse.recallWords), on every night and track with all before it played: three, and from 3.º grado
+     on five (tpCourse.recallMost), or as many as the nights before have; each from an earlier night, never a word the night teaches nor its picture, no word and no
      picture twice, no picture of where a thing is, by ear only words that can be heard; the same when such a word is the
      one to go over: it waits for the big star.
    - The last words of the grade before (its last two units', which had no night left to come back on): one opens each of
      the new grade's warm-ups until all have come back, and the first nights', which have none or few of their own to ask,
-     two or three; those missed first; never one the new grade teaches too; by ear only while the other grade's voice file
+     fill theirs with them; those missed first; never one the new grade teaches too; by ear only while the other grade's voice file
      is there, and to a child who reads always written; each kept in its own grade's record.
    - In what order: two words to go over at most, the latest missed first; then those of a night six nights back or more
      that have not come back; then the rest; always the one asked longest ago first.
@@ -21,7 +21,8 @@
    - The game (Pick), on every night and track: his question, then each word heard or, for a child who reads, read and
      heard in turns, among pictures of its own unit; the rounds stay the same while the record changes with every answer;
      each first try is told; once right, the word is said again (where it has a clip); the end shows no star.
-   - What it is for: a child who plays every step once is asked again far more of the words, and a week later too.
+   - What it is for: a child who plays every step once is asked again, of the words with eight days of the grade after
+     them, nearly all, and three in four a week later or more; without it, most never.
    - The words to go over: one missed in a play of Pick, Read, Catch or yes or no is still among them as it ends, though
      it was right the second time it was asked (tpCourse.twice); in a play where it is right at the first try, it goes.
    Run it: node tests/test-recall.js */
@@ -34,6 +35,17 @@ const nights = steps().filter((s) => s.kind === 'night');
 const at = (s) => C.sessions(s.grade).findIndex((x) => x.id === s.id);
 const before = (s, track, more) => Object.assign(C.sample(s.grade, track, at(s)), more || {});
 const all = window.__tpVoiced;
+if (['pre', 'g1', 'g2', 'g3', 'g4', 'g9'].map(C.recallMost).join() !== '3,3,3,5,5,5') bad('the words that come back a night, by grade: ' + ['pre', 'g1', 'g2', 'g3', 'g4', 'g9'].map(C.recallMost).join());
+/* how many a night could ask of the nights before it: one for each picture that is none of the night's */
+const could = (s, track) => {
+  const mine = s.data.words, last = {}, pics = {};
+  C.sessions(s.grade).slice(0, at(s)).filter((x) => x.kind === 'night').forEach((x) => x.data.words.forEach((w) => { last[fold(w.gn)] = w; }));
+  Object.values(last).forEach((w) => {
+    if (mine.some((y) => fold(y.gn) === fold(w.gn) || (y.pic || y.gn) === (w.pic || w.gn)) || C.sceneOf(w.pic || w.gn) || (C.isOral(s, track) && !C.voiced(w))) return;
+    pics[w.pic || w.gn] = 1;
+  });
+  return Object.keys(pics).length;
+};
 
 /* ---------- which words */
 let dealt = 0, none = 0, shared = 0, placed = 0;
@@ -43,7 +55,8 @@ nights.forEach((s) => TRACKS.forEach((track) => {
   const mine = s.data.words, first = C.sessions(s.grade).filter((x) => x.kind === 'night')[0].id === s.id;
   if (first) { if (words.length) bad(where + ': the first night of a grade has words from before: ' + names(words)); none++; return; }
   dealt++;
-  if (words.length !== 3) bad(where + ': ' + words.length + ' words from before, not 3: ' + names(words));
+  const most = Math.min(C.recallMost(s.grade), could(s, track));
+  if (words.length !== most || most < 3) bad(where + ': ' + words.length + ' words from before, not ' + most + ': ' + names(words));
   const seen = {};
   words.forEach((w) => {
     if (!C.sessions(s.grade).slice(0, at(s)).some((x) => x.kind === 'night' && x.unit === w.unitN && x.night === w.nightN && x.data.words.some((y) => y.gn === w.gn))) bad(where + ': «' + w.gn + '» is of no night before');
@@ -68,7 +81,7 @@ nights.forEach((s) => TRACKS.forEach((track) => {
   if (half.length === 1) bad(where + ': one word alone');
   window.__tpVoiced = {};
   if (oral && C.recallWords(st, s).length) bad(where + ': by ear with nothing to hear, words come back');
-  if (!oral && C.recallWords(st, s).length !== 3) bad(where + ': a child who reads gets none when nothing can be heard');
+  if (!oral && C.recallWords(st, s).length !== most) bad(where + ': a child who reads gets fewer when nothing can be heard');
   window.__tpVoiced = all;
 }));
 
@@ -102,7 +115,7 @@ nights.forEach((s) => TRACKS.forEach((track) => {
 /* ---------- the last words of the grade before */
 let left = 0;
 C.ORDER().slice(1).filter((g) => nights.some((s) => s.grade === g)).forEach((g) => TRACKS.forEach((track) => {
-  const p = C.ORDER()[C.ORDER().indexOf(g) - 1], own = nights.filter((s) => s.grade === g), prev = nights.filter((s) => s.grade === p), where = 'after ' + p + ', in ' + g + ' ' + track;
+  const p = C.ORDER()[C.ORDER().indexOf(g) - 1], most = C.recallMost(g), own = nights.filter((s) => s.grade === g), prev = nights.filter((s) => s.grade === p), where = 'after ' + p + ', in ' + g + ' ' + track;
   const last = [...new Set(prev.map((s) => s.unit))].slice(-2), taught = new Set(own.flatMap((s) => s.data.words.map((w) => fold(w.gn))));
   const sources = prev.filter((s) => last.includes(s.unit)).flatMap((s) => s.data.words), played = C.sample(p, track, C.sessions(p).length);
   const start = (more) => { const st = before(own[0], track, more); st.done = Object.assign({}, played.done, st.done); st.checks = Object.assign({}, played.checks, st.checks); return st; };
@@ -111,7 +124,7 @@ C.ORDER().slice(1).filter((g) => nights.some((s) => s.grade === g)).forEach((g) 
   const back = {}, could = [...new Set(sources.filter((w) => !taught.has(fold(w.gn)) && !C.sceneOf(w.pic || w.gn)).map((w) => fold(w.gn)))];
   own.forEach((s, i) => {
     const words = C.recallWords(st, s), old = words.filter((w) => w.of), at = where + ', night ' + (i + 1);
-    if (i < 2 && (words.length !== 3 || (!old.length && could.some((w) => !back[w])) || (!i && old.length !== 3))) bad(at + ': ' + words.length + ' words from before, ' + old.length + ' of the grade before: ' + names(words));
+    if (i < 2 && (words.length !== most || (!old.length && could.some((w) => !back[w])) || (!i && old.length !== most))) bad(at + ': ' + words.length + ' words from before, ' + old.length + ' of the grade before: ' + names(words));
     if (i > 1 && old.length > 1) bad(at + ': ' + old.length + ' words of the grade before, not one: ' + names(old));
     if (old.length && words[0] !== old[0]) bad(at + ': begins with «' + words[0].gn + '», not with the word of the grade before');
     old.forEach((w) => {
@@ -136,7 +149,7 @@ C.ORDER().slice(1).filter((g) => nights.some((s) => s.grade === g)).forEach((g) 
   const has = S.has; S.has = () => false;
   const without = C.recallWords(start(), own[0]).filter((w) => w.of).length;
   S.has = has;
-  if (without !== (C.isOral(own[0], track) ? 0 : 3)) bad(where + ', its voice file not there: ' + without + ' of its words come back');
+  if (without !== (C.isOral(own[0], track) ? 0 : most)) bad(where + ', its voice file not there: ' + without + ' of its words come back');
 }));
 if (left < 70) bad('only ' + left + ' words of a grade before came back');
 /* …and in the game: written to a child who reads, whatever its turn, its cards of its own grade, each try in its record */
@@ -163,7 +176,7 @@ if (left < 70) bad('only ' + left + ' words of a grade before came back');
     if (Object.keys(st.asked[p] || {}).join() !== words.map((w) => fold(w.gn)).join() || (st.missed[p] || []).join() !== fold(words[1].gn) || st.missed[g]) bad(here + ': kept as ' + JSON.stringify([st.asked, st.missed]));
     b.close();
   }));
-  if (seen !== 18) bad('only ' + seen + ' rounds of the grade before were played');
+  if (seen !== 24) bad('only ' + seen + ' rounds of the grade before were played');
 }
 
 /* ---------- what is kept, and the way through the app */
@@ -356,7 +369,8 @@ let gone = 0, kept = 0;
 });
 if (gone < 6 || kept < 2) bad('only ' + gone + ' plays took a word off those to go over, and ' + kept + ' kept it');
 
-/* ---------- what it is for: a child who plays every step once, one a day, warm-up and big star answered right */
+/* ---------- what it is for: a child who plays every step once, one a day, warm-up and big star answered right. Told of
+   the words that the grade has eight days left for: the last ones come back in the grade that follows */
 const Check = load('Check');
 const line = [];
 C.ORDER().forEach((g) => {
@@ -367,7 +381,7 @@ C.ORDER().forEach((g) => {
     for (let k = 0; k < 6; k++) {
       let st = Object.assign(C.fresh(), { grade: g, home: g, track: 'L2', started: true });
       const act = C.handlers(() => st, (fn) => { const p = fn(st); if (p) st = Object.assign({}, st, p); });
-      const born = {}, back = {};
+      const born = {}, back = {}, last = list.length - 1;
       const tell = (gn, day) => { act.tried(gn, true); (back[fold(gn)] = back[fold(gn)] || []).push(day); };
       list.forEach((s, day) => {
         st.cur = s.id;
@@ -381,14 +395,14 @@ C.ORDER().forEach((g) => {
         s.data.words.forEach((w) => { if (!(fold(w.gn) in born)) born[fold(w.gn)] = day; });
         C.gamesFor(s, 'L2').forEach((game) => { st.cur = s.id; st.game = game; st.screen = C.screenOf(game, s); act.finish(game); });
       });
-      Object.keys(born).forEach((w) => { total++; if (!back[w]) never++; if (!(back[w] || []).some((d) => d - born[w] >= 7)) week++; });
+      Object.keys(born).filter((w) => last - born[w] >= 8).forEach((w) => { total++; if (!back[w]) never++; if (!(back[w] || []).some((d) => d - born[w] >= 7)) week++; });
     }
-    return [never / total, week / total];
+    return [never / total, week / total, total / 6];
   });
   const pc = (x) => Math.round(100 * x) + ' %';
-  line.push(g + ' ' + pc(share[0][0]) + ' → ' + pc(share[1][0]) + ', a week later ' + pc(share[0][1]) + ' → ' + pc(share[1][1]));
-  if (share[1][0] > 0.35 || share[1][0] > share[0][0] - 0.2) bad(g + ': words never asked again: ' + pc(share[0][0]) + ' without it, ' + pc(share[1][0]) + ' with it');
-  if (share[1][1] > 0.5 || share[1][1] > share[0][1] - 0.3) bad(g + ': words not asked a week later: ' + pc(share[0][1]) + ' without it, ' + pc(share[1][1]) + ' with it');
+  line.push(g + ' (' + share[0][2] + ' words) ' + pc(share[0][0]) + ' → ' + pc(share[1][0]) + ', a week later ' + pc(share[0][1]) + ' → ' + pc(share[1][1]));
+  if (share[1][0] > 0.12 || share[1][0] > share[0][0] - 0.3) bad(g + ': words never asked again: ' + pc(share[0][0]) + ' without it, ' + pc(share[1][0]) + ' with it');
+  if (share[1][1] > 0.25 || share[1][1] > share[0][1] - 0.5) bad(g + ': words not asked a week later: ' + pc(share[0][1]) + ' without it, ' + pc(share[1][1]) + ' with it');
 });
 if (line.length < 3) bad('only ' + line.length + ' grades long enough to tell');
 

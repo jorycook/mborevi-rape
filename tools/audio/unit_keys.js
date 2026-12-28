@@ -41,8 +41,9 @@ const add = (list, t, es, kind, more, own) => {
   list.push(item);
 };
 /* what a night's games deal and say that is no card of it: other words with the letters asked (night.more, and
-   night.jars.more in the fireflies' jars), the sentences of the day (night.day) and those to build (night.sentences) */
-const others = (n) => [].concat(n.more || [], (n.jars || {}).more || [], n.day || [], n.sentences || []);
+   night.jars.more in the fireflies' jars), the sentences of the day (night.day), those to build (night.sentences), what the
+   star game asks about each part of the rhea (night.stars), and what is done and why in the why game (night.whys) */
+const others = (n) => [].concat(n.more || [], (n.jars || {}).more || [], n.day || [], n.sentences || [], n.stars || [], ...(n.whys || []).map((x) => [x, x.said]));
 const line = (list, text, l) => {
   const gn = typeof l === 'string' ? l : l.gn;
   add(list, gn, typeof l === 'string' ? '' : l.es || '', 'line', text.kind === 'poem' ? { end: lastWord(gn) } : {});
@@ -85,8 +86,8 @@ u.nights.forEach((n) => {
   /* what a game says as its last scene ends, on a night that plays it on some track */
   const s = C.sessions(g).find((x) => x.data === n);
   Object.keys(C.GAME_END || {}).forEach((k) => {
-    const end = C.GAME_END[k];
-    if (['L1', 'L2', 'BI'].some((t) => C.gamesFor(s, t).indexOf(k) >= 0)) add(items, end.gn, end.es, 'phrase');
+    if (!['L1', 'L2', 'BI'].some((t) => C.gamesFor(s, t).indexOf(k) >= 0)) return;
+    [C.GAME_END[k].first, C.GAME_END[k]].filter(Boolean).forEach((end) => add(items, end.gn, end.es, 'phrase'));
   });
 });
 /* the alternate lines, then their questions (a question with no Guarani yet has nothing to voice, as above) */

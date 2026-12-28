@@ -98,15 +98,34 @@ tenga una.
 37. Para decirle que no a un amigo que te invita a jugar: **«Aguyje! Ndaikatúi.»** («¡Gracias! No puedo.»), y después
     **«Ajapova'erã che rembiaporã.»** («Tengo que hacer mi tarea.»). ¿Suena natural?
 
+## Las leyendas, en 3.º grado
+
+38. La unidad de las leyendas se llama **«Mombe'upy»**; la de 5.º grado, de mitos y leyendas, **«Mombe'ugua'u»**. ¿Está
+    bien cada palabra en su lugar?
+39. A «¿por qué?» la aplicación contesta con una sola palabra: **«Ñandu guasu oñani. Mba'érepa?»** («El ñandú corre.
+    ¿Por qué?»), **«Okyhyjégui.»** («Porque tiene miedo.»); y también **«Vare'águi.»** e **«Ikane'õgui.»** ¿Se contesta
+    así, o suena cortado?
+40. En la leyenda de la yerba mate un viejito llega a una casa y llama golpeando las manos: **«Ojepopete,
+    ojepopete…»** ¿Se entiende que llama, o parece que aplaude?
+41. Al final de esa leyenda: **«Upe tujami ndaje Ñande Ru.»** («Dicen que ese viejito era Ñande Ru, Nuestro Padre.»).
+    ¿Se dice así, o mejor con «ra'e» al final? ¿Y hay familias a las que les podría molestar?
+42. «¿Cómo se siente?», de alguien que está triste, contento o enojado: ¿**«Mba'éichapa oñeñandu?»** es lo natural?
+43. Las estrellas son hijas de la Luna, y dicen **«Memby jasy, memby jasy…»** cada vez más rápido, hasta que queda una
+    sola palabra: **«Mbyja!»** ¿Le contaron esta leyenda? ¿En una clase se puede decir **«memby»** con tranquilidad, o
+    hace pensar en un insulto?
+44. El ñandú grande del cielo, al que la Cruz del Sur le sostiene la cabeza, tiene sed: **«Hoy'use! Hoy'upase opaite
+    y!»** («¡Tiene sed! ¡Quiere tomarse toda el agua!»). ¿Está bien dicho? ¿Y en su lugar alguien cuenta de ese ñandú de
+    estrellas?
+
 ## Lo que no preguntamos
 
-38. ¿Hay algo más en la aplicación que no se diga así, esté mal escrito o tenga doble sentido? Alcanza con copiar la
+45. ¿Hay algo más en la aplicación que no se diga así, esté mal escrito o tenga doble sentido? Alcanza con copiar la
     frase, o con una foto de la pantalla.
 
 ## La voz
 
 La voz es sintética, hecha por computadora, y en varias palabras dudamos de una letra o de la sílaba más fuerte. En [la
-página para escucharla](https://jorycook.github.io/mborevi-rape/voces/voces.html), que baja unos 2 megas, cada audio se
+página para escucharla](https://jorycook.github.io/mborevi-rape/voces/voces.html), que baja unos 3 megas, cada audio se
 puede marcar «Suena bien» o «Suena mal», sin cuenta. No hace falta escucharlos todos: se puede elegir un solo grado, o
 los pocos que la aplicación todavía no usa porque falta que una persona los escuche. Las marcas quedan guardadas en ese
 teléfono; al pie de la página se copian todas juntas para mandarlas.

@@ -6,8 +6,18 @@
      asked twice, and one of the wrong pictures is from an earlier night (in Preescolar, the second time a word is
      asked, which then has other pictures than the first). Whoever also saw that the picture from an earlier night is
      never the right one is right about half the time: said here so that it does not grow.
-   - The fireflies and the day (Jars, Day): whoever takes another jar each time, the one with the fewest lights or the
-     one right longest ago; and so with the parts of the day.
+   - The fireflies, the day and why (Jars, Day, Why): whoever takes another jar each time, the one with the fewest
+     lights or the one right longest ago; and so with the parts of the day, and with the reasons. And in the why game
+     whoever knows all its pictures by heart: they tell who it is, not what is done.
+   - The rhea in the sky (Stars): whoever keeps off the star just asked, takes one not lit yet, the one asked least or
+     the one asked longest ago. Six stars, and five different ones first, as the bird is put together: such a rule is
+     right less than one time in three.
+   - The map of a tale's questions (Map): whoever sees by the window what is asked for (somebody, a place, a time) and
+     keeps to the cards that could be it; or keeps off the pictures already in the windows; or takes one that was a
+     wrong card before; or all of it at once. One wrong card of every question but a tale's first is the answer to an
+     earlier one, so that the question word tells it off: half the time then, and never more. And whoever has played
+     it before and knows one picture that is never the right one there (the scared face) keeps off that one too: said
+     here so that it does not grow.
    It prints each rule's share. Usage: node tests/test-guess.js */
 const child = require('./child.js');
 const { C, open, steps, TRACKS } = child;
@@ -50,7 +60,7 @@ nights.forEach((s) => TRACKS.forEach((track) => child.games(s, track).filter((g)
 });
 if (!(same / again <= 0.1)) problems.push('asked again, a word has the same pictures as before ' + same + ' times of ' + again);
 
-/* ---------- the jar, or the part of the day ---------- */
+/* ---------- the jar, the part of the day, or the reason ---------- */
 const RULES = {
   another: (was, m) => m.filter((j) => j !== was[was.length - 1]),
   'the one with fewest': (was, m) => { const n = (j) => was.filter((x) => x === j).length, least = Math.min(...m.map(n)); return m.filter((j) => n(j) === least); },
@@ -59,16 +69,68 @@ const RULES = {
 /* (how much over chance each may be: with as many words for one jar as for the other, the one that has had fewer is
    somewhat the likelier) */
 const OVER = { another: 10, 'the one with fewest': 18, 'the one right longest ago': 10 };
+/* Why: whoever knows every picture of the game and does not listen. They see who it is, and know what for that one does
+   things, and which of these were asked already in this play */
+const SEEN = 'one still to come for whom one sees';
 let dealt = 0;
-nights.filter((s) => s.data.jars || s.data.day).forEach((s) => {
-  const name = s.id + (s.data.jars ? ', jars' : ', the day'), M = [...Array(s.data.jars ? s.data.jars.keys.length : 3).keys()];
+nights.filter((s) => s.data.jars || s.data.day || s.data.whys).forEach((s) => {
+  const name = s.id + (s.data.jars ? ', jars' : s.data.day ? ', the day' : ', why'), M = [...Array(s.data.jars ? s.data.jars.keys.length : 3).keys()];
   for (let k = 0; k < DEALS; k++) {
-    const row = s.data.jars ? C.jarsPlan(s, 'guess' + k).asks.map((a) => a.jar) : C.dayPlan(s, 'guess' + k).asks.map((a) => C.DAY.indexOf(a.when));
+    const why = s.data.whys && C.whysPlan(s, 'guess' + k);
+    const row = why ? why.asks.map((a) => why.words.findIndex((w) => w.gn === a.word.gn)) : s.data.jars ? C.jarsPlan(s, 'guess' + k).asks.map((a) => a.jar) : C.dayPlan(s, 'guess' + k).asks.map((a) => C.DAY.indexOf(a.when));
     Object.keys(RULES).forEach((r) => row.forEach((x, i) => { const l = RULES[r](row.slice(0, i), M); add(name, r, l.indexOf(x) >= 0 ? 1 / l.length : 0); }));
+    if (why) why.asks.forEach((a, i) => {
+      const l = [...new Set(s.data.whys.filter((x) => x.who === a.who && !why.asks.slice(0, i).some((y) => y.scene === x.scene)).map((x) => x.word))];
+      add(name, SEEN, l.indexOf(a.word.gn) >= 0 ? 1 / l.length : 0);
+    });
     dealt++;
   }
-  Object.keys(RULES).forEach((r) => { if (!(of(name, r) <= 100 / M.length + OVER[r])) problems.push(name + ': ' + r + ', ' + of(name, r).toFixed(1) + ' %, where chance is ' + (100 / M.length).toFixed(1)); });
+  Object.keys(RULES).concat(s.data.whys ? SEEN : []).forEach((r) => { if (!(of(name, r) <= 100 / M.length + (OVER[r] || 10))) problems.push(name + ': ' + r + ', ' + of(name, r).toFixed(1) + ' %, where chance is ' + (100 / M.length).toFixed(1)); });
 });
+/* the star of the part asked */
+nights.filter((s) => s.data.stars).forEach((s) => {
+  const name = s.id + ', the stars', M = s.data.stars.map((x) => x.part);
+  for (let k = 0; k < DEALS; k++) {
+    const P = C.starsPlan(s, 'guess' + k), row = P.asks.map((a) => a.part);
+    Object.keys(RULES).forEach((r) => row.forEach((x, i) => { const l = RULES[r](row.slice(0, i), M); add(name, r, l.indexOf(x) >= 0 ? 1 / l.length : 0); }));
+    row.forEach((x, i) => { const l = i < P.wake ? M.filter((m) => row.slice(0, i).indexOf(m) < 0) : RULES.another(row.slice(0, i), M); add(name, 'one not lit yet', l.indexOf(x) >= 0 ? 1 / l.length : 0); });
+    dealt++;
+  }
+  Object.keys(RULES).concat('one not lit yet').forEach((r) => { if (!(of(name, r) <= 100 / 3)) problems.push(name + ': ' + r + ', ' + of(name, r).toFixed(1) + ' %, where chance is ' + (100 / M.length).toFixed(1)); });
+});
+/* the map: each tale's questions in the order they are asked, as the board deals their cards */
+let mapped = 0;
+nights.filter((s) => TRACKS.some((t) => child.games(s, t).indexOf('wh') >= 0)).forEach((s) => {
+  const track = TRACKS.find((t) => child.games(s, t).indexOf('wh') >= 0), name = s.id + ', the map';
+  /* the pictures of its cards that are the answer to nothing it asks */
+  const asks = C.talesOf(s).reduce((r, t) => r.concat(t.asks), []), answers = asks.map((a) => a.right.picKey);
+  const never = [...new Set(asks.reduce((r, a) => r.concat(a.foils.map((f) => f.picKey)), []))].filter((x) => answers.indexOf(x) < 0);
+  for (let k = 0; k < 40 * PLAYS; k++) {
+    const b = open('Map', s, track, { game: 'wh', salt: 'guess' + k });
+    b.draw();
+    C.talesOf(s).forEach((tale, t) => {
+      const inWindow = {}, wrong = {}, some = (keys, or) => (keys.length ? keys : or);
+      C.kindsOf(tale).forEach((wh, q) => {
+        b.c.state = Object.assign({}, b.c.state, { t, q, wrong: [], right: false });
+        const a = tale.asks.find((x) => x.wh === wh), all = b.c.renderVals().options.map((o) => o.key), right = a.right.picKey;
+        const take = (rule, keys) => add(name, rule, keys.indexOf(right) >= 0 ? 1 / keys.length : 0);
+        const kind = all.filter((x) => x === right || a.foils.some((f) => f.picKey === x)), left = some(all.filter((x) => !inWindow[x]), all), back = some(left.filter((x) => wrong[x]), left);
+        take('chance', all);
+        take('of the kind asked for', kind);
+        take('off those in the windows', left);
+        take('one that was wrong before', back);
+        take('all three', some(back.filter((x) => kind.indexOf(x) >= 0), kind));
+        never.forEach((n) => { const off = left.filter((x) => kind.indexOf(x) >= 0 && x !== n); take('off ' + n, some(off, kind)); });
+        all.forEach((x) => { if (x !== right) wrong[x] = true; });
+        inWindow[right] = true; mapped++;
+      });
+    });
+    b.close();
+  }
+  ['of the kind asked for', 'off those in the windows', 'one that was wrong before', 'all three'].forEach((r) => { if (!(of(name, r) <= 50)) problems.push(name + ': ' + r + ', ' + of(name, r).toFixed(1) + ' %, where chance is ' + of(name, 'chance').toFixed(1)); });
+  never.forEach((n) => { if (!(of(name, 'off ' + n) <= 60)) problems.push(name + ': off ' + n + ', which is never the answer, ' + of(name, 'off ' + n).toFixed(1) + ' %'); });
+});
+if (!mapped) problems.push('no map was played');
 if (dealt < 3 * DEALS || again < 500) problems.push('only ' + dealt + ' deals and ' + again + ' words asked again');
 
 const names = [...new Set(Object.keys(share).map((k) => k.split(' · ')[0]))];

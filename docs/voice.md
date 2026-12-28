@@ -13,11 +13,11 @@ or of [MEC.md](../MEC.md), can be left there too.
 
 ## The clips the app has
 
-There are 375 voice clips, made with a synthetic Guarani voice and each checked by speech recognition from its MP3, the
+There are 450 voice clips, made with a synthetic Guarani voice and each checked by speech recognition from its MP3, the
 sound the app plays (see [Making the voice clips](#making-the-clips)). Each grade loads only its own sound file, so a
 clip is in the file of every grade whose nights ask for it: Preescolar's has 54 clips, 1.º grado's 95, 2.º grado's 93
-and 3.º grado's 201, and Mborevi'i's own 13 lines, most of them said in every grade, are in a file every grade loads
-(`tp-sound-ui.js`): 456 in all, 375 different. No person has listened yet to the clips made since 2026-12-13.
+and 3.º grado's 276, and Mborevi'i's own 13 lines, most of them said in every grade, are in a file every grade loads
+(`tp-sound-ui.js`): 531 in all, 450 different. No person has listened yet to the clips made since 2026-12-13.
 
 - **Held back** until a person approves one on the listening page, whose marks decide what enters the app: five. Four
   are left of the 33 that the page held back on 2026-12-13, when each was made again by the re-take rule and 29 entered
@@ -41,10 +41,12 @@ and 3.º grado's 201, and Mborevi'i's own 13 lines, most of them said in every g
   with an end whose new clips entered the app on 2026-12-13.
 - **3.º grado:** 26 clips and the recipe's question were made for its unit 1 (`docs/g3-unit1-check.json`), and 84 for
   its unit 2 (`docs/g3-unit2-check.json`), which plays seven words of earlier grades too, copied from their files; 34
-  for its unit 3 and 42 for its unit 4 (`docs/g3-unit3-check.json`, `docs/g3-unit4-check.json`), which play eight more.
-  All 76 are heard as they are written, a g̃ as [a g̃ is measured](#making-the-clips). Seven of them are cut from a
-  phrase, as the voice does not say them right alone: *angu'a*, *karréta*, *arro*, *karameg̃ua*, *apu'ã*, *ajahu* and
-  *ake*. Each record's «voice» gives the take, its rate and its seed.
+  for its unit 3 and 42 for its unit 4 (`docs/g3-unit3-check.json`, `docs/g3-unit4-check.json`), which play eight more;
+  and 75 for its unit 5 (`docs/g3-unit5-check.json`). All 151 of the last three units are heard as they are written, a
+  g̃ as [a g̃ is measured](#making-the-clips). Twelve of them are cut from a phrase, as the voice does not say them
+  right alone: *angu'a*, *karréta*, *arro*, *karameg̃ua*, *apu'ã*, *ajahu* and *ake*, and five words for the parts of
+  the rhea in the sky, *iñakã*, *ipepo*, *huguái*, *hetyma* and *ipy*. Each record's «voice» gives the take, its rate
+  and its seed.
 - **The greetings:** twelve clips were made on 2026-12-23 for what the app says now, «Mba'éichapa neko'ẽ?», «Tandepyhare
   porãite» and «Ndeháma!» among it (`docs/greetings-check.json`, «voice»). The clips of the five phrases it no longer
   says are gone.
@@ -55,7 +57,7 @@ and 3.º grado's 201, and Mborevi'i's own 13 lines, most of them said in every g
   and «he'ẽ» is another word («dulce»): a cut that it heard so, with wider margins, was turned down for its loudness,
   which falls by 39 dB between the two vowels, where the voice closes. In the one the app has it falls by 10.
 
-The listening page (`voces/`) has 439 clips: the 375, the 5 held, and 59 alternates that are not in the app, for a
+The listening page (`voces/`) has 514 clips: the 450, the 5 held, and 59 alternates that are not in the app, for a
 listener to compare with those that are (unit 6's alternate tongue twister and its question, 12 other takes of *sa'yju*,
 the clips apyka, ka'i, mbarakaja, mbyja, nambi, ryguasu and the poem's «Oĩ peteĩ ype,» had before they were made again,
 the two Jajotopáta had and the two avati had, another take of avati, the 29 held takes the new clips replaced, a new

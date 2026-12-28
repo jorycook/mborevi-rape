@@ -39,7 +39,7 @@ const timers = []; global.setTimeout = (fn) => { timers.push(fn); return 1; }; g
 const flush = () => { let n = 0; while (timers.length && n++ < 10000) timers.shift()(); };
 const load = (name) => { const s = fs.readFileSync('project/' + name + '.dc.html', 'utf8'); const js = /<script type="text\/x-dc" data-dc-script[^>]*>([\s\S]*?)<\/script>/.exec(s)[1]; return new Function(js + '\nreturn Component;')(); };
 const B = { Pick: load('Pick'), Check: load('Check'), YesNo: load('YesNo'), Catch: load('Catch'), Say: load('Say'), Letters: load('Letters'), Order: load('Order'), Build: load('Build'),
-  Meet: load('Meet'), Story: load('Story'), Pairs: load('Pairs'), Tonight: load('Tonight'), House: load('House'), Jars: load('Jars'), Day: load('Day'), Map: load('Map'), Make: load('Make') };
+  Meet: load('Meet'), Story: load('Story'), Pairs: load('Pairs'), Tonight: load('Tonight'), House: load('House'), Jars: load('Jars'), Day: load('Day'), Stars: load('Stars'), Why: load('Why'), Map: load('Map'), Make: load('Make') };
 let now = 1e12; Date.now = () => now;
 const act = Object.assign({}, C.handlers(() => ({}), () => {}), { finish() {}, checked() {}, go() {}, open() {} });
 const SALTS = 8;
@@ -807,7 +807,7 @@ let crossed = 0;
       }
       /* the questions of a tale, and the child's own tale: what the big speaker says */
       if (scr === 'Map') {
-        const t = C.talesOf(s)[st.t], a = t.asks.filter((x) => x.wh === ['who', 'where', 'when', 'what'][st.q])[0], key = a.key, no = !has(key);
+        const t = C.talesOf(s)[st.t], a = t.asks.filter((x) => x.wh === C.kindsOf(t)[st.q])[0], key = a.key, no = !has(key);
         if (no) crossed++;
         if ((v.wave.mute === 1) !== no || (v.wave.arcs === 0) !== no || /^Sin voz todavía/.test(v.listenAria) !== no) say(game, 'the speaker of ' + key + (no ? ', which has no clip, is not crossed out' : ', which has a clip, is crossed out') + ' (' + v.listenAria + ')');
         v.look(); v = c.renderVals();
@@ -839,6 +839,10 @@ let crossed = 0;
       if (scr === 'Jars') { const a = c.plan().asks[st.q || 0]; if (a && !has(W(a.word.gn)) && (v.wave.mute !== 1 || !v.word.on || v.word.a !== a.a || v.word.c !== a.c)) say(game, 'asks «' + a.word.gn + '», which has no clip, by ear'); }
       /* the day: a sentence with no clip is written, and its speaker crossed out */
       if (scr === 'Day') { const a = c.plan().asks[st.q || 0]; if (a && !has(W(a.word.gn)) && (v.wave.mute !== 1 || v.order.a !== a.word.gn)) say(game, 'asks «' + a.word.gn + '», which has no clip, by ear'); }
+      /* the rhea in the sky: so is a question with none */
+      if (scr === 'Stars') { const a = c.plan().asks[st.q || 0]; if (a && !has(a.ask.key) && !st.right && !st.waking && (v.wave.mute !== 1 || v.ask.a + v.ask.b + v.ask.c !== C.norm(a.ask.gn))) say(game, 'asks «' + a.ask.gn + '», which has no clip, by ear'); }
+      /* why: and so is a deed */
+      if (scr === 'Why') { const a = c.plan().asks[st.q || 0]; if (a && !has(a.ask.key) && !st.right && (v.wave.mute !== 1 || v.order.a + v.order.b + v.order.c !== C.norm(a.ask.gn))) say(game, 'asks «' + a.ask.gn + '», which has no clip, by ear'); }
       now += 1000;
       if (scr === 'Meet' || scr === 'Say') v.next();
       else if (scr === 'Pick' || scr === 'Check') v.options.forEach((o) => o.pick());
@@ -852,6 +856,8 @@ let crossed = 0;
       else if (scr === 'House') v.rooms.forEach((m) => { m.lamp.pick(); m.tv.pick(); });
       else if (scr === 'Jars') v.jars.forEach((o) => { now += 1000; o.pick(); });
       else if (scr === 'Day') v.times.forEach((o) => { now += 1000; o.pick(); });
+      else if (scr === 'Stars') v.stars.forEach((o) => { now += 1000; o.pick(); });
+      else if (scr === 'Why') v.whys.forEach((o) => { now += 1000; o.pick(); });
       else if (scr === 'Pairs') { const n = v.cards.length; for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) { v = c.renderVals(); v.cards[a].flip(); v = c.renderVals(); v.cards[b].flip(); flush(); } }
       flush(); v = c.renderVals();
     }
