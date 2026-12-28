@@ -195,7 +195,7 @@ const SHOWS = { mbyja: ['pyhare', 'pytũ', 'eichu', 'nandupysa', 'mborevirape', 
   'pehẽngue': ['andai'], chipa: ['peteĩnte'], mbokaja: ['ñu'], kangue: ["so'o"],
   "ovy'a": ['ohayhu', 'memby', 'apáy', "apu'ã", 'ajovahéi', 'arambosa', "aha-mbo'ehaópe", 'añembosarái', 'ajapo-tembiaporã', 'aipytyvõ-sýpe', 'ajahu', 'akaru-pyhare',
     'aipota-vakapipopo', 'jakaru', 'oñani', 'karréra vosa'], 'oñembyasy': ["ivare'a", 'ndaikatúi-aha', 'ndaipotái', "ajapova'erã"], ipochy: ['ndaipotái', "ajapova'erã"],
-  "ikane'õ": ["ajapova'erã"], "ivare'a": ['arambosa', 'akaru-pyhare'], ohayhu: ['memby', 'aipytyvõ-sýpe'], memby: ['aipytyvõ-sýpe'],
+  "ikane'õ": ["ajapova'erã"], "ivare'a": ['arambosa', 'akaru-pyhare'], "chevare'a": ['arambosa', 'akaru-pyhare'], ohayhu: ['memby', 'aipytyvõ-sýpe'], memby: ['aipytyvõ-sýpe'],
   'c-pytã': ['juru', "so'o"], "c-sa'yju": ['jasy', 'mbyja', 'kuarahy', 'pakova', 'haiha', 'avati', 'chipa', 'narã', 'pira', 'jaguarete'],
   'c-hovy': ['guyra', 'pyhare', 'mborevirape', 'n1', 'n2', 'n3', 'n4', 'n5', "neko'ẽ", "mbo'ehára"], 'c-morotĩ': ['arai', 'kamby', 'ype', 'ryguasu', 'vaka', 'resa', 'baño', 'aranduka@on@apyka'] };
 Object.keys(SHOWS).forEach((a) => SHOWS[a].forEach((p) => { if (!C.shows(a, p)) problems.push('«' + p + '» shows «' + a + '» too, and may be dealt as a wrong picture for it (C.SHOWS)'); }));

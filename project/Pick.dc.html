@@ -601,16 +601,19 @@ const read = reads(r);
    Preescolar the second time a word is asked), or in the place game its scene among the same things placed otherwise */
 const asks = mode === 'pick' || mode === 'read', four = asks && !!s && s.grade !== 'pre';
 const many = four ? 3 : 2;
-/* (in the recall: the nights of tonight's unit already played; 0, all, of a unit before it) */
-const past = recall && !target.of && target.unitN === s.unit ? s.night - 1 : 0;
+/* (in the recall: what the child has met of the word's grade, by its record: a unit that a grown-up opened may be played
+   in part, and in any order; 2: in the word's own unit) */
+const met = {};
+if (recall) C.sessions(target.of || s.grade).filter((x) => x.kind === 'night' && x.data && (app.done || {})[x.id])
+.forEach((x) => (x.data.words || []).forEach((w) => { const p = w.pic || w.gn; met[p] = x.unit === target.unitN ? 2 : met[p] || 1; }));
 let others = !n || place ? [] : C.distractors(target, target.of || s.grade, recall ? target.unitN : s.unit, recall ? 9 : many, s.id + (recall ? 'recall' : '') + r + salt,
-recall ? past : s.night, { contrast: true, old: asks && (four || words.indexOf(target) < r) });
+recall ? 0 : s.night, { contrast: true, old: asks && (four || words.indexOf(target) < r), met: recall ? met : null });
 if (recall && others.length > many) {
 /* (a picture that was right before gives its place to another met in the word's unit, where there is one: several of
-   the words may be of one night, and keeping off those already right would find most of the rest) */
-const got = (o) => words.slice(0, r).some((w) => w.picKey === o.picKey);
-const own = ((C.unit(target.of || s.grade, target.unitN) || {}).nights || []).filter((x, k) => !past || k < past).reduce((l, x) => l.concat(x.words || []), []).map((w) => w.pic || w.gn);
-const spare = others.slice(many).filter((o) => !got(o) && own.indexOf(o.picKey) >= 0);
+   the words may be of one night, and keeping off those already right would find most of the rest. But not the other
+   half of a pair, the lamp turned on beside the lamp turned off: without it, «tesape» alone would find the word) */
+const pair = (C.CONTRAST || {})[target.picKey], got = (o) => o.picKey !== pair && words.slice(0, r).some((w) => w.picKey === o.picKey);
+const spare = others.slice(many).filter((o) => !got(o) && met[o.picKey] === 2);
 others = others.slice(0, many).map((o) => (got(o) && spare.shift()) || o);
 }
 const opts = !n ? [] : place ? C.placeOptions(target, s, s.id + r + salt) : C.shuffle([target].concat(others), s.id + 'o' + r + salt);

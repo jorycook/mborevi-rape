@@ -10,8 +10,10 @@
      for 3 seconds, then once at the next drawing, and at once when the phone is back online, or its clock was put back
      since;
    - a download given up because the phone came back online has not failed: it is asked for anew;
-   - an older copy that answers in the network's place (sw.js marks it) is played, and the file is lost all the same: it
-     is asked for again two minutes later, or as the phone is back online, until the site has answered;
+   - an older copy that answers in the network's place (sw.js marks it) is played, and the file is lost all the same,
+     until the site's own is in. It is asked for again as the phone is back online, or two minutes later; but ten
+     minutes later where the line had been silent, or after a second such answer, for the worker may still be bringing
+     it. Meanwhile the phone is looked through for it, every ten seconds at most, and once it is there it is asked for;
    - where the file is asked for: on the site beside this file, with its version; on the design canvas, whose boards get
      copies of their scripts, in the canvas's own folder and from the browser's copy; elsewhere beside this file. A
      grade's is asked for as what can wait (the boards go first), Mborevi'i's own lines are not.
@@ -50,7 +52,8 @@ const settled = () => new Promise((ok) => realTick(() => realTick(() => realTick
 /* a page with the sound engine: site (the public page, which fetches) or a board opened by itself (which adds a
    <script>); srcs: the addresses its <script> tags give, the sound engine's own unless told */
 function page(site, srcs) {
-  const P = { now: 1e12, asks: [], events: [], tags: [], on: {} };
+  /* (brought: has the site's worker brought the file since? looks: each time the page wants to know) */
+  const P = { now: 1e12, asks: [], events: [], tags: [], on: {}, brought: false, looks: [] };
   let timers = [], id = 0;
   const listen = (t, f) => { (P.on[t] = P.on[t] || []).push(f); };
   const ctx = {
@@ -65,7 +68,7 @@ function page(site, srcs) {
     })
   };
   ctx.window = ctx;
-  if (site) ctx.__tpSite = {};
+  if (site) P.site = ctx.__tpSite = { kept: (url) => { P.looks.push(url); return Promise.resolve(P.brought); } };
   const run = (el) => { if (el.text) vm.runInContext(el.text, ctx); P.tags.push(el); };
   ctx.document = {
     addEventListener: listen, visibilityState: 'visible', head: { appendChild: run }, createElement: () => ({}),
@@ -160,18 +163,39 @@ async function loader() {
   const NEW = CLIPS + CLIPS.replace('w:maitei', 'w:jasy');
   P.S.need('pre'); await settled();
   same('the loader, an older copy for an answer: what it has plays, the rest is lost', await answer(P, 0, COPIED, CLIPS), [[[false, true, false], []], [[true, false, true], ['tplost ' + FILE, 'tpsound ' + FILE]]]);
-  P.pass(4000); P.S.need('pre'); P.pass(110000); P.S.need('pre'); await settled();
-  same('the loader, drawn for two minutes beside an older copy: not asked for again', P.asks.length, 1);
+  P.pass(4000); P.S.need('pre'); P.pass(110000); P.S.need('pre'); P.S.need('pre'); await settled();
+  same('the loader, drawn for two minutes beside an older copy: not asked for again, and looked for on the phone, not twice in ten seconds', [P.asks.length, P.looks], [1, [version]]);
   P.navigator.onLine = false; P.pass(6000); P.S.need('pre'); await settled();
   same('…nor after that by a phone that says it has no connection', P.asks.length, 1);
   P.navigator.onLine = true; P.S.need('pre'); P.S.need('pre'); await settled();
   same('…and after that once, what it had still there', [P.asks.length, S(), P.said()], [2, [true, true, true], []]);
   same('the loader, the older copy once more', await answer(P, 1, COPIED, CLIPS), [[[true, true, true], []], [[true, false, true], ['tpsound ' + FILE]]]);
+  P.pass(4000); P.S.need('pre'); P.pass(590000); P.S.need('pre'); await settled();
+  same('…and then not for ten minutes', P.asks.length, 2);
   P.pass(4000); P.fire('online'); await settled();
   same('the loader, back online beside an older copy: asked for at once', [P.asks.length, S()], [3, [true, true, true]]);
-  same('the loader, the site\'s own at last', [await answer(P, 2, SITE, NEW), P.S.has('w:jasy')], [[[[false, true, true], ['tplost ' + FILE]], [[false, false, true], ['tpsound ' + FILE]]], true]);
-  P.pass(400000); P.S.need('pre'); P.fire('online'); await settled();
-  same('…and asked for no more', P.asks.length, 3);
+  same('the loader, the site\'s own at last: what the copy has waits for nothing while it comes', [await answer(P, 2, SITE, NEW), P.S.has('w:jasy')], [[[[true, true, true], []], [[false, false, true], ['tplost ' + FILE, 'tpsound ' + FILE]]], true]);
+  const looks = P.looks.length;
+  P.pass(700000); P.S.need('pre'); P.fire('online'); await settled();
+  same('…and asked for no more, nor looked for', [P.asks.length, P.looks.length], [3, looks]);
+
+  /* a line that is only slow: the worker gives the copy it has after six silent seconds, and goes on bringing the file */
+  P = page(true);
+  P.S.need('pre'); await settled(); P.pass(6000); await answer(P, 0, COPIED, CLIPS);
+  P.pass(130000); P.S.need('pre'); await settled(); P.brought = true; P.pass(9000); P.S.need('pre'); await settled();
+  same('the loader, an older copy after six silent seconds: two minutes later the site is not asked again', [P.asks.length, P.looks, S()], [1, [version], [true, false, true]]);
+  P.pass(1000); P.S.need('pre'); await settled();
+  same('…but as soon as the file is found on the phone it is asked for', [at(P), P.looks, S()], [[[version, undefined], [version + '&r=2', undefined]], [version, version], [true, true, true]]);
+  same('…and in', [(await answer(P, 1, SITE, NEW))[1], P.S.has('w:jasy')], [[[false, false, true], ['tplost ' + FILE, 'tpsound ' + FILE]], true]);
+  P = page(true); P.brought = true;
+  P.S.need('pre'); await settled(); P.pass(6000); await answer(P, 0, COPIED, CLIPS); P.pass(10000); P.S.need('pre'); await settled(); await answer(P, 1, COPIED, CLIPS);
+  for (let k = 0; k < 20; k++) { P.pass(20000); P.S.need('pre'); await settled(); }
+  same('the loader, a file that is there by its name, and answers as an older copy even so: found once, not for ever', [P.asks.length, P.looks.length], [2, 1]);
+  P.pass(200000); P.S.need('pre'); await settled();
+  same('…and asked of the site after ten minutes', P.asks.length, 3);
+  P = page(true); delete P.site.kept;
+  P.S.need('pre'); await settled(); await answer(P, 0, COPIED, CLIPS); P.pass(60000); P.S.need('pre'); P.pass(60000); P.S.need('pre'); await settled();
+  same('the loader, beside an index.html that does not say what the phone has: as before, two minutes', P.asks.length, 2);
 
   P = page(false);
   P.S.need('pre'); same('a board by itself, a file asked for', [P.tags.map((t) => t.src), P.asks.length, S(), P.said()], [['project/' + FILE], 0, [false, true, false], []]);
@@ -275,6 +299,9 @@ function games() {
     gone = 'g3'; window.__tpVoiced = index; S.has = (k) => news.indexOf(k) < 0;
     same('tpCourse.lost, an older copy of the voice: a night, and a big star, that it knows; of a unit from after it; the whole grade',
       [of(2, 'night'), of(2, 'check'), of(5, 'night'), of(5, 'check')].map((s) => C.lost({ step: s })).concat(C.lost({ grade: 'g3' }), C.lost({ step: of(5, 'night'), voice: false })), [false, false, true, true, true, false]);
+    const [one, two] = all.filter((x) => x.unit === 5 && x.kind === 'night'), odd = 'w:' + C.fold(two.data.words[0].gn);
+    S.has = (k) => k !== odd;
+    same('tpCourse.lost, a copy without one word of a unit\'s second night: its first night, the second, its big star', [one, two, of(5, 'check')].map((x) => C.lost({ step: x })), [false, true, true]);
     gone = 'pre'; window.__tpVoiced = { [key]: 1 }; S.has = () => here;
   }
   here = true;
@@ -320,12 +347,14 @@ function games() {
   });
 
   /* ---------- 5. the words ---------- */
-  /* the screen drawn: which files failed (fail), and a word that has no clip at all (dumb) */
+  /* the screen drawn: which files failed (fail), and a word that has no clip at all (dumb); beside an older copy of the
+     file, the words that this one lacks (lacks) */
   const listed = (s, more, o) => {
     if (o.site !== false) window.__tpSite = {};
     const b = open('Words', s, 'L2', more);
     const theirs = [].concat(...(o.fail || []).map((g) => [].concat(...C.units(g).map((u) => C.unitWords(g, u.n))))).map((w) => 'w:' + C.fold(w.gn));
     S.lost = (g) => (o.fail || []).indexOf(g) >= 0; S.has = (k) => (!S.lost(s.grade) && theirs.indexOf(k) < 0) || /^u:/.test(k);
+    if (o.lacks) S.has = (k) => o.lacks.indexOf(k) < 0;
     window.__tpVoiced = new Proxy({}, { get: (x, k) => (k === o.dumb ? undefined : 1) });
     const v = b.draw();
     b.close(); delete window.__tpSite; Object.assign(S, was); window.__tpVoiced = index;
@@ -364,6 +393,16 @@ function games() {
   same('the words of what was played in two grades: which file failed', [['g1'], ['pre'], ['g1', 'pre'], ['g2']].map((fail) => listed(s, both, { fail }).note),
     ['La voz de 1.º grado todavía no está en este aparato: abrí este grado una vez con internet.', 'La voz de Preescolar todavía no está en este aparato: abrí este grado una vez con internet.',
       'La voz de Preescolar y 1.º grado todavía no está en este aparato: abrí cada grado una vez con internet.', '']);
+  /* an older copy of 3.º grado's file, from before its last unit: said over the lists with a word of that, and no other */
+  {
+    const n = C.writtenUnits('g3').now.pop(), keys = (u) => C.unitWords('g3', u).map((w) => 'w:' + C.fold(w.gn)), old = [];
+    for (let u = 1; u < n; u++) old.push(...keys(u));
+    const lacks = keys(n).filter((k) => old.indexOf(k) < 0), upto = (u) => ({ done: C.sample('g3', 'L2', 4 * u).done, checks: {} });
+    const [two, last, before, after] = [{ words: 2 }, { words: n }, upto(n - 1), upto(n)].map((more) => listed(C.sessions('g3')[1], more, { fail: ['g3'], lacks }));
+    const line = 'La voz de 3.º grado todavía no está en este aparato: abrí este grado una vez con internet.';
+    same('the words beside an older copy of their voice: of unit 2, of the newest, of all before that, of all', [two, last, before, after].map((x) => x.note), ['', line, '', line]);
+    same('…and which of them play', [two, last, before, after].map((x) => [x.rows.some((r) => r.can), x.rows.every((r) => r.can)]), [[true, true], [last.rows.some((r) => r.can), false], [true, true], [true, false]]);
+  }
   slow();
   console.log(played + ' games and big stars played with the voice file failed as with the voice off, ' + crossed + ' of them saying that there is no voice yet; ' + tries + ' first tries counted the same; ' + paths + ' paths; the words of ' + units + ' units, ' + spoken + ' of them with a talk to say');
 }

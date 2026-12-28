@@ -4954,7 +4954,7 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
     check('…and a card that gets its words keeps a picture to see', seen > 500 && !small.length, small.slice(0, 4).join(' | ') || seen + ' pictures');
     check('…the drawing as large as the first question was', !jumps.length, jumps.slice(0, 4).join(' | '));
     /* a long word in its box, a sentence written in Mborevi'i's bubble (the voice off) on the screen, over no title and
-       over no picture there is to choose, a sentence put together on its card
+       over no picture there is to choose, a sentence put together on its card, the word of a star beside it
        (the deal is always the same here too: with this one the day game asks for its three longest sentences) */
     const out = []; let long = 0;
     const SOME = [['g1u05n3', ''], ['g1u01n1', ''], ['g3u02n3', 'make'], ['g3u02n2', 'wh'], ['g3u05n2', 'wh'], ...[0, 1, 2, 3, 4, 5].map((r) => ['g1u05n3', 'read', { r }]),
@@ -4968,7 +4968,7 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
       await p.setViewportSize({ width: size[0], height: size[1] }); await aA(p, by); await go("window.__tpSalt = 'fit1'; app.act.go('Main');");
       await go(`const C = window.tpCourse, k = '${game}'; app.setState({ grade: '${id.slice(0, 2)}', voice: false, cur: '${id}', game: k && k !== 'check' ? k : null, screen: !k ? 'Tonight' : k === 'check' ? 'Check' : C.screenOf(k, C.session('${id}')), walk: null, warmed: '${id}' });`);
       if (state) { await p.evaluate(`((b) => { const s = ${JSON.stringify(state)}; if ('${game}' === 'sentence') { const w = b.wordsList[s.r]; s.got = w.parts.slice(); s.used = w.parts.map((_, k) => k); } b.setState(s); })(${BOARD('onBack')})`); await p.waitForTimeout(150); }
-      const [n, bad] = await p.evaluate(([slack, tale]) => {
+      const [n, bad] = await p.evaluate(([slack, tale, found]) => {
         const f = document.getElementById('frame'), x = f.getBoundingClientRect(), s = x.width / 390, bad = []; let n = 0;
         for (const e of f.querySelectorAll('div, h1, span')) {
           if (e.firstElementChild || !e.textContent.trim() || getComputedStyle(e).display === 'inline') continue;
@@ -5009,8 +5009,18 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
           const r = e.getBoundingClientRect(), q = e.parentElement.getBoundingClientRect(), blank = (r.height - parseFloat(getComputedStyle(e).fontSize) * s) / 2, over = Math.max(q.top - r.top - blank, r.bottom - blank - q.bottom);
           if (over > 1) bad.push('«' + e.textContent + '» in the bubble of the scene, ' + over.toFixed(1) + ' px over its row');
         }
+        /* (the word of a star just found is written beside it, not over it) */
+        if (found) {
+          const tag = f.querySelector('[aria-hidden="true"][style*="width: 140px"] > [lang="gn"]'), word = tag ? tag.textContent : '?';
+          const star = [...f.querySelectorAll('button[aria-label^="Estrella"]')].filter((e) => e.getAttribute('aria-label').indexOf(', ' + word) > 0)[0];
+          if (!star) bad.push('the star found has no word beside it');
+          else {
+            const t = tag.getBoundingClientRect(), r = star.getBoundingClientRect(), a = r.left + r.width / 2, b = r.top + r.height / 2;
+            if (a > t.left && a < t.right && b > t.top - 6 * s && b < t.bottom + 6 * s) bad.push('«' + word + '» lies over its star');
+          }
+        }
         return [n, bad];
-      }, [by > 1.5 ? 4 : 1.5, game === 'tale']);
+      }, [by > 1.5 ? 4 : 1.5, game === 'tale', game === 'stars' && !!state.right]);
       long += n; for (const x of bad) out.push(`${id} ${game || 'tonight'}, letters ${by} times larger: ${x}`);
     }
     check('…a long word keeps inside its box, a sentence on its card, and one in his bubble on the screen, over no title or picture', long > 150 && !out.length, out.slice(0, 5).join(' | ') || long + ' lines');
@@ -5318,18 +5328,21 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
     }
     check('…the button after a big star, the titles of the lists and the grades\' buttons are whole, and in the grades\' sky nothing lies over a name', !cut.length, cut.slice(0, 5).join(' | '));
     /* the question map: four windows in the first unit of tales, three in the legends', one with a word of two rows */
-    const past = []; let words = 0;
+    const past = []; let words = 0, least = 99;
     for (const id of ['g3u02n2', 'g3u05n2']) {
       await aA(p, 1); await go("app.act.go('Main');"); await go(`app.setState({ cur: '${id}', game: 'wh', screen: 'Map', walk: null, warmed: '${id}' });`); await p.waitForTimeout(600);
       for (const by of [1, 1.15, 1.5, 2]) {
         await aA(p, by); await p.waitForTimeout(250);
+        /* (how far each row's ink is from the window's edge, below and at its sides) */
         const near = await p.evaluate(`(() => { ${RULER}
-          return [...fr.querySelectorAll('[role="img"] > [lang="gn"]')].map((e) => { const q = box(e.parentElement), edge = parseFloat(getComputedStyle(e.parentElement).borderTopWidth), ls = lines(e);
-            return [e.textContent, Math.round(10 * (Math.min(q.b - box(e).b, ...ls.map((x) => Math.min(x.l - q.l, q.r - x.r))) - edge)) / 10]; }); })()`);
-        words += near.length; near.forEach(([gn, left]) => { if (left < 0) past.push(`${id}, letters ${by} times larger: «${gn}» is ${-left} px over the edge of its window`); });
+          const pen = document.createElement('canvas').getContext('2d');
+          return [...fr.querySelectorAll('[role="img"] > [lang="gn"]')].map((e) => { const q = box(e.parentElement), edge = parseFloat(getComputedStyle(e.parentElement).borderTopWidth), rows = e.textContent.split(' ');
+            pen.font = getComputedStyle(e).font; const foot = (x, i) => { const m = pen.measureText(rows[i] || e.textContent); return x.t + m.fontBoundingBoxAscent + m.actualBoundingBoxDescent; };
+            return [e.textContent, Math.round(10 * (Math.min(...lines(e).map((x, i) => Math.min(q.b - foot(x, i), x.l - q.l, q.r - x.r))) - edge)) / 10]; }); })()`);
+        words += near.length; near.forEach(([gn, left]) => { least = Math.min(least, left); if (left < 1.2) past.push(`${id}, letters ${by} times larger: «${gn}» is ${left} px from the edge of its window`); });
       }
     }
-    check('…and the word of each window of the question map stays inside it', words === 28 && !past.length, past.slice(0, 5).join(' | ') || words + ' words');
+    check('…and the word of each window of the question map stays inside it', words === 28 && !past.length, past.slice(0, 5).join(' | ') || words + ' words, ' + least + ' px from it at the least');
     /* the path once all that is written of a grade is played: its header names the unit to come, with the longest title
        and Spanish there are, over that unit's big star */
     const over = [], ends = [];
@@ -5364,9 +5377,10 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
   // 92. a deploy brings a unit whose tales need scenes, and questions, that the version before does not know, and the
   // visit is cut once the app is there: the phone has the new lessons and engine, and of the boards of the games its
   // copies of the version before. A new legend is not told over the pictures of another tale: its screen says that it
-  // has not come to this phone, while a tale those copies know is told as ever; and the line back, the right boards
-  // come in their place by themselves
-  if (want(92)) {
+  // has not come to this phone, while a tale those copies know is told as ever, also while the right boards are on their
+  // way; and the line back, those come in their place by themselves
+  // 93. …and the voice of the grade, and Mborevi'i, are the version before's
+  if (want(92) || want(93)) {
     const site = await pagesLike();
     const { visit, offline, copied } = visits(site);
     const read = (f) => fs.readFileSync(path.join(ROOT, 'project', f + '.dc.html'), 'utf8');
@@ -5395,7 +5409,7 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
       return { race: n(/^karumbe/), moon: n(/^(jasy|mbyja)/) };
     });
     const LOST = /^\/project\/(Scene|Map)\.dc\.html$/;
-    {
+    if (want(92)) {
       const ctx = await b.newContext(phone);
       site.set({ files: WAS });
       const first = await visit(ctx), kept = await copied(first.p);
@@ -5422,7 +5436,7 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
       check('…and then the legend is told with its own pictures', /Jasy ndaje/.test(t5) && !!d5.moon && !d5.race, `${t5.slice(0, 80)} | drawn: ${JSON.stringify(d5)}`);
       await ctx.close();
     }
-    {
+    if (want(92)) {
       /* no line at all: the same message, and a way back */
       const ctx = await b.newContext(phone);
       site.set({ files: WAS });
@@ -5445,14 +5459,37 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
       site.set({ wait: 0 });
       await ctx.close();
     }
-    {
+    if (want(92)) {
+      /* a slow line: the right boards are asked for as the new legend is opened, and take five seconds. The race, which
+         the older copies know, is told meanwhile at once, and goes on where the child is when they come */
+      const ctx = await b.newContext(phone), GAMES = /\/project\/(Story|Scene|Map)\.dc\.html$/;
+      site.set({ files: Object.assign({ '/project/Story.dc.html': read('Story') + '\n' }, WAS) });
+      const one = await visit(ctx), kept = await copied(one.p); await at(one.p, 'g3u05n2', { meet: 1 }); await one.p.close();
+      site.set({ files: {}, lose: GAMES });
+      const { p } = await visit(ctx), go = (id) => p.evaluate(`(${APP}).act.open('${id}', 'tale')`);
+      await p.waitForFunction(() => !window.__tpSite.coming('Story'), null, { timeout: 20000 }).catch(() => {});
+      site.set({ lose: null, slow: [GAMES, 5000] });
+      await tap(p, /¡Vamos!/); await go('g3u05n2'); await p.waitForTimeout(800); const s1 = await screen(p); await p.goBack(); await p.waitForTimeout(500);
+      const since = Date.now(); await go('g3u02n1'); const s2 = await until(p, /karumbe|jaguarete/i), ms = Date.now() - since; await p.waitForTimeout(600); const d2 = await drawn(p), early = await p.evaluate(() => !window.tpCourse.knows.Scene);
+      await tap(p, /^Upéi/); const s3 = await screen(p);
+      await p.waitForFunction(() => window.tpCourse.knows.Scene && !window.__tpSite.coming('Story'), null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(1500); const s4 = await screen(p);
+      check('…while the right boards are on their way a tale that the older ones know is told at once, and goes on where the child is when they come', kept && /^Ya viene/.test(s1) && ms < 1500 && !!d2.race && early && s3.slice(0, 120) !== s2.slice(0, 120) && s4 === s3,
+        `${kept ? '' : 'the first visit kept no copies; '}${s1.slice(0, 40)} | after ${ms} ms: ${s2.slice(0, 60)} | drawn: ${JSON.stringify(d2)}, the right scenes ${early ? 'not here yet' : 'here already'} | the next page: ${s3.slice(0, 90)} | and then: ${s4.slice(0, 90)}`);
+      await p.goBack(); await p.waitForTimeout(500); await go('g3u05n2');
+      const s5 = await until(p, /Jasy ndaje/); await p.waitForTimeout(600); const d5 = await drawn(p);
+      check('…and the next one is told by the right ones', /Jasy ndaje/.test(s5) && !!d5.moon && !d5.race, `${s5.slice(0, 80)} | drawn: ${JSON.stringify(d5)}`);
+      site.set({ slow: null });
+      await ctx.close();
+    }
+    if (want(93)) {
       /* the voice of the grade, and Mborevi'i, are the version before's too, which had no game that asks why: the words
          of the units that the voice knows play, and the path says that it is missing only of a night whose words it
          lacks */
       const other = await b.newContext(phone), voice = fs.readFileSync(path.join(ROOT, 'project/tp-sound-g3.js'), 'utf8').split('\n');
       const NEWS = await (await visit(other)).p.evaluate(() => window.tpCourse.unitWords('g3', 5).map((w) => 'w:' + window.tpCourse.fold(w.gn))); await other.close();
       const ctx = await b.newContext(phone), early = voice.filter((l) => !NEWS.some((k) => l.indexOf('  c[' + JSON.stringify(k) + ']') === 0)).join('\n');
-      site.set({ files: Object.assign({ '/project/tp-sound-g3.js': early, '/project/Mborevi.dc.html': read('Mborevi') + '\n' }, WAS), lose: /Why/ });
+      const sound = fs.readFileSync(path.join(ROOT, 'project/tp-sound.js'), 'utf8').replace(/("tp-sound-g3\.js": ?")\w+/, (m, x) => x + crypto.createHash('sha1').update(early).digest('hex').slice(0, 10));
+      site.set({ files: Object.assign({ '/project/tp-sound-g3.js': early, '/project/tp-sound.js': sound, '/project/Mborevi.dc.html': read('Mborevi') + '\n' }, WAS), lose: /Why/ });
       const one = await visit(ctx); await at(one.p, 'g3u02n1', {}); await one.p.reload();
       let kept = false;
       for (let i = 0; i < 120 && !kept; i++) {
@@ -5483,10 +5520,14 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
       await p.waitForTimeout(1200); await tap(p, /Cerrar/); await tap(p, /Volver|Atrás|Camino/i); await p.waitForFunction(() => window.tpSound.lost('g3'), null, { timeout: 40000 }).catch(() => {}); await p.waitForTimeout(500);
       const s2 = await until(p, MUTE);
       check('…an older copy of the voice plays the words it knows, and the path says that the voice is missing only on a night whose words it lacks', kept && NEWS.length > 5 && v1.known && !v1.night && !MUTE.test(s1) && MUTE.test(s2), `${kept ? '' : 'the first visit kept no copies; '}${JSON.stringify(v1)} | ${s1.slice(0, 70)} | ${s2.slice(0, 90)}`);
-      site.set({ lose: null });
-      await p.evaluate(() => window.dispatchEvent(new Event('online'))); await p.waitForFunction(() => !window.tpSound.lost('g3') && !window.tpSound.pending('g3'), null, { timeout: 15000 }).catch(() => {});
-      const v2 = await p.evaluate((k) => ({ lost: window.tpSound.lost('g3'), all: k.every((x) => window.tpSound.has(x)) }), NEWS);
-      check('…and the line back brings the voice itself', !v2.lost && v2.all, JSON.stringify(v2));
+      /* (a line so slow that the older copy answers once more; the worker goes on bringing the voice, and the page, which
+         a child who plays has drawn now and then, finds it on the phone) */
+      site.set({ lose: null, slow: [/tp-sound-g3/, 8000], watch: /tp-sound-g3/ }); const asks = site.asks().length;
+      await p.evaluate(() => window.dispatchEvent(new Event('online')));
+      for (let i = 0; i < 60 && await p.evaluate(() => window.tpSound.lost('g3') || window.tpSound.pending('g3')); i++) { await p.waitForTimeout(500); await p.evaluate(`(${APP}).setState({})`); }
+      const v2 = await p.evaluate((k) => ({ lost: window.tpSound.lost('g3'), all: k.every((x) => window.tpSound.has(x)) }), NEWS), once = site.asks().length - asks;
+      check('…and the line back brings the voice itself, asked of the site only once also where that is slow to answer', !v2.lost && v2.all && once === 1, `${JSON.stringify(v2)}, asked ${once} times`);
+      site.set({ slow: null, watch: null });
       await ctx.close();
     }
     await site.close();

@@ -707,6 +707,8 @@
   var late = {}, rest = [], failed = {}, nextAsk = 0;
   function here() { return typeof navigator !== 'undefined' && !!(navigator.serviceWorker && navigator.serviceWorker.controller); }
   function had(url) { return !!(boards[url] && boards[url].Component); }
+  /* what there is to draw of a board: itself, or the copy whose place it is on its way to take (anew, below) */
+  function asIs(url) { var b = boards[url]; return (b && (b.Component || (b.was && b.was.Component))) || null; }
   function missing() {
     return rest.concat(Object.keys(late)).filter(function (u, i, all) { return !had(u) && all.indexOf(u) === i; });
   }
@@ -778,7 +780,7 @@
     return [url].concat(Object.keys(kids).map(function (k) { return kids[k]; })).filter(function (u, i, all) { return boards[u] && (aged[u] || boards[u].was) && all.indexOf(u) === i; });
   }
   function unfit(url, props) {
-    return had(url) && typeof options.fits === 'function' && copies(url).length > 0 && !options.fits(url.split('/').pop().replace('.dc.html', ''), props);
+    return !!asIs(url) && typeof options.fits === 'function' && copies(url).length > 0 && !options.fits(url.split('/').pop().replace('.dc.html', ''), props);
   }
   /* one asked for again in the place of its copy, which is drawn until the other is there (the child's tapir would go
      from every screen meanwhile), and stays where no other comes. (The version mark says what the app started with,
@@ -853,7 +855,7 @@
         this.title = t;
         if (this.was && this.props.whole && typeof options.drawn === 'function') options.drawn(this.state.seen);
       }
-      ready() { return had(url) && !unfit(url, this.props.props); }
+      ready() { return !!asIs(url) && !unfit(url, this.props.props); }
       /* the element that holds this screen, and the screen's title */
       place() { var el = ReactDOM.findDOMNode(this); return el && el.parentNode; }
       head() { var at = this.props.whole && this.place(); return at && at.querySelector('h1'); }
@@ -879,7 +881,10 @@
       }
       render() {
         var self = this, p = this.props, ink = this.state.ink;
-        if (this.ready()) return h(boards[url].Component, p.props);
+        /* (once it is drawn it stays the board it is, also when a newer one takes its place: that one would be drawn
+           anew, and the child's turn lost. The screen has the newer one the next time it opens) */
+        if (this.ready()) return h(this.as = this.as || asIs(url), p.props);
+        this.as = null;
         if (!p.whole) return null;
         var box = { padding: 'calc(var(--list-h, 844px) * .2) 28px', textAlign: 'center', color: ink, font: '700 17px/1.45 system-ui, sans-serif' };
         var title = function (text) { return h('h1', { tabIndex: -1, style: { margin: 0, font: 'inherit', fontSize: '20px', outline: 'none' } }, text); };
@@ -971,10 +976,10 @@
         url: url,
         board: board,
         child: function (name) {
-          var u = board.children[name], b = boards[u];
+          var u = board.children[name];
           /* one that came late stays in its wrapper: another kind of component in its place would be drawn anew, and
              the child's turn lost */
-          return late[u] || (b && (b.Component || (b.was && b.was.Component))) || Missing;
+          return late[u] || asIs(u) || Missing;
         }
       };
       var tree = board.tree;

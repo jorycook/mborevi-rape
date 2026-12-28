@@ -299,8 +299,9 @@ es: again.length > 1 ? ' · Las que todavía le cuestan. La estrella grande se l
 items: again.map((it) => row(it.g)(it))
 }] : [];
 /* over the words when they do not play, why: the voice is off; or, on the site, the voice file of a grade of theirs
-   failed (the path's card says it with the same words), until it comes */
-const gone = quiet || !window.__tpSite || !C.lost ? [] : C.ORDER().filter((g) => L.grades.indexOf(g) >= 0 && C.lost({ grade: g })).map((g) => C.meta(g).label);
+   failed (the path's card says it with the same words), until it comes. An older copy of it may have them all */
+const silent = (g) => L.groups.some((x) => x.grade === g && x.items.some((it) => C.lost({ grade: g }, it.key)));
+const gone = quiet || !window.__tpSite || !C.lost ? [] : C.ORDER().filter(silent).map((g) => C.meta(g).label);
 const last = gone.pop();
 const why = quiet ? 'La voz está apagada, así que las palabras no suenan: se prende en Para grandes, en «La voz».'
 : last ? 'La voz de ' + (gone.length ? gone.join(', ') + ' y ' : '') + last + ' todavía no está en este aparato: abrí ' + (gone.length ? 'cada' : 'este') + ' grado una vez con internet.' : '';

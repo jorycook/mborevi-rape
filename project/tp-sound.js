@@ -308,9 +308,14 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"4f93343dd1
      Until a download of it brings something again its words cannot be heard: api.lost says so, and the 'tplost' event
      tells the open screen each time that changes.
      Where the network does not answer, the site's worker answers with the copy that the phone has, and says so (sw.js:
-     X-Mborevi-Copy). It may be of the version before, without the words of a new unit. What it has plays; the file is
-     lost all the same (tpCourse.lost asks of each word whether it is here), and asked for again as the phone is back
-     online, or by the first screen that wants it LATER ms after: a line that was only slow has brought it by then. */
+     X-Mborevi-Copy). It may be of the version before, without the words of a new unit. What it has plays, and the file
+     is lost all the same (tpCourse.lost asks of each word whether it is here) until the site's own is in. On a line
+     that was only slow the worker goes on bringing that one, and keeps it. So while screens want the file, the phone is
+     looked through now and then, PEEK ms apart at least, for a copy of the right version (kept, index.html); once there
+     is one it is asked for again, and comes from there. The site itself is asked again as the phone is back online, or
+     LATER ms after the older copy's answer, for an ask that had failed; but LONG ms after it where the line had been
+     silent for SILENT ms, or where it was not the first: each ask is a whole download, and beside one that is still on
+     its way it would only make both slower. */
   var asked = {};       /* each file asked for: 'coming', then 'in' (none while it is not asked, or after a failure) */
   var tries = {};       /* how many times each file has been asked for on the site */
   var wanted = {};      /* each file a screen has wanted, by its grade: asked for again when the phone is back online */
@@ -321,7 +326,13 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"4f93343dd1
                            failure, is drawn at once, and every drawing asks: it would fail again and again) */
   var REST = 3000;
   var older = {};       /* when the phone's own copy last answered for a file, which may be older (0: the site has) */
-  var LATER = 120000;
+  var waits = {};       /* …and how long from then until a screen that wants the file asks the site again */
+  var LATER = 120000, LONG = 600000, SILENT = 5000;
+  var from = {};        /* the address each file was last asked for at */
+  var peeks = {};       /* when the phone was last looked through for the right version of a file */
+  var found = {};       /* …and where it was there: once is enough. Should an older copy answer even so, it would be
+                           found, and asked for, for ever */
+  var PEEK = 10000;
   var lastByte = 0;     /* when any download of the page last ended: the line is busy, not dead */
   try {
     if (typeof PerformanceObserver === 'function') new PerformanceObserver(function () { lastByte = Date.now(); }).observe({ type: 'resource' });
@@ -332,10 +343,12 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"4f93343dd1
     lost[f] = is;
     tell('tplost', f);
   }
-  function arrived(f, copy) {
+  function arrived(f, load) {
+    var copy = !!(load && load.copy);
     asked[f] = 'in';
-    older[f] = copy ? Date.now() : 0;
-    setLost(f, !!copy);
+    older[f] = peeks[f] = copy ? Date.now() : 0;
+    waits[f] = copy && (load.silent || tries[f] > 1) ? LONG : LATER;
+    setLost(f, copy);
     tell('tpsound', f);
   }
   /* the one place where a file is known to have failed: no connection and no copy on the phone, an error for an
@@ -361,7 +374,8 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"4f93343dd1
   }
   function fetchFile(f, url, grade, how) {
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
-    var load = loads[f] = { ctl: ctl, last: Date.now(), stalled: false, dropped: false };
+    var load = loads[f] = { ctl: ctl, began: Date.now(), last: Date.now(), stalled: false, dropped: false };
+    from[f] = url;
     var dog = setInterval(function () {
       if (!ctl || Date.now() - Math.max(load.last, lastByte) < STALL) return;
       load.stalled = true;
@@ -376,8 +390,10 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"4f93343dd1
       load.last = Date.now();
       if (!r.ok) throw new Error(url + ' answered ' + r.status);
       load.copy = !!(r.headers && r.headers.get('X-Mborevi-Copy'));
-      /* the site answers: a file that had failed is on its way after all */
-      if (!load.copy) setLost(f, false);
+      load.silent = Date.now() - load.began >= SILENT;
+      /* the site answers: a file that had failed is on its way after all. (Not so beside an older copy, whose words
+         play: one of them would wait for the file, and a question that is written would go from the screen) */
+      if (!load.copy && !older[f]) setLost(f, false);
       return readText(r, function () { load.last = Date.now(); });
     }).then(function (text) {
       clearInterval(dog);
@@ -386,7 +402,7 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"4f93343dd1
       var el = document.createElement('script');
       el.text = text;
       (document.head || document.body || document.documentElement).appendChild(el);
-      arrived(f, load.copy);
+      arrived(f, load);
     }).catch(function () {
       clearInterval(dog);
       if (loads[f] === load) delete loads[f];
@@ -398,11 +414,26 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"4f93343dd1
   }
   /* a file that only an older copy has answered for: it may be asked for once more */
   function anew(f) { if (older[f] && asked[f] === 'in') delete asked[f]; }
+  /* is the right version among the phone's copies by now? (an index.html from before this says nothing of them) */
+  function peek(f) {
+    var site = window.__tpSite;
+    if (found[f] || !site || typeof site.kept !== 'function' || Math.abs(Date.now() - peeks[f]) < PEEK) return;
+    peeks[f] = Date.now();
+    site.kept(from[f]).then(function (is) {
+      if (!is || found[f] || !older[f] || asked[f] !== 'in') return;
+      found[f] = true;
+      anew(f);
+      api.need(wanted[f]);
+    }).catch(function () {});
+  }
   api.need = function (grade) {
     var f = grade ? 'tp-sound-' + grade + '.js' : '';
     if (!f || (window.__tpSoundFiles || []).indexOf(f) < 0) return;
     wanted[f] = grade;
-    if (navigator.onLine !== false && Math.abs(Date.now() - older[f]) >= LATER) anew(f);
+    if (older[f] && asked[f] === 'in') {
+      if (navigator.onLine === false || Math.abs(Date.now() - older[f]) < waits[f]) return peek(f);
+      anew(f);
+    }
     if (asked[f] || Math.abs(Date.now() - rests[f]) < REST) return;
     if (typeof document === 'undefined' || !document.createElement || !document.getElementsByTagName) return;
     asked[f] = 'coming';

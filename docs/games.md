@@ -43,12 +43,13 @@ night. Each unit ends with its big star, a quiz.
   least six nights old that have not come back yet, then the one asked longest ago. It is none of the night's three
   games: the night's button says «Jaha! · ¿Te acordás?» for it, it gives no star, it ends in the night's first game, and
   closed it does not come again for that night on that visit. Never a word the night teaches too, by ear only words that
-  can be heard; its wrong pictures are of words already met in its unit, and one that was right before in that warm-up
-  is no wrong one later, where the unit has another. The last words of a grade come back in the next one: its warm-ups
-  begin with a word of the last two units of the grade before (one a night, more on the first nights), played there and
-  not asked since, or missed. Such a word is read, since its clip is in the other grade's voice file; by ear it is asked
-  only while that file is here. Played night after night, of the words that have eight more days of their grade after
-  them the share never asked again after their own night falls from 38 % to none in Preescolar, from 54 % to none in 1.º
+  can be heard; its wrong pictures are of words already met, as the child's record has it, in its unit first, and one
+  that was right before in that warm-up is no wrong one later, where the unit has another (but the lamp turned off is
+  always asked beside the lamp turned on). The last words of a grade come back in the next one: its warm-ups begin with
+  a word of the last two units of the grade before (one a night, more on the first nights), played there and not asked
+  since, or missed. Such a word is read, since its clip is in the other grade's voice file; by ear it is asked only
+  while that file is here. Played night after night, of the words that have eight more days of their grade after them
+  the share never asked again after their own night falls from 38 % to none in Preescolar, from 54 % to none in 1.º
   grado, from 57 % to 10 % in 2.º grado and from 71 % to 1 % in 3.º grado, and of those not asked a week or more later
   from 70 % to 9 %, from 74 % to 13 %, from 79 % to 19 % and from 84 % to 13 % (`tests/test-recall.js` counts it; with
   three words a night 3.º grado would keep 19 % and 34 %).

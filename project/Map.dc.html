@@ -417,10 +417,10 @@ const now = i === q && !st.right;
    three windows leave more room for a word than four. Where the letters are larger the picture gives way, and the
    word stays off the window's edge */
 const words = w.gn.split(' '), long = words.reduce((x, y) => C.chars(y).length > C.chars(x).length ? y : x), len = C.chars(long).length;
-const size = (C.sized || ((px) => px + 'px'))(roomy ? 15 : len > 9 ? 12 : len > 7 ? 13 : 15, roomy ? 94 : 64, long), px = words.length > 1 ? '47' : '54';
+const size = (C.sized || ((px) => px + 'px'))(roomy ? 15 : len > 9 ? 12 : len > 7 ? 13 : 15, roomy ? 90 : 62, long), px = words.length > 1 ? '47' : '54';
 return {
 word: w.gn, px, wrap: words.length > 1 ? 'normal' : 'nowrap', gap: words.length > 1 ? '-.03em' : 'normal',
-side: 'min(' + px + 'px, calc(78.5px - ' + (words.length > 1 ? 2.2 : 1.1) + ' * ' + size + ' * var(--letters, 1)))',
+side: 'min(' + px + 'px, calc(' + (words.length > 1 ? '78.5px - 2.2' : '76px - 1.1') + ' * ' + size + ' * var(--letters, 1)))',
 size, pic: full && a ? a.right.pic : w.pic,
 aria: w.es + (full && a ? ' ' + a.said.es : now ? ' (la pregunta de ahora)' : ''),
 bg: full ? '#B8F0E0' : '#FFF7EC', rim: '#3B2418', o: full || now ? 1 : 0.62, now,

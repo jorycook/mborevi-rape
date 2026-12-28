@@ -1199,7 +1199,7 @@
     "ovy'a": ['ohayhu', 'memby', 'apáy', "apu'ã", 'ajovahéi', 'arambosa', "aha-mbo'ehaópe", 'añembosarái', 'ajapo-tembiaporã',
       'aipytyvõ-sýpe', 'ajahu', 'akaru-pyhare', 'aipota-vakapipopo', 'jakaru', 'oñani', 'karréra vosa'],
     'oñembyasy': ["ivare'a", 'ndaikatúi-aha', 'ndaipotái', "ajapova'erã"], ipochy: ['ndaipotái', "ajapova'erã"], "ikane'õ": ["ajapova'erã"],
-    "ivare'a": ['arambosa', 'akaru-pyhare'], ohayhu: ['memby', 'aipytyvõ-sýpe'], memby: ['aipytyvõ-sýpe']
+    "ivare'a": ['arambosa', 'akaru-pyhare'], "chevare'a": ['arambosa', 'akaru-pyhare'], ohayhu: ['memby', 'aipytyvõ-sýpe'], memby: ['aipytyvõ-sýpe']
   };
   /* …and what a picture shows only while nothing lies beside it. Beside an eye, the face is a fair wrong picture for
      «Che resa»; alone on the screen («Ehendu porã»: is it what was said?) it has two eyes, a mouth, ears, and a place
@@ -1250,7 +1250,9 @@
      is asked too is no wrong one (C.shows); with opts.said it is this word's picture that is shown, by itself, and the
      other word that is said of it («Ehendu porã»: is it a star?). opts.old (Pick: every round from 1.º grado on, a word
      asked the second time in Preescolar) takes one of them from an earlier night, where there is one: among tonight's
-     pictures alone, keeping off those that were right before would find most of the words left */
+     pictures alone, keeping off those that were right before would find most of the words left. opts.met (the warm-up:
+     the pictures of the nights that this child has played) takes those first, band by band, and the others only if
+     still short */
   function bandsOf(g, unitN, night) {
     var bands = [[], [], [], []];
     C.units(g).forEach(function (u) {
@@ -1274,7 +1276,7 @@
       bands[0].concat(bands[1], bands[2]).some(function (w) {
         var t = bare(w.gn);
         if ((w.pic || w.gn) !== pair || seen['w:' + t] || within(t, target) || within(target, t) || alike(pair, tpic)) return false;
-        if (opts.voiced && !C.voiced(w)) return false;
+        if (opts.voiced && !C.voiced(w) || opts.met && !opts.met[pair]) return false;
         seen['p:' + pair] = 1; seen['w:' + t] = 1;
         out.push(w);
         return true;
@@ -1304,6 +1306,7 @@
       bands[0].forEach(function (w) { tonight['p:' + (w.pic || w.gn)] = 1; tonight['w:' + bare(w.gn)] = 1; });
       fill(bands[1].concat(bands[2]), 'o', Math.min(n, out.length + 1), tonight);
     }
+    if (opts.met) bands.forEach(function (band, bi) { fill(band.filter(function (w) { return opts.met[w.pic || w.gn]; }), 'm' + bi, n, seen); });
     bands.forEach(function (band, bi) { fill(band, bi ? 'b' + bi : 'n', n, seen); });
     return out.slice(0, n).map(C.word);
   };

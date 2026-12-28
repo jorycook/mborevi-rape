@@ -64,24 +64,24 @@ node tests/test-boards.js
 
 `test-boards.js` checks that the boards `index.html` asks for (`BOARDS`) are the boards `App.dc.html` imports, directly
 or through another: a board added to the app must be added there too. The start waits for the first nine alone (the app,
-its screens up to tonight's games, Mborevi'i), and none of them may show one that comes later; of those, the two that
-a night opens on (its first game, and the words from before) head the list. It checks that the order
-game's cards draw the story's scenes as `Story.dc.html` does (`Order.dc.html` repeats that art, smaller): the same
-scenes, drawing, stars and Milky Way. And that `index.html`'s two descriptions (search results, a shared link) say what
-can be played as the lessons have it (each grade written in full by name, a grade written in part as «parte de» it, no
-count of units), that no screen calls the app «código abierto» while the repository has no licence, that every page says
-it is UTF-8 within its first 1024 bytes, and that every plain link and picture of a board leads to a file that is there,
-read from the board's own folder as the runtime reads it. It also holds three things settled for 2.º grado's unit 6: the
-grown-ups' screen's line on the songs and tongue twisters, word for word (the synthetic voice neither sings nor keeps
-the beat; it says the text while the app marks the beat, and a grown-up says it too, with the child); the rhyme game's
-end card, whose line is drawn at 15 px; and each board whose header has a line under its title: the keyboard's ring goes
-round both (`data-ring="head"`), and its rule must lift the header above what is drawn after it and let taps through
-while the ring shows (z-index 2, pointer-events none). A small control whose 64 px tap area reaches over what is beside
-it (Back, close, «Para grandes», a word's speaker) has that ring round what is drawn of it, by a rule in `App.dc.html`,
-the sky's «Jugar otra vez» has it round its pill, and a button that draws a dark edge of its own has it round that edge
-(on it nobody could tell the ring). What answers a tap though it is no button (a picture that says its word again, a
-grade's name in the sky) says so with `data-tap`, by which `index.html` hears a child's finger on it as on a button.
-Every screen of the app has one heading, its title, where the focus goes as the screen opens. On the site App's rule and
+its screens up to tonight's games, Mborevi'i), and none of them may show one that comes later; of those, the two that a
+night opens on (its first game, and the words from before) head the list. It checks that the order game's cards draw the
+story's scenes as `Story.dc.html` does (`Order.dc.html` repeats that art, smaller): the same scenes, drawing, stars and
+Milky Way. And that `index.html`'s two descriptions (search results, a shared link) say what can be played as the
+lessons have it (each grade written in full by name, a grade written in part as «parte de» it, no count of units), that
+no screen calls the app «código abierto» while the repository has no licence, that every page says it is UTF-8 within
+its first 1024 bytes, and that every plain link and picture of a board leads to a file that is there, read from the
+board's own folder as the runtime reads it. It also holds three things settled for 2.º grado's unit 6: the grown-ups'
+screen's line on the songs and tongue twisters, word for word (the synthetic voice neither sings nor keeps the beat; it
+says the text while the app marks the beat, and a grown-up says it too, with the child); the rhyme game's end card,
+whose line is drawn at 15 px; and each board whose header has a line under its title: the keyboard's ring goes round
+both (`data-ring="head"`), and its rule must lift the header above what is drawn after it and let taps through while the
+ring shows (z-index 2, pointer-events none). A small control whose 64 px tap area reaches over what is beside it (Back,
+close, «Para grandes», a word's speaker) has that ring round what is drawn of it, by a rule in `App.dc.html`, the sky's
+«Jugar otra vez» has it round its pill, and a button that draws a dark edge of its own has it round that edge (on it
+nobody could tell the ring). What answers a tap though it is no button (a picture that says its word again, a grade's
+name in the sky) says so with `data-tap`, by which `index.html` hears a child's finger on it as on a button. Every
+screen of the app has one heading, its title, where the focus goes as the screen opens. On the site App's rule and
 Main's both apply, so `overflow.js --heads`, which looks at the ring as drawn, would not see the rule gone from one of
 them. The share picture's chips (`tools/render/site-images.js`) must name what can be played by the descriptions' rule
 («Parte de» a grade written in part). And it runs three boards' logic with a page's measures stood in for (a word's
@@ -96,13 +96,14 @@ down to 19 or 18 px: one quarter pixel smaller, or three); the pairs game writes
 at its spaces, at 32 px, or half a pixel smaller at a time until its widest word fits the card, never under 12 px),
 measured in the card's own font and again as each font comes in. Then the site's files and its runtime. No address in
 them begins at the root of the server («/sw.js») or goes one folder above the site («../sw.js»): GitHub serves the site
-from a folder, and there it would lead nowhere. Three rules of `runtime/dc.js` are tried, taken from its text: a value
+from a folder, and there it would lead nowhere. Four rules of `runtime/dc.js` are tried, taken from its text: a value
 that is false or true writes nothing on the screen; the screens that App shows one at a time have the size (`hint-size`)
 by which the runtime tells a whole screen from a piece of one (what it then draws when one cannot be had, a line that
 says so and the way back, or nothing for a piece, only a browser shows: part 65 of `site-checks.js`, at every push too);
-and the letters that a board asks of Google are the site's own. Who gathered a tale is drawn under its last page and,
-for the rhea of stars, on the end card, as README.md says; and no size of letters is multiplied by how much larger the
-phone makes them (`--letters`), or it would grow twice.
+where the phone has an older copy of the scenes, a legend is not told over another tale's pictures while its own are on
+their way, but a tale that the copies know is told meanwhile; and the letters that a board asks of Google are the site's
+own. Who gathered a tale is drawn under its last page and, for the rhea of stars, on the end card, as README.md says;
+and no size of letters is multiplied by how much larger the phone makes them (`--letters`), or it would grow twice.
 
 ```bash
 node tests/test-mix.js
@@ -263,26 +264,29 @@ node tests/test-lost.js
 and a clock of its own: `tpSound.lost` says yes once a download failed, never while it is only slow, and no again as
 soon as a later one is answered; a screen drawn again does not ask for the file again for 3 seconds; the phone back
 online asks at once. An older copy that the service worker answers with in the network's place is played, and the file
-counts as lost all the same, until the site itself answers: it is asked for again two minutes later, or once the phone
-is back online. Of such a copy only the words, and the nights, that it does not know count as lost. It holds too where
-the file is asked for: on the site, on the design canvas and by a board opened alone; and that a grade's file is asked
-for there as the least urgent of all, which the lines of the first screens are not. Then every game of every night and
-every big star, on every track, is played with the file failed and with the voice off, the same cards dealt: both draw
-the same all the way, but for the words that tell why, and count the same first tries. A word that plays by itself waits
-for a file that is only slow, and not for one that failed. And the path's card says it, with the grade's own name, only
-on the site, and on a unit a grown-up opened keeps the way back to the child's own path beside it. So do the words of
-«Para grandes», where only a word with no clip is counted as one with no voice yet; the two screens that list them say
-that there are talks for the two to say only where there is one, on each of the 25 units written, and the words to
-practise, with no night played yet, that there are none, before the tips on saying them. Last, the file is still on its
-way: in every game and big star that asks by ear, a tap that comes before the word is no answer, neither right nor
-wrong; the word is put at that tap, written, and said once its file is in, and the right tap after it is a first try; a
-question to be read or seen is answered at once. After a wrong answer, in those games and in the letters' and the
-building games, the word is said once, whenever its file comes, and not over «Eha'ã jey»; with the phone put away it is
-said once the child is back; and the question of the order game, which is on the phone already, is put at once. A new
-word, and a page of a story, are not passed by unheard: «Upéi» waits for the file, 9 s at most, and at the next card no
-more (nor at the lines of a poem, a twister or a song), whatever the child does meanwhile: one who taps «Upéi» as it
-lights up and one who sits still are both held once and not again, in a night's words, in a story and at the questions
-of a game (`node tests/test-lost.js late` tries that part alone, about 20 seconds).
+counts as lost all the same until the site's own is in, also while that comes: a word that the copy has does not wait
+for it. The site is asked again once the phone is back online, or two minutes later, and ten minutes later after a line
+that was silent or a second such copy, since the worker may still be bringing the file; meanwhile the phone is looked
+through for it, every ten seconds at most, and once it is found there it is asked for, once. Of such a copy only the
+words that it does not know count as lost, and the nights and the lists for «Para grandes» that have one of them. It
+holds too where the file is asked for: on the site, on the design canvas and by a board opened alone; and that a grade's
+file is asked for there as the least urgent of all, which the lines of the first screens are not. Then every game of
+every night and every big star, on every track, is played with the file failed and with the voice off, the same cards
+dealt: both draw the same all the way, but for the words that tell why, and count the same first tries. A word that
+plays by itself waits for a file that is only slow, and not for one that failed. And the path's card says it, with the
+grade's own name, only on the site, and on a unit a grown-up opened keeps the way back to the child's own path beside
+it. So do the words of «Para grandes», where only a word with no clip is counted as one with no voice yet; the two
+screens that list them say that there are talks for the two to say only where there is one, on each of the 25 units
+written, and the words to practise, with no night played yet, that there are none, before the tips on saying them. Last,
+the file is still on its way: in every game and big star that asks by ear, a tap that comes before the word is no
+answer, neither right nor wrong; the word is put at that tap, written, and said once its file is in, and the right tap
+after it is a first try; a question to be read or seen is answered at once. After a wrong answer, in those games and in
+the letters' and the building games, the word is said once, whenever its file comes, and not over «Eha'ã jey»; with the
+phone put away it is said once the child is back; and the question of the order game, which is on the phone already, is
+put at once. A new word, and a page of a story, are not passed by unheard: «Upéi» waits for the file, 9 s at most, and
+at the next card no more (nor at the lines of a poem, a twister or a song), whatever the child does meanwhile: one who
+taps «Upéi» as it lights up and one who sits still are both held once and not again, in a night's words, in a story and
+at the questions of a game (`node tests/test-lost.js late` tries that part alone, about 20 seconds).
 
 ```bash
 node tests/test-place.js
@@ -574,13 +578,14 @@ node tests/test-guess.js
 
 `test-guess.js` plays children who listen to nothing and answer by a rule, thousands of times over, as the boards deal
 the games: in the picking and the catching games one who keeps off the pictures already right, or takes the one right
-longest ago; in the warm-ups of a whole grade (whose pictures must all be of words the child has met) one who keeps off
-the pictures right before in that warm-up, or takes one seen in it and not right yet; among the fireflies' jars and the
-parts of the day one who takes another each time, the one with the fewest in it, or the one right longest ago; at the
-why game, besides, one who knows every picture of it by heart; at the rhea of stars one who takes a star not lit yet; on
-the question map one who sees what kind of answer is asked for, who keeps off the pictures already in its windows, or
-who takes a card that was a wrong one before. It prints how often each is right at the first try, and fails where that
-is much more often than by chance: such a rule would win a star without the Guarani.
+longest ago; in the warm-ups of a whole grade (whose pictures must all be of words the child has met, also where nights
+were left out or played in another order, and a word of a pair, the lamp turned on or turned off, is asked with both)
+one who keeps off the pictures right before in that warm-up, or takes one seen in it and not right yet; among the
+fireflies' jars and the parts of the day one who takes another each time, the one with the fewest in it, or the one
+right longest ago; at the why game, besides, one who knows every picture of it by heart; at the rhea of stars one who
+takes a star not lit yet; on the question map one who sees what kind of answer is asked for, who keeps off the pictures
+already in its windows, or who takes a card that was a wrong one before. It prints how often each is right at the first
+try, and fails where that is much more often than by chance: such a rule would win a star without the Guarani.
 
 ```bash
 node tests/test-yesno.js

@@ -155,7 +155,8 @@ if (links < 50) problems.push('only ' + links + ' links of the boards were looke
    - where a screen of App cannot be had it says so, with the way back (a browser draws that: site-checks.js, part 65),
      because App says that the screen fills the page (hint-size): a smaller piece only leaves its place empty;
    - where a phone has an older copy of the scenes, a legend is not told over another tale's pictures while the right
-     ones are on their way, nor in the moment between their file and their board;
+     ones are on their way, nor in the moment between their file and their board; but a tale that the copies know is
+     told meanwhile;
    - where a board asks Google for its letters, as on the canvas, it takes the site's own (DC.configure in index.html):
      the page lets in nothing of Google's, and g̃ would be drawn with whatever letters the phone has */
 {
@@ -166,8 +167,9 @@ if (links < 50) problems.push('only ' + links + ' links of the boards were looke
   const fontURL = rule(/\n  (function fontURL\([\s\S]*?\n  \})/, 'options', 'document')(
     { fonts: { [google]: own } }, { baseURI: at });
   const copies = rule(/\n  (function copies\([\s\S]*?\n  \})/, 'boards', 'aged');
-  const unfit = rule(/\n  (function unfit\([\s\S]*?\n  \})/, 'had', 'copies', 'options');
-  if (!textOf || !fontURL || whole([390, 844]) === undefined || !copies(1, 1) || !unfit(1, 1, 1)) {
+  const asIs = rule(/\n  (function asIs\([^\n]*\})\n/, 'boards');
+  const unfit = rule(/\n  (function unfit\([\s\S]*?\n  \})/, 'asIs', 'copies', 'options');
+  if (!textOf || !fontURL || whole([390, 844]) === undefined || !copies(1, 1) || !asIs(1) || !unfit(1, 1, 1)) {
     problems.push('the four rules of runtime/dc.js that are tried here are not found in it');
   } else {
     const said = [false, true, null, undefined, ['a', false, 'b'], 0].map(textOf).join('|');
@@ -191,17 +193,23 @@ if (links < 50) problems.push('only ' + links + ' links of the boards were looke
     if (ink('rgb(255, 247, 236)') !== '#3B2418' || ink('rgb(20, 13, 69)') !== '#FFF7EC') {
       problems.push('«Ya viene…» is light on the light paper of the tales, or dark on the night (runtime/dc.js, inkOn)');
     }
-    /* (the tale's board, with the scenes' older copy; that copy asked for again, the right file come; its board) */
+    /* (the tale's board, with the scenes' older copy; that copy asked for again, the right file come, and the tale's
+       board, an older copy too; the scenes' board; the tale's. What there is to draw of the two each time: 1, an older
+       copy; 2, the board. The older scenes know the race) */
     {
-      const [T, S] = ['Story', 'Scene'].map((n) => at + n + '.dc.html'), old = { Component: 1, children: {} };
-      const boards = { [T]: { Component: 1, children: { Scene: S } }, [S]: old }, aged = { [S]: true };
-      const waits = unfit((u) => !!boards[u].Component, copies(boards, aged), { fits: () => boards[S].Component === 2 });
-      const got = [waits(T)];
-      boards[S] = { was: old, children: {} }; delete aged[S]; got.push(waits(T));
-      boards[S] = { Component: 2, children: {} }; got.push(waits(T));
-      if (got.join() !== 'true,true,false') {
-        problems.push('a legend waits for its own scenes beside an older copy of them, while they come, once they are ' +
-          'there: ' + got.join() + ', not true,true,false (runtime/dc.js, copies and unfit)');
+      const [T, S] = ['Story', 'Scene'].map((n) => at + n + '.dc.html'), old = (kids) => ({ Component: 1, children: kids });
+      const boards = { [T]: { Component: 2, children: { Scene: S } }, [S]: old({}) }, aged = { [S]: true }, got = [];
+      const draws = asIs(boards), waits = unfit(draws, copies(boards, aged), { fits: (n, tale) => tale === 'race' || draws(S) === 2 });
+      const see = () => got.push([draws(T), draws(S), waits(T, 'legend'), waits(T, 'race')].map(Number).join(''));
+      see();
+      boards[S] = { was: old({}), children: {} }; delete aged[S]; see();
+      boards[T] = { was: old({ Scene: S }), children: {} }; see();
+      boards[S] = { Component: 2, children: {} }; see();
+      boards[T] = { Component: 2, children: { Scene: S } }; see();
+      if (got.join() !== '2110,2110,1110,1200,2200') {
+        problems.push('beside older copies, asked for again and coming, of the tale\'s board, of its scenes: which are ' +
+          'drawn, does a legend wait, does the race: ' + got.join() + ', not 2110,2110,1110,1200,2200 (runtime/dc.js, ' +
+          'asIs, copies and unfit)');
       }
     }
     const far = want.filter((n) => [...read('project/' + n + '.dc.html').matchAll(/<link href="([^"]+)"/g)]
@@ -319,7 +327,7 @@ fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
 /* The phone makes the letters of every line as much larger as it is set to (--letters): a size that has a most is
    divided by it (min(20px, calc(30px / var(--letters, 1)))), and one multiplied by it would grow twice */
 fs.readdirSync('project').filter((f) => /\.dc\.html$/.test(f)).forEach((f) => {
-  [...fs.readFileSync('project/' + f, 'utf8').matchAll(/font-size: [^;"]*\* *var\(--letters[^;"]*/g)].forEach((m) => problems.push(f + ': letters that grow twice where the phone\'s are larger: ' + m[0]));
+  [...fs.readFileSync('project/' + f, 'utf8').matchAll(/font-size: [^;"]*(?:\* *var\(--letters|var\(--letters[^)]*\) *\*)[^;"]*/g)].forEach((m) => problems.push(f + ': letters that grow twice where the phone\'s are larger: ' + m[0]));
 });
 /* The rhyme game's end card (2.º grado unit 6) draws its line, «¡Muy bien! 4 de 4 a la primera.», at 15 px: unit 6's
    small text was raised from 14 px (9.3 px on a 360×560 phone), and the card has room. The size the template gives

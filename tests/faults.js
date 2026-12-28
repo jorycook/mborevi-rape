@@ -187,8 +187,16 @@ const FAULTS = [
   ['the word beside a star of the rhea grows twice with larger letters', B('Stars'), 'font-size: min(20px, calc(30px / var(--letters, 1)))', 'font-size: min(20px * var(--letters, 1), 30px)', 'test-boards.js'],
   ['the rhea runs out of the race backwards', B('Scene'), "{ x: OUT, pic: 'ñandu guasu-run', flip: true }", "{ x: OUT, pic: 'ñandu guasu-run' }", 'test-pics.js'],
   ['the warm-up shows again the pictures that were right before in it', B('Pick'), 'map((o) => (got(o) && spare.shift()) || o)', 'map((o) => o)', 'test-guess.js'],
-  ['the warm-up shows a picture of a night to come', B('Pick'), 'filter((x, k) => !past || k < past)', 'filter(() => true)', 'test-guess.js'],
-  ['a word that comes back has its pictures from its own night alone', B('Pick'), 'recall ? past : s.night, {', 'recall ? target.nightN : s.night, {', 'test-guess.js'],
+  ['beside an older copy of the voice the list of words that all play says that it is not there', B('Words'), 'x.items.some((it) => C.lost({ grade: g }, it.key))', 'C.lost({ grade: g })', 'test-lost.js'],
+  ['a voice that only its older copy answers for is asked for without end from the second minute on', SOUND, 'older[f] = peeks[f] = copy ? Date.now() : 0;',
+    'peeks[f] = copy ? Date.now() : 0; older[f] = copy ? older[f] || Date.now() : 0;', 'test-lost.js'],
+  ['the path says that the voice is missing on a night whose words are all there', C, "var words = s && s.kind === 'night' ? s.data.words || [] :", "var words = s && s.kind === 'none' ? [] :", 'test-lost.js'],
+  ['the warm-up shows a picture of a night not played, nor any before it', B('Pick'), 'met: recall ? met : null }', 'met: null }', 'test-guess.js'],
+  ['the warm-up takes every night before this one for played', B('Pick'), 'x.data && (app.done || {})[x.id])', 'x.data && (x.unit < s.unit || (x.unit === s.unit && x.night < s.night)))', 'test-guess.js'],
+  ['the wish stands beside its request in a warm-up, though its night was not played', C, 'opts.met && !opts.met[pair]', 'false', 'test-guess.js'],
+  ['the warm-up asks for the lamp turned off with no other lamp', B('Pick'), 'got = (o) => o.picKey !== pair && ', 'got = (o) => ', 'test-guess.js'],
+  ['a word that comes back has its pictures from its own night alone', B('Pick'), 'recall ? 0 : s.night, {', 'recall ? target.nightN : s.night, {', 'test-guess.js'],
+  ['«Chevare\'a» is asked beside somebody having dinner', C, '"chevare\'a": [\'arambosa\', \'akaru-pyhare\'], ', '', 'test-engine.js'],
   ['the star game does not say who tells its legend', C, "credit: (s && (s.data || s).credit) || ''", "credit: ''", 'test-stars.js'],
   ['the same part is asked twice running', C, 'can = all.filter(function (x) { return x !== was && !(x === last', 'can = all.filter(function (x) { return !(x === last', 'test-stars.js'],
   ['a star of the rhea is not where the sky has it', SKY, '"stars":[[81,15],[68,34]', '"stars":[[81,17],[68,34]', 'test-stars.js'],
@@ -296,8 +304,14 @@ const FAULTS = [
   ["a grade's voice file is not in the player's list, and its nights stay silent", SOUND, '"tp-sound-g2.js", "tp-sound-g3.js", "tp-sound-pre.js"', '"tp-sound-g2.js", "tp-sound-pre.js"', 'test-shown.js sound'],
   ['a page of the sky story says the words of the page after it', 'project/tp-sky.js', '"gn":"Mborevi oguata pyhare."', '"gn":"Opa pyhare oho ysyrýpe hoy\'u hag̃ua."', 'test-shown.js lessons'],
   /* a tap that comes before the word, on a slow line */
-  ['an older copy of the voice passes for the voice: a new unit asks with no sound and no word written', SOUND, 'setLost(f, !!copy);', 'setLost(f, false);', 'test-lost.js'],
-  ['the voice is not asked for again beside its older copy, however long the child plays', SOUND, '>= LATER) anew(f);', '>= Infinity) anew(f);', 'test-lost.js'],
+  ['an older copy of the voice passes for the voice: a new unit asks with no sound and no word written', SOUND, 'setLost(f, copy);', 'setLost(f, false);', 'test-lost.js'],
+  ['the voice is not asked for again beside its older copy, however long the child plays', SOUND, '< waits[f]) return peek(f);', '< Infinity) return peek(f);', 'test-lost.js'],
+  ['the voice is asked of the site once more while the worker is still bringing it', SOUND, 'load.silent || tries[f] > 1', 'tries[f] > 1', 'test-lost.js'],
+  ['…or two minutes after each older copy', SOUND, '(load.silent || tries[f] > 1)', 'load.silent', 'test-lost.js'],
+  ['the voice that the worker has brought since is not looked for', SOUND, '< waits[f]) return peek(f);', '< waits[f]) return;', 'test-lost.js'],
+  ['the phone is looked through for the voice at every drawing', SOUND, ' || Math.abs(Date.now() - peeks[f]) < PEEK) return;', ') return;', 'test-lost.js'],
+  ['a voice that is found and is not the one is asked for without end', SOUND, 'found[f] = true;', '', 'test-lost.js'],
+  ['a word that the older copy of the voice has waits while the voice comes', SOUND, '!load.copy && !older[f]) setLost(f, false);', '!load.copy) setLost(f, false);', 'test-lost.js'],
   ['…nor as the phone is back online', SOUND, 'anew(f); if (!asked[f])', 'if (!asked[f])', 'test-lost.js'],
   ['beside an older copy of the voice the path says that it is missing on the nights it knows too', C, 'if (key) return mute(key);', 'return !key || mute(key);', 'test-lost.js'],
   ['a picture tapped before its word has come counts as a mistake', B('Pick'), 'if (act && !read && this.heardIn !== id) { listen(); return; }', '', 'test-lost.js late'],
@@ -389,7 +403,7 @@ const FAULTS = [
   ['with larger letters and several children the third answer to what is spoken at home is cut', B('Home'),
     "(every ? 'Vale para todos los caminos; se puede cambiar.' : 'Después se puede cambiar.')", "'Después se puede cambiar.' + every", '91', 'site'],
   ['with much larger letters the path\'s header comes down onto the big star', B('Main'), 'font-size: min(14px, calc(18.2px / var(--letters, 1)))', 'font-size: 14px', '91', 'site'],
-  ['with larger letters the word of the map\'s window runs over its edge', B('Map'), 'aria-hidden="true" style="width: {{ w.side }}; height: {{ w.side }}">', 'aria-hidden="true">', '91', 'site'],
+  ['with larger letters the feet of the word in the map\'s window stand on its edge', B('Map'), 'aria-hidden="true" style="width: {{ w.side }}; height: {{ w.side }}">', 'aria-hidden="true">', '91', 'site'],
   ['with larger letters the drawing gets smaller from one question to the next', SITE,
     'larger ? Math.max(asked, Math.min(844, low + 300 * (times - 1))) : low', 'asked', '87', 'site'],
   ['the visit that brings the app a new worker brings the whole voice again, before the games', SITE, 'if (is[0] && is[1]) return true;', 'if (is[0]) return true;', '89', 'site'],
@@ -402,6 +416,7 @@ const FAULTS = [
   ["with larger letters Mborevi'i's bubble lies over what he says", B('Pick'), 'bottom: calc(70px + (var(--letters, 1) - 1) * 90px)', 'bottom: 70px', '87', 'site'],
   ["with larger letters the day game's sentence, once found, runs over its card", B('Day'), 'min-height: calc(108px + (var(--letters, 1) - 1) * 80px)', 'height: 108px', '87', 'site'],
   ['with larger letters the slow speed of the tongue twister runs out of its place', B('Say'), 'flex: 1 1 0; min-width: min-content; min-height: 40px', 'flex: 1 1 0; min-width: 0; min-height: 40px', '87', 'site'],
+  ['the word of a star just found lies over it', B('Stars'), "up: low ? 'none' : 'translateY(-100%)'", "up: 'none'", '87', 'site'],
   ['with larger letters the page of the tale at the question map is cut', B('Map'), 'min-height: 176px; box-sizing', 'height: 176px; box-sizing', '87', 'site'],
   ['«Ya viene…» is written in white on the cream paper of a tale', 'runtime/dc.js', 'self.setState({ ink: inkOn(self.place()) }); }, 0)', '}, 0)', '90', 'site'],
   ['while the sky is on its way a column of another colour stands in the middle', 'project/App.dc.html', "typeof site.shows === 'function' ? 'transparent' :", "typeof site.shows === 'function' && !at.Sky ? 'transparent' :", '90', 'site'],
@@ -416,8 +431,11 @@ const FAULTS = [
   ['the runtime does not notice that a copy is of another version', DC, 'if (right) delete aged[url]; else aged[url] = true;', 'delete aged[url];', '92', 'site'],
   ['the right board does not come in the place of an older copy when the line is back', DC, 'Object.keys(late).forEach(function (u) { late[u].online(); });', '', '92', 'site'],
   ['an older copy of the scenes is drawn for a new legend as soon as the right file has come, before its board', DC, '(aged[u] || boards[u].was)', 'aged[u]', 'test-boards.js'],
-  ['while an older copy of a board is asked for again it is drawn nowhere', DC, '(b && (b.Component || (b.was && b.was.Component)))', '(b && b.Component)', '92', 'site'],
-  ['a game that comes at last waits for a tap where its scenes are an older copy', DC, 'if (fresh && !x.ready()) x.ask(); else x.setState({ asking: false });', 'x.setState({ asking: false });', '92', 'site'],
+  ['while an older copy of a board is asked for again it is drawn nowhere', DC, '(b && (b.Component || (b.was && b.was.Component)))', '(b && b.Component)', '93', 'site'],
+  ['a tale that the older boards know waits for the right ones', DC, 'ready() { return !!asIs(url) &&', 'ready() { return had(url) &&', '92', 'site'],
+  ['the right board that comes at last begins the child\'s tale again', DC, 'h(this.as = this.as || asIs(url), p.props)', 'h(asIs(url), p.props)', '92', 'site'],
+  ['the page does not say which voices the phone has', SITE, 'turn: voiceTurn, kept: kept };', 'turn: voiceTurn };', '93', 'site'],
+  ['a game that comes at last waits for a tap where its scenes are an older copy', DC, 'if (fresh && !x.ready()) x.ask(); else x.setState({ asking: false });', 'x.setState({ asking: false });', '93', 'site'],
   ['on a new connection the older copies are taken at once, as on the dead one before', DC, 'line.down = options.down = 0;', '', '92', 'site'],
   ['the page does not say whether an older copy fits what the night asks for', SITE, 'return !C || !C.fits || C.fits(name, props && props.app);', 'return true;', '92', 'site'],
   ['the note to turn the phone is written in white on a cream screen', SITE, "turn.style.color = light ? '#2A1B3D' : '';", '', '68', 'site'],
@@ -426,7 +444,10 @@ const FAULTS = [
 ];
 
 const args = process.argv.slice(2), words = args.filter((a) => !/^--/.test(a)).map((w) => w.toLowerCase()), has = (o) => args.indexOf(o) >= 0;
+const odd = args.filter((a) => /^-/.test(a) && !/^--(site|list|share=.*)$/.test(a));
+if (odd.length) { console.error('no such option: ' + odd.join(' ')); process.exit(2); }
 const mine = FAULTS.filter((f) => !words.length || words.some((w) => (f[0] + ' ' + f[1] + ' ' + f[4]).toLowerCase().indexOf(w) >= 0));
+if (!mine.length) { console.error('no fault has ' + words.join(' or ') + ' in its name (--list tells them)'); process.exit(2); }
 const [, part, parts] = (args.map((a) => /^--share=(.*)$/.exec(a)).filter(Boolean).map((m) => m[1].match(/^(\d+)\/(\d+)$/) || [0, 0, 0])[0] || [0, 1, 1]).map(Number);
 if (!(part >= 1 && part <= parts)) { console.error('--share=1/3 is the first of three parts: ' + args.join(' ')); process.exit(2); }
 const chosen = mine.filter((f) => f[5] !== 'site' || has('--site')).filter((f, k) => k % parts === part - 1);

@@ -13,10 +13,11 @@
 # - what the start page promises to small fingers and worried parents (node tests/all.js --site, eleven short parts of
 #   tools/render/site-checks.js; the step below says which).
 # Canvas parity cannot run here (the canvas's runtime is not in the repository).
-# On demand (Actions, «CI», «Run workflow», with its box ticked), each in a job of its own: all that the site adds
-# (tools/render/site-checks.js, by node tests/all.js --site), after tests/faults.js, which tries the tests themselves
-# with faults put into a copy of the app; and tools/render/mix-check.js. GitHub Pages publishes the site from the branch
-# itself («Deploy from a branch»), not from this workflow, so a check that fails never keeps the site from going live.
+# On demand (Actions, «CI», «Run workflow», with its box ticked), at the same time: all that the site adds
+# (tools/render/site-checks.js, by node tests/all.js --site); tests/faults.js, which tries the tests themselves with
+# faults put into a copy of the app, on three machines; and tools/render/mix-check.js. GitHub Pages publishes the site
+# from the branch itself («Deploy from a branch»), not from this workflow, so a check that fails never keeps the site
+# from going live.
 name: CI
 
 on:

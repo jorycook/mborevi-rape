@@ -587,12 +587,12 @@
     'project/Letters.dc.html': '6b02979af8',
     'project/Main.dc.html': '94e138b5fb',
     'project/Make.dc.html': 'cd8f3b284f',
-    'project/Map.dc.html': 'ce973323d5',
+    'project/Map.dc.html': '3399ab07cb',
     'project/Mborevi.dc.html': 'e6312533d6',
     'project/Meet.dc.html': 'ff5eb8d4c5',
     'project/Order.dc.html': 'd7ce80e0fe',
     'project/Pairs.dc.html': 'c95b6aeb00',
-    'project/Pick.dc.html': 'a0fe40c2df',
+    'project/Pick.dc.html': '8c44cce66e',
     'project/Players.dc.html': '196507eb0e',
     'project/Ready.dc.html': '6b59a6f245',
     'project/Say.dc.html': 'f717252c16',
@@ -604,14 +604,14 @@
     'project/Tonight.dc.html': '651cbaa665',
     'project/Welcome.dc.html': 'e163d687a3',
     'project/Why.dc.html': '2d0f35645e',
-    'project/Words.dc.html': 'fcd9a97ee7',
+    'project/Words.dc.html': '645b5bac80',
     'project/YesNo.dc.html': '487808988b',
-    'project/tp-course.js': 'df60f74480',
+    'project/tp-course.js': '6eb2b2ef06',
     'project/tp-grades.js': '152b46f3e0',
     'project/tp-pics.js': '457e556209',
     'project/tp-sky.js': '71dfadf967',
-    'project/tp-sound.js': '92feb23a4b',
-    'runtime/dc.js': 'd59254fbd3',
+    'project/tp-sound.js': 'fe78ca1316',
+    'runtime/dc.js': 'c0ca6d6982',
     'runtime/fonts/fonts.css': 'f0ff2f6287'
   };
   function versioned(file) { var v = (window.__tpFiles || {})[file]; return v ? file + '?v=' + v : file; }
@@ -831,9 +831,9 @@
       fonts: { 'https://fonts.googleapis.com/css2': versioned('runtime/fonts/fonts.css') },
       startOver: function () { if (window.tpCourse) window.tpCourse.forget(); } });
     /* the child's progress is kept in this browser under this name (see tpCourse.store): nothing is sent anywhere.
-       (coming: is this screen's board still on its way?) */
+       (coming: is this screen's board still on its way? turn and kept: for the voice, project/tp-sound.js) */
     window.__tpSite = { key: 'mborevi-rape', build: function () { return DC.build(); }, shows: shows, install: install, installed: installed,
-      coming: function (name) { return !!DC.coming && DC.coming(file(name)); }, turn: voiceTurn };
+      coming: function (name) { return !!DC.coming && DC.coming(file(name)); }, turn: voiceTurn, kept: kept };
   }
   /* When may the voice of a grade be asked for (project/tp-sound.js)? No word of it plays until all of it is in, and it
      is by far the largest file: most servers send one file after another, and whatever is asked for after it (the sky,
@@ -841,20 +841,20 @@
      for the boards that the app started without, thirty seconds at most. But not where the phone has that very version
      of it already: that takes nothing from the line, and the first game would be silent for nothing */
   var workerCame = null, worker = new Promise(function (ok) { workerCame = ok; });
+  /* Is that very version of a file among the phone's copies? (under whatever address: a copy that took the place of
+     another is beside it, &next, sw.js; one that came at a second ask has its number, &r=2, project/tp-sound.js) */
+  function kept(name) {
+    var at = new URL(name, location.href).href, v = (/[?&]v=\w+/.exec(at) || [''])[0];
+    return caches.keys().then(function (names) {
+      return Promise.all(names.map(function (n) {
+        return caches.open(n).then(function (c) { return c.keys(at, { ignoreSearch: true, ignoreVary: true }); });
+      }));
+    }).then(function (all) {
+      return all.some(function (reqs) { return reqs.some(function (r) { return r.url.indexOf(v) >= 0; }); });
+    });
+  }
   function voiceTurn(url) {
     var sw = navigator.serviceWorker, here = Promise.resolve([false, false]);
-    /* (under whatever address the phone has it, if the version is that one: a copy that took the place of another is
-       beside it, &next, sw.js; one that came at a second ask has its number, &r=2, project/tp-sound.js) */
-    var kept = function (name) {
-      var at = new URL(name, location.href).href, v = (/[?&]v=\w+/.exec(at) || [''])[0];
-      return caches.keys().then(function (names) {
-        return Promise.all(names.map(function (n) {
-          return caches.open(n).then(function (c) { return c.keys(at, { ignoreSearch: true, ignoreVary: true }); });
-        }));
-      }).then(function (all) {
-        return all.some(function (reqs) { return reqs.some(function (r) { return r.url.indexOf(v) >= 0; }); });
-      });
-    };
     /* (the worker from before the list of the files asks the site for every file, so also for the voice that the phone
        has. It is known by what it does not leave: a note of its looks. There the voice waits for today's worker too) */
     var today = function () {
