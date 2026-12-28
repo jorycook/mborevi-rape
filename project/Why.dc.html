@@ -326,6 +326,8 @@ if (act && !read && this.heardIn !== id) { listen(); return; }
 if (this.missed && this.missed.gn === gn && this.missed.q === q && Math.abs(Date.now() - this.missed.t) < 450) return;
 if (gn === ask.word.gn) {
 this.missed = null;
+/* (a question answered is not put again when its voice comes: what is said from here on is the answer) */
+this.dueWord = null;
 this.beep('right');
 /* the reason, after the chime, as the stage shows the deed and it is written: when it has a clip */
 const said = !quiet && !!(S && S.has && S.has(reason));

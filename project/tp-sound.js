@@ -306,7 +306,11 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"4f93343dd1
      - Elsewhere (a board opened from its folder) it is a plain <script>.
      A file that failed is asked for again at the next screen that wants it, and as soon as the phone is back online.
      Until a download of it brings something again its words cannot be heard: api.lost says so, and the 'tplost' event
-     tells the open screen each time that changes. */
+     tells the open screen each time that changes.
+     Where the network does not answer, the site's worker answers with the copy that the phone has, and says so (sw.js:
+     X-Mborevi-Copy). It may be of the version before, without the words of a new unit. What it has plays; the file is
+     lost all the same (tpCourse.lost asks of each word whether it is here), and asked for again as the phone is back
+     online, or by the first screen that wants it LATER ms after: a line that was only slow has brought it by then. */
   var asked = {};       /* each file asked for: 'coming', then 'in' (none while it is not asked, or after a failure) */
   var tries = {};       /* how many times each file has been asked for on the site */
   var wanted = {};      /* each file a screen has wanted, by its grade: asked for again when the phone is back online */
@@ -316,6 +320,8 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"4f93343dd1
   var rests = {};       /* when it failed: for REST ms no drawing asks for it again (the open screen, told of the
                            failure, is drawn at once, and every drawing asks: it would fail again and again) */
   var REST = 3000;
+  var older = {};       /* when the phone's own copy last answered for a file, which may be older (0: the site has) */
+  var LATER = 120000;
   var lastByte = 0;     /* when any download of the page last ended: the line is busy, not dead */
   try {
     if (typeof PerformanceObserver === 'function') new PerformanceObserver(function () { lastByte = Date.now(); }).observe({ type: 'resource' });
@@ -326,9 +332,10 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"4f93343dd1
     lost[f] = is;
     tell('tplost', f);
   }
-  function arrived(f) {
+  function arrived(f, copy) {
     asked[f] = 'in';
-    setLost(f, false);
+    older[f] = copy ? Date.now() : 0;
+    setLost(f, !!copy);
     tell('tpsound', f);
   }
   /* the one place where a file is known to have failed: no connection and no copy on the phone, an error for an
@@ -368,8 +375,9 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"4f93343dd1
     fetch(url, init).then(function (r) {
       load.last = Date.now();
       if (!r.ok) throw new Error(url + ' answered ' + r.status);
+      load.copy = !!(r.headers && r.headers.get('X-Mborevi-Copy'));
       /* the site answers: a file that had failed is on its way after all */
-      setLost(f, false);
+      if (!load.copy) setLost(f, false);
       return readText(r, function () { load.last = Date.now(); });
     }).then(function (text) {
       clearInterval(dog);
@@ -378,7 +386,7 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"4f93343dd1
       var el = document.createElement('script');
       el.text = text;
       (document.head || document.body || document.documentElement).appendChild(el);
-      arrived(f);
+      arrived(f, load.copy);
     }).catch(function () {
       clearInterval(dog);
       if (loads[f] === load) delete loads[f];
@@ -388,10 +396,13 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"4f93343dd1
       if (load.stalled || load.dropped) { delete rests[f]; api.need(grade); }
     });
   }
+  /* a file that only an older copy has answered for: it may be asked for once more */
+  function anew(f) { if (older[f] && asked[f] === 'in') delete asked[f]; }
   api.need = function (grade) {
     var f = grade ? 'tp-sound-' + grade + '.js' : '';
     if (!f || (window.__tpSoundFiles || []).indexOf(f) < 0) return;
     wanted[f] = grade;
+    if (navigator.onLine !== false && Math.abs(Date.now() - older[f]) >= LATER) anew(f);
     if (asked[f] || Math.abs(Date.now() - rests[f]) < REST) return;
     if (typeof document === 'undefined' || !document.createElement || !document.getElementsByTagName) return;
     asked[f] = 'coming';
@@ -426,8 +437,8 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"4f93343dd1
     for (var f in asked) if (asked[f] === 'coming') return true;
     return false;
   };
-  /* Did a grade's sound file fail, with nothing of it come since? (the screens ask tpCourse.lost) A file still coming,
-     however slowly, is not lost. */
+  /* Did a grade's sound file fail, or an older copy answer for it, with nothing of it come since? (the screens ask
+     tpCourse.lost) A file still coming, however slowly, is not lost. */
   api.lost = function (grade) { return !!lost['tp-sound-' + grade + '.js']; };
   /* Is this clip on its way? It has a voice (the index says so), it is not here yet, a sound file is still coming, and
      it could be played once it is in (sound, and the voice on). */
@@ -445,7 +456,7 @@ window.__tpSoundHashes = window.__tpSoundHashes || {"tp-sound-g1.js":"4f93343dd1
         var load = loads[f];
         if (load.ctl && (load.last <= dropped || Date.now() - load.last > 5000)) { load.dropped = true; load.ctl.abort(); }
       });
-      Object.keys(wanted).forEach(function (f) { if (!asked[f]) { delete rests[f]; api.need(wanted[f]); } });
+      Object.keys(wanted).forEach(function (f) { anew(f); if (!asked[f]) { delete rests[f]; api.need(wanted[f]); } });
     });
   }
   /* A little sound that is not a voice: 'right' (two notes up), 'wrong' (one soft low note), 'pair' and 'star' (a

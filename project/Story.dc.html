@@ -500,8 +500,8 @@ if (Math.abs(Date.now() - this.calm) < 400) { e.preventDefault(); return; }
 if (this.state.finished) { if (act) { e.preventDefault(); act.finish(kind); } return; }
 e.preventDefault();
 calm();
-/* a guess waits for its answer: the question again */
-if (asking && !chosen) { listen(); return; }
+/* a guess waits for its answer: the question again, once it has been said whole */
+if (asking && !chosen) { if (!this.state.said || !this.state.voiced) listen(); return; }
 /* a page is read to its end: a tap that comes before it has begun begins it at once */
 if (waits && due) { this.setState({ bump: this.state.bump + 1, bumped: id }); return; }
 if (waits) { if (this.heardIn !== id) hear(true); return; }

@@ -85,7 +85,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <div role="img" aria-label="{{ w.aria }}" style="position: relative; height: 92px; box-sizing: border-box; padding: 6px 2px 4px; border-radius: 20px; border: 3px solid {{ w.rim }}; background: {{ w.bg }}; color: #2A1B3D; display: flex; flex-direction: column; align-items: center; justify-content: space-between">
 <sc-if value="{{ w.now }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -8px; border-radius: 26px; border: 3px solid #FFD34E; pointer-events: none"></div></sc-if>
 <div style="display: flex; opacity: {{ w.o }}; animation: {{ w.anim }}">
-<svg viewBox="0 0 100 100" width="{{ w.px }}" height="{{ w.px }}" aria-hidden="true">
+<svg viewBox="0 0 100 100" width="{{ w.px }}" height="{{ w.px }}" aria-hidden="true" style="width: {{ w.side }}; height: {{ w.side }}">
 <path d="{{ w.pic.f0.d }}" fill="{{ w.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ w.pic.rule }}"/>
 <path d="{{ w.pic.f1.d }}" fill="{{ w.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
 <path d="{{ w.pic.f2.d }}" fill="{{ w.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
@@ -414,11 +414,14 @@ const a = asks[i], w = C.whOf ? C.whOf(s, k) : blank;
 const full = i < q || (i === q && st.right);
 const now = i === q && !st.right;
 /* a question of two words («Mba'éichapa oñeñandu?») takes two rows, a little closer set, under a smaller picture;
-   three windows leave more room for a word than four */
+   three windows leave more room for a word than four. Where the letters are larger the picture gives way, and the
+   word stays off the window's edge */
 const words = w.gn.split(' '), long = words.reduce((x, y) => C.chars(y).length > C.chars(x).length ? y : x), len = C.chars(long).length;
+const size = (C.sized || ((px) => px + 'px'))(roomy ? 15 : len > 9 ? 12 : len > 7 ? 13 : 15, roomy ? 94 : 64, long), px = words.length > 1 ? '47' : '54';
 return {
-word: w.gn, px: words.length > 1 ? '47' : '54', wrap: words.length > 1 ? 'normal' : 'nowrap', gap: words.length > 1 ? '-.03em' : 'normal',
-size: (C.sized || ((px) => px + 'px'))(roomy ? 15 : len > 9 ? 12 : len > 7 ? 13 : 15, roomy ? 100 : 72, long), pic: full && a ? a.right.pic : w.pic,
+word: w.gn, px, wrap: words.length > 1 ? 'normal' : 'nowrap', gap: words.length > 1 ? '-.03em' : 'normal',
+side: 'min(' + px + 'px, calc(78.5px - ' + (words.length > 1 ? 2.2 : 1.1) + ' * ' + size + ' * var(--letters, 1)))',
+size, pic: full && a ? a.right.pic : w.pic,
 aria: w.es + (full && a ? ' ' + a.said.es : now ? ' (la pregunta de ahora)' : ''),
 bg: full ? '#B8F0E0' : '#FFF7EC', rim: '#3B2418', o: full || now ? 1 : 0.62, now,
 anim: full && i === q ? 'tp-pop 420ms ease-out' : 'none'

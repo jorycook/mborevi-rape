@@ -97,6 +97,16 @@ Object.keys(SCENES).forEach((ref) => SCENES[ref].forEach((rel) => {
         (sc.prints || []).length ? sc.prints.length + ' prints' : []);
   });
   require('./snapshot.js').keep('tests/scenes.json', shown, problems);
+  /* and nobody walks or runs backwards from one scene to the next: whoever does either, or is drawn running, goes
+     right, or left where turned (one who would have to go backwards is in their place at once: here) */
+  Object.keys(STORIES).forEach((show) => {
+    const next = show.replace(/\d+$/, (n) => +n + 1), to = STORIES[next];
+    if (to) (to.cast || []).forEach((k, i) => {
+      const was = (STORIES[show].cast || [])[i], who = (x) => x.pic.split(/[-~]/)[0];
+      if (!was || k.here || k.o === 0 || who(was) !== who(k) || (['walk', 'run'].indexOf(k.act) < 0 && !/-run$/.test(k.pic)) || Math.abs(k.x - was.x) <= 20) return;
+      if (k.x > was.x === !!k.flip) problems.push('the scene ' + next + ': ' + k.pic + ' goes backwards, from ' + was.x + ' to ' + k.x);
+    });
+  });
 }
 
 /* asking leave (2.º grado unit 3, night 2) has its own picture: neither the thing's (y, the water) nor the wish's

@@ -106,10 +106,11 @@ node tests/all.js
   the Guarani Wikipedia (CC BY-SA), Tatoeba (CC BY 2.0 FR), Mozilla Common Voice (CC0), SMOL (CC BY 4.0), MADLAD-400
   (ODC-BY) and other collections of web pages, Jojajovai, the AmericasNLP data, the Guarani Bible. Those sentences are
   their authors'; none of the collections is in the repository.
-- **Tales and legends:** 3.º grado's are told in the app's own words, and the last card of each says who gathered it or
-  tells it: Domingo Aguilera Jiménez; Feliciano Acosta and Domingo Aguilera; David Galeano Olivera (the legends of the
-  yerba mate and of the stars, the Moon's children); and Germano Bruno Afonso, who wrote down what Guarani people of
-  Brazil tell of the great rhea in the sky. Their texts are not in the repository: the records quote single sentences.
+- **Tales and legends:** 3.º grado's are told in the app's own words, and the last page of each (of the rhea of stars,
+  the end card) says who gathered it or tells it: Domingo Aguilera Jiménez; Feliciano Acosta and Domingo Aguilera; David
+  Galeano Olivera (the legends of the yerba mate and of the stars, the Moon's children); and Germano Bruno Afonso, who
+  wrote down what Guarani people of Brazil tell of the great rhea in the sky. Their texts are not in the repository: the
+  records quote single sentences.
 - **React** 18.3.1 by Meta is included in `runtime/vendor/` under the MIT licence, which is in `LICENSE-react.txt` next
   to it. The runtime that plays the boards (`runtime/dc.js`) is this project's own code.
 - **Fonts** (`runtime/fonts/`), all under the SIL Open Font License 1.1, whose texts are next to them: Andika by SIL

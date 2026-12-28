@@ -10,6 +10,8 @@
      for 3 seconds, then once at the next drawing, and at once when the phone is back online, or its clock was put back
      since;
    - a download given up because the phone came back online has not failed: it is asked for anew;
+   - an older copy that answers in the network's place (sw.js marks it) is played, and the file is lost all the same: it
+     is asked for again two minutes later, or as the phone is back online, until the site has answered;
    - where the file is asked for: on the site beside this file, with its version; on the design canvas, whose boards get
      copies of their scripts, in the canvas's own folder and from the browser's copy; elsewhere beside this file. A
      grade's is asked for as what can wait (the boards go first), Mborevi'i's own lines are not.
@@ -17,9 +19,10 @@
       same cards dealt: opened, left until the first help, then played with every card tapped in turn. Both draw the
       same all the way (but for the words that tell why there is no voice), and the same first tries are counted: a word
       nobody said counts against the child no more than it does with the voice off.
-   3. tpCourse.lost on its own: only a word with a clip, only the grade whose file failed, never with the voice off. And
-      a word that plays by itself (tpCourse.shown) waits for a file that is only slow, 9 seconds at most, and not at all
-      for one that has failed, though it is being asked for again.
+   3. tpCourse.lost on its own: only a word with a clip, only the grade whose file failed, never with the voice off; of
+      an older copy only the words, and the nights, that it does not know. And a word that plays by itself
+      (tpCourse.shown) waits for a file that is only slow, 9 seconds at most, and not at all for one that has failed,
+      though it is being asked for again.
    4. The path of every grade, on the site: its card opens on the line that says so, with the grade's own name, in the
       place of its kicker and of the line that offers another grade, or says who opened the unit (their buttons stay);
       not with the voice off, nor while no file has failed, nor on the canvas.
@@ -72,6 +75,7 @@ function page(site, srcs) {
   vm.createContext(ctx);
   vm.runInContext(SOUND, ctx);
   P.S = ctx.tpSound;
+  P.navigator = ctx.navigator;
   P.fire = (t) => (P.on[t] || []).forEach((f) => f({ type: t }));
   P.pass = (ms) => {
     const until = P.now + ms;
@@ -148,6 +152,26 @@ async function loader() {
   P.S.need('pre'); await settled(); P.fire('offline'); P.pass(3000); P.fire('online'); await settled();
   same('the loader, back online with a download hanging', [P.asks.length, P.asks[0].given, S(), P.said()], [2, true, [false, true, false], []]);
   same('the loader, another grade', P.S.lost('g1'), false);
+
+  /* the line falls, and the site's worker answers with the copy the phone has (sw.js), from before a word was new */
+  P = page(true);
+  const COPIED = { get: (h) => (/^X-Mborevi-Copy$/i.test(h) ? '1' : null) }, SITE = { get: () => null };
+  const answer = async (Q, n, headers, text) => { const x = body(); x.answer.headers = headers; Q.asks[n].ok(x.answer); await settled(); const mid = [S(), Q.said()]; x.more(text); x.end(); await settled(); return [mid, [S(), Q.said()]]; };
+  const NEW = CLIPS + CLIPS.replace('w:maitei', 'w:jasy');
+  P.S.need('pre'); await settled();
+  same('the loader, an older copy for an answer: what it has plays, the rest is lost', await answer(P, 0, COPIED, CLIPS), [[[false, true, false], []], [[true, false, true], ['tplost ' + FILE, 'tpsound ' + FILE]]]);
+  P.pass(4000); P.S.need('pre'); P.pass(110000); P.S.need('pre'); await settled();
+  same('the loader, drawn for two minutes beside an older copy: not asked for again', P.asks.length, 1);
+  P.navigator.onLine = false; P.pass(6000); P.S.need('pre'); await settled();
+  same('…nor after that by a phone that says it has no connection', P.asks.length, 1);
+  P.navigator.onLine = true; P.S.need('pre'); P.S.need('pre'); await settled();
+  same('…and after that once, what it had still there', [P.asks.length, S(), P.said()], [2, [true, true, true], []]);
+  same('the loader, the older copy once more', await answer(P, 1, COPIED, CLIPS), [[[true, true, true], []], [[true, false, true], ['tpsound ' + FILE]]]);
+  P.pass(4000); P.fire('online'); await settled();
+  same('the loader, back online beside an older copy: asked for at once', [P.asks.length, S()], [3, [true, true, true]]);
+  same('the loader, the site\'s own at last', [await answer(P, 2, SITE, NEW), P.S.has('w:jasy')], [[[[false, true, true], ['tplost ' + FILE]], [[false, false, true], ['tpsound ' + FILE]]], true]);
+  P.pass(400000); P.S.need('pre'); P.fire('online'); await settled();
+  same('…and asked for no more', P.asks.length, 3);
 
   P = page(false);
   P.S.need('pre'); same('a board by itself, a file asked for', [P.tags.map((t) => t.src), P.asks.length, S(), P.said()], [['project/' + FILE], 0, [false, true, false], []]);
@@ -234,7 +258,7 @@ function games() {
   if (!crossed) bad('the games', 'none says that there is no voice: the check is not reached');
 
   /* ---------- 3. the engine's answer ---------- */
-  const app = (g, voice) => ({ step: { grade: g }, voice }), key = 'w:maitei';
+  const [key, other] = C.unitWords('pre', 1).map((w) => 'w:' + C.fold(w.gn)), app = (g, voice) => ({ step: { grade: g }, voice });
   const was = { has: S.has, lost: S.lost, pending: S.pending }, index = window.__tpVoiced;
   let here = false, gone = 'pre';
   S.has = () => here; S.lost = (g) => g === gone; window.__tpVoiced = { [key]: 1 };
@@ -243,8 +267,17 @@ function games() {
   same('tpCourse.lost, another grade', C.lost(app('g1'), key), false);
   same('tpCourse.lost, a word with no clip at all', C.lost(app('pre'), 'w:ñasaindy'), false);
   same('tpCourse.lost, with the voice off', [C.lost(app('pre', false), key), C.lost(app('pre', false))], [false, false]);
-  here = true;
+  S.has = (k) => k === key; window.__tpVoiced[other] = 1;
   same('tpCourse.lost, a word another file brought', [C.lost(app('pre'), key), C.lost(app('pre'))], [false, true]);
+  /* an older copy of the file (it is lost, and what it has plays): a night that lacks no word of its own is as ever */
+  {
+    const all = C.sessions('g3'), of = (u, kind) => all.filter((x) => x.unit === u && x.kind === kind)[0], news = C.unitWords('g3', 5).map((w) => 'w:' + C.fold(w.gn));
+    gone = 'g3'; window.__tpVoiced = index; S.has = (k) => news.indexOf(k) < 0;
+    same('tpCourse.lost, an older copy of the voice: a night, and a big star, that it knows; of a unit from after it; the whole grade',
+      [of(2, 'night'), of(2, 'check'), of(5, 'night'), of(5, 'check')].map((s) => C.lost({ step: s })).concat(C.lost({ grade: 'g3' }), C.lost({ step: of(5, 'night'), voice: false })), [false, false, true, true, true, false]);
+    gone = 'pre'; window.__tpVoiced = { [key]: 1 }; S.has = () => here;
+  }
+  here = true;
   gone = '';
   same('tpCourse.lost, no file failed', [C.lost(app('pre'), key), C.lost(app('pre'))], [false, false]);
   /* how long after its round opens a word plays by itself, with its file asked for and not in */
@@ -291,7 +324,8 @@ function games() {
   const listed = (s, more, o) => {
     if (o.site !== false) window.__tpSite = {};
     const b = open('Words', s, 'L2', more);
-    S.lost = (g) => (o.fail || []).indexOf(g) >= 0; S.has = (k) => !S.lost(s.grade) || /^u:/.test(k);
+    const theirs = [].concat(...(o.fail || []).map((g) => [].concat(...C.units(g).map((u) => C.unitWords(g, u.n))))).map((w) => 'w:' + C.fold(w.gn));
+    S.lost = (g) => (o.fail || []).indexOf(g) >= 0; S.has = (k) => (!S.lost(s.grade) && theirs.indexOf(k) < 0) || /^u:/.test(k);
     window.__tpVoiced = new Proxy({}, { get: (x, k) => (k === o.dumb ? undefined : 1) });
     const v = b.draw();
     b.close(); delete window.__tpSite; Object.assign(S, was); window.__tpVoiced = index;
@@ -514,6 +548,24 @@ function slow() {
     });
   });
   if (after < 500) bad('a wrong answer before the voice', 'only ' + after + ' were tried');
+  /* a right answer, and the voice comes before the next question: the one answered is not put again over the answer (in
+     the games that ask with a whole line; elsewhere the word asked is the one said after an answer) */
+  let over = 0;
+  each(['why', 'stars'], (s, t, g, screen, o, where) => {
+    for (let ms = 100; ms < 2900; ms += 200) for (let k = 0; k < 6; k++) {
+      K.comes(); let b = open(screen, s, t, Object.assign({}, o, { late: false })); pass(b, 700); b.close();
+      b = open(screen, s, t, o); const v = pass(b, 10000);
+      if (!taps(v)[k]) { b.close(); break; }
+      hand(700); taps(v)[k](K.E); b.draw();
+      if (!b.c.state.right) { b.close(); continue; }
+      const at = K.said.length; pass(b, ms);
+      if (!b.c.state.right) { b.close(); break; }
+      K.comes(); for (let n = 0; n < 60 && b.c.state.right; n++) pass(b, 100);
+      same(where + ', a right answer to a question written, and the voice ' + ms + ' ms later: it is not asked again', K.said.slice(at).filter((x) => !/^u:/.test(x)), []);
+      over++; b.close(); break;
+    }
+  });
+  if (over < 30) bad('a right answer before the voice', 'only ' + over + ' were tried');
   /* the order game asks at once: its question is one of Mborevi'i's own lines */
   let asked = 0;
   K.steps().filter((s) => s.kind !== 'check').forEach((s) => TRACKS.forEach((t) => K.games(s, t).filter((g) => g === 'order' || g === 'steps').forEach((g) => {

@@ -543,14 +543,18 @@
     return !!v[key];
   };
   /* Is a clip not to be heard, with the voice on, since its grade's voice file failed (tpSound.lost: no connection and
-     no copy on the phone)? The boards then show the word as with the voice off: written, its speaker crossed out, until
-     the file comes. Only what plays asks this: a night's games are dealt by the index above, whatever is on the phone.
-     app: what the board is given (its night's grade, the voice switch); no key: has the grade's file failed? (the path
-     says so to the grown-ups) */
+     no copy on the phone, or a copy from before the clip was made)? The boards then show the word as with the voice
+     off: written, its speaker crossed out, until the file comes. Only what plays asks this: a night's games are dealt
+     by the index above, whatever is on the phone.
+     app: what the board is given (its night's grade, the voice switch); no key: is a word of that night's so, or of the
+     grade's where no night is given? (the path tells the grown-ups: an older copy still plays the units it knows) */
   C.lost = function (app, key) {
-    var S = window.tpSound, a = app || {}, g = (a.step && a.step.grade) || a.grade;
+    var S = window.tpSound, a = app || {}, s = a.step, g = (s && s.grade) || a.grade;
     if (!g || a.voice === false || !S || !S.lost || !S.lost(g)) return false;
-    return !key || (C.voicedKey(key) && !S.has(key));
+    var mute = function (k) { return C.voicedKey(k) && !S.has(k); };
+    if (key) return mute(key);
+    var words = s && s.kind === 'night' ? s.data.words || [] : [].concat.apply([], C.units(g).map(function (u) { return s && s.unit && s.unit !== u.n ? [] : C.unitWords(g, u.n); }));
+    return words.some(function (w) { return mute('w:' + C.fold(w.gn)); });
   };
   /* how many different pictures there are among the words that can be heard (a scene card's picture is its own
      scene, obj@rel@ref, so two cards placing the same thing differently count as two) */

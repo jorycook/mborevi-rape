@@ -1002,7 +1002,7 @@ Two things in it go past that list, and are the program's own (Programa de 3.º 
   has it in week 9 (p. 66): «Identificación de actitud de los personajes en el texto».
 - **Why.** «Establece relaciones de causa y efecto.» (p. 54) is in the program of the mother tongue, but not among its
   basic abilities, and the Priorización asks it of nobody in 3.º grado: it first has it in 4.º grado, in the table of
-  Castellano («Establece relaciones de causa – efecto entre hechos claramente vinculados», p. 36). A legend is told to
+  Castellano («Establece relaciones de causa – efecto entre hechos claramente vinculados», p. 42). A legend is told to
   say why something is as it is, so this unit asks it early, about small things a picture shows: an animal hides, eats
   or sleeps, and there are three reasons to choose from.
 

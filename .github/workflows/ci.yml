@@ -25,11 +25,11 @@ on:
   workflow_dispatch:
     inputs:
       site_checks:
-        description: Also run tests/faults.js and tools/render/site-checks.js (about 50 minutes)
+        description: Also run tests/faults.js and tools/render/site-checks.js (about 40 minutes)
         type: boolean
         default: false
       mix_check:
-        description: Also run tools/render/mix-check.js, main's files mixed with these (about 25 minutes)
+        description: Also run tools/render/mix-check.js, main's files mixed with these (about half an hour)
         type: boolean
         default: false
 
@@ -86,12 +86,21 @@ jobs:
           node tests/all.js --site 'part 9' 'part 25' 'part 28' 'part 38' 'part 51'
           'part 57' 'part 58' 'part 65' 'part 69' 'part 72' 'part 73'
 
-  # what the site adds to the app, and before it whether the tests are awake: small faults put into a copy of the app
-  # one at a time, each to be seen by the test named beside it
+  # whether the tests are awake (small faults put into a copy of the app one at a time, each to be seen by the test
+  # named beside it: three machines share them, for one alone needs an hour and a half), and what the site adds to the
+  # app: at the same time, each on a machine of its own
   site:
     if: ${{ inputs.site_checks }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        checks:
+          - tests/faults.js --site --share=1/3
+          - tests/faults.js --site --share=2/3
+          - tests/faults.js --site --share=3/3
+          - tests/all.js --site
     defaults:
       run:
         shell: bash
@@ -114,11 +123,8 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.63.0
           npx playwright install --with-deps chromium
 
-      - name: The tests are awake (tests/faults.js)
-        run: node tests/faults.js --site
-
-      - name: What the site adds (tests/all.js --site)
-        run: node tests/all.js --site
+      - name: The tests are awake, or what the site adds
+        run: node ${{ matrix.checks }}
 
   # main's files and these mixed on a returning child's phone (tools/render/mix-check.js serves both on a server of its
   # own); main is the version the phone has: a branch's checkout has main only as origin/main, so it is named main here

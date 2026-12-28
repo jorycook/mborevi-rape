@@ -6,7 +6,7 @@ From the repository root (made with Node 22), before a push:
 node tests/all.js
 ```
 
-`all.js` runs everything here that Node does alone, as many at once as the computer has processors (about three minutes
+`all.js` runs everything here that Node does alone, as many at once as the computer has processors (about five minutes
 with four): every `tests/test-*.js`, each grade played from end to end in each track, and every board's logic. Each is
 told as it ends; what those that failed have said comes at the end. With words it runs only those whose name has one of
 them (`node tests/all.js jars day`), and `--list` tells the names. Two more runs need a browser (see [Previewing
@@ -100,7 +100,9 @@ from a folder, and there it would lead nowhere. Three rules of `runtime/dc.js` a
 that is false or true writes nothing on the screen; the screens that App shows one at a time have the size (`hint-size`)
 by which the runtime tells a whole screen from a piece of one (what it then draws when one cannot be had, a line that
 says so and the way back, or nothing for a piece, only a browser shows: part 65 of `site-checks.js`, at every push too);
-and the letters that a board asks of Google are the site's own.
+and the letters that a board asks of Google are the site's own. Who gathered a tale is drawn under its last page and,
+for the rhea of stars, on the end card, as README.md says; and no size of letters is multiplied by how much larger the
+phone makes them (`--letters`), or it would grow twice.
 
 ```bash
 node tests/test-mix.js
@@ -260,25 +262,27 @@ node tests/test-lost.js
 `test-lost.js` holds what happens when a grade's voice file fails. The loader (`tp-sound.js`) runs on a page, a network
 and a clock of its own: `tpSound.lost` says yes once a download failed, never while it is only slow, and no again as
 soon as a later one is answered; a screen drawn again does not ask for the file again for 3 seconds; the phone back
-online asks at once. It holds too where the file is asked for: on the site, on the design canvas and by a board opened
-alone; and that a grade's file is asked for there as the least urgent of all, which the lines of the first screens are
-not. Then every game of every night and every big star, on every track, is played with the file failed and with the
-voice off, the same cards dealt: both draw the same all the way, but for the words that tell why, and count the same
-first tries. A word that plays by itself waits for a file that is only slow, and not for one that failed. And the path's
-card says it, with the grade's own name, only on the site, and on a unit a grown-up opened keeps the way back to the
-child's own path beside it. So do the words of «Para grandes», where only a word with no clip is counted as one with no
-voice yet; the two screens that list them say that there are talks for the two to say only where there is one, on each
-of the 25 units written, and the words to practise, with no night played yet, that there are none, before the tips on
-saying them. Last, the file is still on its way: in every game and big star that asks by ear, a tap that comes before
-the word is no answer, neither right nor wrong; the word is put at that tap, written, and said once its file is in, and
-the right tap after it is a first try; a question to be read or seen is answered at once. After a wrong answer, in those
-games and in the letters' and the building games, the word is said once, whenever its file comes, and not over «Eha'ã
-jey»; with the phone put away it is said once the child is back; and the question of the order game, which is on the
-phone already, is put at once. A new word, and a page of a story, are not passed by unheard: «Upéi» waits for the file,
-9 s at most, and at the next card no more (nor at the lines of a poem, a twister or a song), whatever the child does
-meanwhile: one who taps «Upéi» as it lights up and one who sits still are both held once and not again, in a night's
-words, in a story and at the questions of a game (`node tests/test-lost.js late` tries that part alone, about 20
-seconds).
+online asks at once. An older copy that the service worker answers with in the network's place is played, and the file
+counts as lost all the same, until the site itself answers: it is asked for again two minutes later, or once the phone
+is back online. Of such a copy only the words, and the nights, that it does not know count as lost. It holds too where
+the file is asked for: on the site, on the design canvas and by a board opened alone; and that a grade's file is asked
+for there as the least urgent of all, which the lines of the first screens are not. Then every game of every night and
+every big star, on every track, is played with the file failed and with the voice off, the same cards dealt: both draw
+the same all the way, but for the words that tell why, and count the same first tries. A word that plays by itself waits
+for a file that is only slow, and not for one that failed. And the path's card says it, with the grade's own name, only
+on the site, and on a unit a grown-up opened keeps the way back to the child's own path beside it. So do the words of
+«Para grandes», where only a word with no clip is counted as one with no voice yet; the two screens that list them say
+that there are talks for the two to say only where there is one, on each of the 25 units written, and the words to
+practise, with no night played yet, that there are none, before the tips on saying them. Last, the file is still on its
+way: in every game and big star that asks by ear, a tap that comes before the word is no answer, neither right nor
+wrong; the word is put at that tap, written, and said once its file is in, and the right tap after it is a first try; a
+question to be read or seen is answered at once. After a wrong answer, in those games and in the letters' and the
+building games, the word is said once, whenever its file comes, and not over «Eha'ã jey»; with the phone put away it is
+said once the child is back; and the question of the order game, which is on the phone already, is put at once. A new
+word, and a page of a story, are not passed by unheard: «Upéi» waits for the file, 9 s at most, and at the next card no
+more (nor at the lines of a poem, a twister or a song), whatever the child does meanwhile: one who taps «Upéi» as it
+lights up and one who sits still are both held once and not again, in a night's words, in a story and at the questions
+of a game (`node tests/test-lost.js late` tries that part alone, about 20 seconds).
 
 ```bash
 node tests/test-place.js
@@ -309,7 +313,7 @@ And each scene of the tales and of the why game is what `tests/scenes.json` has:
 seen in it, where, how large and what they do, what a bubble shows and a word as it is written there. So the yerba mate
 grows before the door on the page that tells of it, and nobody leaves a page unseen. After a change that is meant, `node
 tests/test-pics.js --write` takes that snapshot again, and says which scenes are new, changed or gone: look at those,
-then commit it with the change.
+then commit it with the change. And whoever walks or runs from one scene to the next goes the way they face.
 
 ```bash
 node tests/test-texts.js
@@ -570,12 +574,13 @@ node tests/test-guess.js
 
 `test-guess.js` plays children who listen to nothing and answer by a rule, thousands of times over, as the boards deal
 the games: in the picking and the catching games one who keeps off the pictures already right, or takes the one right
-longest ago; among the fireflies' jars and the parts of the day one who takes another each time, the one with the fewest
-in it, or the one right longest ago; at the why game, besides, one who knows every picture of it by heart; at the rhea
-of stars one who takes a star not lit yet; on the question map one who sees what kind of answer is asked for, who keeps
-off the pictures already in its windows, or who takes a card that was a wrong one before. It prints how often each is
-right at the first try, and fails where that is much more often than by chance: such a rule would win a star without the
-Guarani.
+longest ago; in the warm-ups of a whole grade (whose pictures must all be of words the child has met) one who keeps off
+the pictures right before in that warm-up, or takes one seen in it and not right yet; among the fireflies' jars and the
+parts of the day one who takes another each time, the one with the fewest in it, or the one right longest ago; at the
+why game, besides, one who knows every picture of it by heart; at the rhea of stars one who takes a star not lit yet; on
+the question map one who sees what kind of answer is asked for, who keeps off the pictures already in its windows, or
+who takes a card that was a wrong one before. It prints how often each is right at the first try, and fails where that
+is much more often than by chance: such a rule would win a star without the Guarani.
 
 ```bash
 node tests/test-yesno.js
@@ -1006,11 +1011,12 @@ node tests/faults.js --site
 `tests/faults.js` tries the tests themselves. It puts small faults into a copy of the app, one at a time (a picture that
 is another word's, a mistake that sounds like a right answer, a sun that rises in the west), and the test named beside
 each must fail: one that says «no problems» with its fault in place does not hold what it says it holds. The project
-itself is not touched. It takes about three minutes; the faults that only a browser shows, most of those of `index.html`
-and some of the runtime's, are tried only with `--site`, half an hour more. To run before a release, and after a
-change to a test or to what one holds: with words after it, it tries the faults that have one of them (`node
-tests/faults.js jars`), and `--list` names them all. A fault whose text is no longer in its file is told too, to be
-written again.
+itself is not touched. It takes about ten minutes; the faults that only a browser shows, most of those of `index.html`
+and some of the runtime's, are tried only with `--site`, one after another, more than an hour more. To run before a
+release, and after a change to a test or to what one holds: with words after it, it tries the faults that have one of
+them (`node tests/faults.js jars`), `--share=1/3` tries the first of three parts of them (GitHub gives each part a
+machine of its own), and `--list` names them all. A fault whose text is no longer in its file is told too, to be written
+again.
 
 ```bash
 node tests/test-clips.js
@@ -1056,8 +1062,9 @@ now measures its title again at the size it draws it at), and `HINTING=full node
 here what CI sees (`HINTING=full` for `fits.js` and `site-checks.js` too).
 
 On demand (Actions, «CI», «Run workflow», each with its box ticked, `site_checks` and `mix_check`), each in a job of its
-own: `tests/faults.js --site` and then `node tests/all.js --site` (about 50 minutes together), and
-`tools/render/mix-check.js` (about 25 minutes), the phone having `main`'s files. Canvas parity cannot run there, since
-the canvas's runtime is not in the repository. The workflow's actions (`actions/checkout`, `actions/setup-node`,
-`actions/setup-python`) are v7, which run on Node 24. The workflow publishes nothing: GitHub Pages serves the branch as
-it is, so a check that fails never keeps the site from going live.
+own, all at the same time: `tests/faults.js --site` in three shares (about 40 minutes each) and `node tests/all.js
+--site` (about 20 minutes), both by the first box, and `tools/render/mix-check.js` (about half an hour), the phone
+having `main`'s files. Canvas parity cannot run there, since the canvas's runtime is not in the repository. The
+workflow's actions (`actions/checkout`, `actions/setup-node`, `actions/setup-python`) are v7, which run on Node 24. The
+workflow publishes nothing: GitHub Pages serves the branch as it is, so a check that fails never keeps the site from
+going live.

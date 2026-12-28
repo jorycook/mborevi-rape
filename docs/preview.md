@@ -194,10 +194,10 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   or at the boards, or on a phone with little room, or none), a start page that breaks off halfway or goes silent (on a
   first visit too), a request dropped while the worker is in charge (its copy marked and asked for again: dropped twice,
   the deployed engine runs; every time, the copy is taken and the version mark says so; offline, or once the line is
-  down, the copies are taken at once; a new legend beside older copies of the scenes and of the question map), a line
-  that answers nothing, a voice file late (in Meet, Build and Letters), stalled (also with the service worker in
-  charge), failed (its words written, the path saying why, and all of it gone once the file comes) or with a damaged
-  clip, the loading screen and its bar, the fonts a first visit loads, no JavaScript, the iPhone's silent switch
+  down, the copies are taken at once; a new legend beside older copies of the scenes, of the question map and of the
+  voice), a line that answers nothing, a voice file late (in Meet, Build and Letters), stalled (also with the service
+  worker in charge), failed (its words written, the path saying why, and all of it gone once the file comes) or with a
+  damaged clip, the loading screen and its bar, the fonts a first visit loads, no JavaScript, the iPhone's silent switch
   (simulated), the share tags (and that the share picture names what can be played, at an address with a version, and is
   the picture `site-images.js` draws now), the grown-ups' press-and-hold (also held by touch, with the browser's own
   Back, with reduced motion, and by the keyboard, whose hold let go elsewhere opens nothing), «Voz apagada» (a hold
@@ -247,7 +247,7 @@ this project's runtime, and write to `render/`. Their Python helpers, `parity_di
   50 minutes; `ONLY=1-12,40` runs those of its numbered parts alone, so that the whole can be split over several
   commands at once. It runs them without a connection on a server of its own, which serves the repository as GitHub
   Pages does.
-- `node tools/render/mix-check.js` (on demand, about 25 minutes; in CI, «Run workflow» with `mix_check` ticked) checks
+- `node tools/render/mix-check.js` (on demand, about half an hour; in CI, «Run workflow» with `mix_check` ticked) checks
   old and new files mixed on a returning child's phone, as the service worker mixes them when a request drops after a
   deploy. `main`'s files and the working tree's are served one after the other under `/mborevi-rape/`, on a server of
   its own; a phone visits `main` first (its worker, and a copy of every file); then, for each file the site loads (every

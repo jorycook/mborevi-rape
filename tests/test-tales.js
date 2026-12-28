@@ -138,6 +138,13 @@ tales.forEach((s) => TRACKS.forEach((track) => MODES.forEach((mode) => Array.fro
       /* «Upéi» before a picture is chosen: the question again, and the same page */
       hush(); hand(1000); v.forward(E); v = pass(b, 900);
       if (!v.guessing || (heard && said.join() !== t.guess.key)) bad(where, '«Upéi» before guessing: ' + (v.guessing ? 'says ' + list(said) : 'turns the page'));
+      /* (a finger that goes on tapping it: the question is said to its end, then once more) */
+      if (heard) {
+        hush(); const ms = window.tpSound.ms(t.guess.key); hand(ms); v = pass(b, ms + 400); hush();
+        hand(1000); v.forward(E); v = pass(b, 0);
+        for (let at = 420; at < ms; at += 420) { hand(420); v.forward(E); v = pass(b, 0); }
+        if (said.join() !== t.guess.key) bad(where, '«Upéi» tapped again and again before guessing begins its question ' + said.length + ' times before it has been said');
+      }
       /* one picture, then the other: each said, with what Mborevi'i answers; the last one counts */
       [k % 2, 1 - (k % 2)].forEach((i) => {
         hush(); hand(1000);
@@ -190,8 +197,8 @@ tales.forEach((s) => TRACKS.forEach((track) => MODES.forEach((mode) => Array.fro
   if (/mal|error|equivoc/i.test(foretold) || was !== /^¡Pasó lo que vos pensabas!$/.test(foretold) || !!v.guessOn === !!home) bad(where, 'its end says «' + foretold + '», and the guess was ' + (was ? 'what happens' : 'not'));
   if (v.doneLine.indexOf('Escuchaste «' + s.data.es + '».') !== 0) bad(where, 'its end says «' + v.doneLine + '», not which tale was heard');
   if (v.home !== home || v.homeOn !== !!home || (home && !v.announce.endsWith(home))) bad(where, 'its end does not say what to do at home: «' + v.home + '», «' + v.announce + '»');
-  /* (the line for home needs room: the card is then made lower, its star smaller, or its button would go past the foot of a
-     short window) */
+  /* (the line for home needs room: the card is then made lower, its star smaller, or its button would go past the foot
+     of a short window) */
   if (!v.end || (+v.end.star < 70) !== !!home || (parseFloat(v.end.pad) < 16) !== !!home) bad(where, 'its end card ' + (home ? 'with a line for home is as tall as the others' : 'is made lower with nothing to make room for') + ': ' + JSON.stringify(v.end));
   if (ended.length) bad(where, 'ended before its card: ' + list(ended));
   hand(1000); v.done(E);

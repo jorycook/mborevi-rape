@@ -271,7 +271,7 @@ const SCENES = {
 'race:1': { at: 'ñu', when: 'pyhareve', cast: race({ x: 236, flip: true }, { x: 112, act: 'walk' }, [], { o: 0 }), grass: CORNERS },
 'race:2': { at: 'ñu', when: 'pyhareve', cast: race({ pic: 'ñandu guasu-run', x: 222, act: 'run' }, { x: 82 }, [], { o: 0 }), says: { x: 286, y: 84, sign: '!' , flip: true }, grass: CORNERS },
 'race:3': { at: 'ñu', when: 'pyhareve', cast: race({ x: 248, flip: true }, { x: 104, w: 96, act: 'nod' }), says: { x: 152, y: 152, sign: '!' }, grass: CORNERS },
-'race:4': { at: 'ñu', when: 'pyhareve', cast: race({ x: OUT, pic: 'ñandu guasu-run' }, { x: 52, y: 240, w: 66 }, [{ pic: 'karumbe', x: 136, y: 236, w: 66 }, { pic: 'karumbe', x: 222, y: 232, w: 66 }, { pic: 'karumbe', x: 306, y: 228, w: 66 }]), grass: [[30, 250, 0.8], [74, 250, 0.8], [114, 246, 0.8], [158, 246, 0.8], [200, 242, 0.8], [244, 242, 0.8], [284, 238, 0.8], [328, 238, 0.8]] },
+'race:4': { at: 'ñu', when: 'pyhareve', cast: race({ x: OUT, pic: 'ñandu guasu-run', flip: true }, { x: 52, y: 240, w: 66 }, [{ pic: 'karumbe', x: 136, y: 236, w: 66 }, { pic: 'karumbe', x: 222, y: 232, w: 66 }, { pic: 'karumbe', x: 306, y: 228, w: 66 }]), grass: [[30, 250, 0.8], [74, 250, 0.8], [114, 246, 0.8], [158, 246, 0.8], [200, 242, 0.8], [244, 242, 0.8], [284, 238, 0.8], [328, 238, 0.8]] },
 'race:5': { at: 'ñu', when: 'pyhareve', cast: race({ pic: 'ñandu guasu-run', x: 128, y: 262, w: 142, act: 'run' }, { x: OUT }, [{ pic: 'karumbe', x: OUT, y: 236, w: 66 }, { pic: 'karumbe', x: OUT, y: 232, w: 66 }, { pic: 'karumbe', x: 306, y: 228, w: 66 }]), says: { x: 214, y: 84, sign: '?' }, grass: [[284, 238, 0.8], [328, 238, 0.8]].concat(CORNERS) },
 'race:6': { at: 'ñu', when: 'pyhareve', cast: race({ x: 72, y: 260, w: 126 }, { x: OUT }, [{ pic: 'karumbe', x: OUT, y: 236, w: 66 }, { pic: 'karumbe', x: OUT, y: 232, w: 66 }, { pic: 'karumbe', x: 268, y: 258, w: 96, flip: true, act: 'nod' }]), says: { x: 246, y: 134, sign: '!', flip: true }, grass: [[232, 272, 0.95], [276, 276, 0.95], [318, 270, 1], [22, 298, 1.1]] },
 'race:7': { at: 'ñu', when: 'pyhareve', cast: race({ pic: 'ñandu guasu-tired', x: 58, y: 250, w: 104 }, { x: OUT }, [{ pic: 'karumbe', x: OUT, y: 236, w: 66 }, { pic: 'karumbe', x: OUT, y: 232, w: 66 }, { pic: 'karumbe', x: 194, y: 268, w: 100, act: 'hop' }], { x: 292, y: 250, w: 112 }) },
@@ -284,7 +284,7 @@ const SCENES = {
 'cave:7': { at: 'itakua', when: "ka'aru", cast: cave({ pic: 'jaguarete-oops', y: 262, w: 96 }, { pic: "ka'i-run", x: 62, w: 120, flip: true, act: 'run' }), prints: IN, says: { x: 92, y: 128, sign: '!' } },
 'guest:1': { at: 'ñu', when: "ka'aru", cast: guest({ o: 0 }, {}, { x: 118, y: 268, w: 150, act: 'walk' }), grass: CORNERS },
 'guest:2': { at: 'ñu', when: "ka'aru", cast: guest({ o: 0 }, {}, { pic: "tujami-ikane'õ", x: 166, y: 268, w: 156, act: 'nod' }), says: { x: 256, y: 116, pic: 'óga' }, grass: CORNERS },
-'guest:3': { at: 'korapy', other: true, when: "ka'aru", cast: guest({ o: 0 }, { o: 1 }, { pic: 'tujami-ojepopete', x: 80, y: 278, act: 'walk' }) },
+'guest:3': { at: 'korapy', other: true, when: "ka'aru", cast: guest({ o: 0 }, { o: 1 }, { pic: 'tujami-ojepopete', x: 80, y: 278, act: 'walk', here: true }) },
 'guest:4': { at: 'korapy', open: true, when: 'pyhare', cast: guest({ o: 0 }, {}, { pic: 'tujami~2', x: 64, y: 280, w: 146 }, { pic: 'karai-eike', x: 184, y: 278, w: 136, flip: true, o: 1 }), says: { x: 142, y: 98, pic: 'apyka', flip: true } },
 'guest:5': { at: 'koty', when: 'pyhare', cast: guest({ pic: 'tupa', x: 306, y: 232, w: 124, flip: true, o: 1 }, {}, { pic: 'tujami-okaru', x: 66, y: 284, w: 152, act: 'nod' }, { x: 240, y: 284, w: 134, flip: true, o: 1 }, { pic: "itajýra-ome'ẽ", x: 162, y: 286, w: 106, o: 1 }, [{ pic: 'tujami-akãnguaha', x: 166, y: 204, w: 100, thing: true }]) },
 'guest:6': { at: 'korapy', open: true, when: 'pyhareve', cast: guest({ o: 0 }, {}, { pic: 'tujami-oho', x: 50, y: 208, w: 68, act: 'walk' }, { x: 312, y: 278, w: 132, flip: true, o: 1 }, { pic: "itajýra-ovy'a", x: 146, y: 284, w: 108, flip: true, o: 1, act: 'hop' }, [{ pic: "ka'a-heñói", x: 230, y: 290, w: 100, thing: true }]) },
@@ -308,7 +308,7 @@ const SCENES = {
 'home:4': { at: 'koty', when: 'pyhare', cast: [{ pic: 'tupa', x: 218, y: 296, w: 244, flip: true, thing: true }], tapir: { x: 216, y: 206, size: 150, pose: 'rest' } }
 };
 const WHYS = {
-hide: does(MOUSE, { who: { pic: 'anguja-okañy', x: 252, y: 292, w: 138, here: true } }, { cause: { x: 96, act: 'walk', flip: true } }),
+hide: does(MOUSE, { who: { pic: 'anguja-okañy', x: 252, y: 292, w: 138, here: true } }, { cause: { x: 96, act: 'walk', flip: true, here: true } }),
 corn: does(MOUSE, { who: { act: 'nod' }, food: { x: 188, y: 254, act: 'nod' } }, { cause: { pic: 'avati-pehẽ', x: 254, y: 292, w: 78, thing: true, flip: true } }),
 nap: does(MOUSE, { who: { pic: 'anguja-oke', x: 126, y: 284, w: 146, flip: true, act: 'nod' } }, { cause: { pic: "jepe'a", x: 268, y: 294, w: 124, thing: true } }),
 stay: does(MONKEY, { who: { pic: "ka'i-look", x: 78 } }, { cause: { pic: 'jaguarete-oguata', x: 262, y: 264, w: 132, flip: true, thing: true, act: 'walk' }, who: { x: 62 }, prints: IN }),

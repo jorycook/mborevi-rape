@@ -126,7 +126,8 @@ function unitsOf(grade) {
 
 function same(where, a, b, bad) {
   if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') {
-    if (a !== b) bad(where + ': the app has «' + a + '», settled «' + b + '»');
+    const show = (x) => x === undefined ? 'nothing' : typeof x === 'object' ? JSON.stringify(x).slice(0, 160) : '«' + x + '»';
+    if (a !== b) bad(where + ': the app has ' + show(a) + ', settled ' + show(b));
     return;
   }
   for (const k of new Set(Object.keys(a).concat(Object.keys(b)))) same(where + (where ? '.' : '') + k, a[k], b[k], bad);

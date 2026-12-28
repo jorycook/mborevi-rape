@@ -12,7 +12,12 @@ module.exports = function settled(grade, n, games) {
   const R = require('./records.js'), C = window.tpCourse;
   const problems = [];
   const bad = (what) => { if (problems.length < 100) problems.push(what); };
-  const record = JSON.parse(fs.readFileSync('docs/' + grade + '-unit' + n + '-check.json', 'utf8'));
+  const file = 'docs/' + grade + '-unit' + n + '-check.json';
+  if (!fs.existsSync(file)) { console.log('PROBLEMS:\n  there is no ' + file); process.exit(1); }
+  const record = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const PARTS = { made_by: '', final: {}, verdicts: [], rechecks: [], changed: [], revised: [], rejected: [], left: [], voice: [], copied: [], still_held: [] };
+  const lacks = Object.keys(PARTS).filter((k) => typeof record[k] !== typeof PARTS[k] || Array.isArray(record[k]) !== Array.isArray(PARTS[k]));
+  if (lacks.length) { console.log('PROBLEMS:\n  ' + file + ' has no ' + lacks.map((k) => '«' + k + '»').join(', ') + ' (a list, but for made_by and final)'); process.exit(1); }
 
   /* ---------- the unit, as settled ---------- */
   const LEFT_OUT = { pic: 1, care: 1, scene: 1, n: 1 };
@@ -31,7 +36,8 @@ module.exports = function settled(grade, n, games) {
     else if (o && typeof o === 'object') { if (typeof o.gn === 'string') strings.push(o.gn); Object.values(o).forEach(walk); }
   })(record.final);
   const read = new Set(record.rechecks.filter((v) => v.verdict === 'ok').map((v) => R.bare(v.gn)));
-  /* a word taught before, whatever its capital, and a line that an earlier unit says, which its own record's readers read */
+  /* a word taught before, whatever its capital, and a line that an earlier unit says, which its own record's readers
+     read */
   const taught = new Set(["Mborevi'i"]), lines = new Set(), low = (s) => R.bare(s).toLowerCase();
   C.ORDER().forEach((g) => C.units(g).forEach((u) => { if (g !== grade || u.n < n) (u.nights || []).forEach((n) => (n.words || []).forEach((w) => taught.add(low(w.gn)))); }));
   C.units(grade).filter((u) => u.n < n).forEach((u) => (function walk(o) {

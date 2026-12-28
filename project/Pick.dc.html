@@ -596,13 +596,24 @@ const whole = task ? 'w:' + C.fold(task.full) : '';
 const reads = (k) => mode === 'read' || (recall && (k % 2 === 0 || !!(words[k] || {}).of) && !C.isOral(s, app.track || 'L2'))
 || !(task ? C.voicedKey('w:' + C.fold(((words[k] || {}).use || {}).gn)) : C.voiced(words[k] || target));
 const read = reads(r);
-/* the pictures: the target among two others (a word come back, among those of its own unit; a thing used, among the
-   night's), from 1.º grado on among three where a word is asked, one of them from an earlier night (in Preescolar the
-   second time a word is asked), or in the place game its scene among the same things placed otherwise */
+/* the pictures: the target among two others (a word come back, among those of its unit's nights already played; a thing
+   used, among the night's), from 1.º grado on among three where a word is asked, one of them from an earlier night (in
+   Preescolar the second time a word is asked), or in the place game its scene among the same things placed otherwise */
 const asks = mode === 'pick' || mode === 'read', four = asks && !!s && s.grade !== 'pre';
-const opts = !n ? [] : place ? C.placeOptions(target, s, s.id + r + salt)
-: C.shuffle([target].concat(C.distractors(target, target.of || s.grade, recall ? target.unitN : s.unit, four ? 3 : 2, s.id + (recall ? 'recall' : '') + r + salt,
-recall ? target.nightN : s.night, { contrast: true, old: asks && (four || words.indexOf(target) < r) })), s.id + 'o' + r + salt);
+const many = four ? 3 : 2;
+/* (in the recall: the nights of tonight's unit already played; 0, all, of a unit before it) */
+const past = recall && !target.of && target.unitN === s.unit ? s.night - 1 : 0;
+let others = !n || place ? [] : C.distractors(target, target.of || s.grade, recall ? target.unitN : s.unit, recall ? 9 : many, s.id + (recall ? 'recall' : '') + r + salt,
+recall ? past : s.night, { contrast: true, old: asks && (four || words.indexOf(target) < r) });
+if (recall && others.length > many) {
+/* (a picture that was right before gives its place to another met in the word's unit, where there is one: several of
+   the words may be of one night, and keeping off those already right would find most of the rest) */
+const got = (o) => words.slice(0, r).some((w) => w.picKey === o.picKey);
+const own = ((C.unit(target.of || s.grade, target.unitN) || {}).nights || []).filter((x, k) => !past || k < past).reduce((l, x) => l.concat(x.words || []), []).map((w) => w.pic || w.gn);
+const spare = others.slice(many).filter((o) => !got(o) && own.indexOf(o.picKey) >= 0);
+others = others.slice(0, many).map((o) => (got(o) && spare.shift()) || o);
+}
+const opts = !n ? [] : place ? C.placeOptions(target, s, s.id + r + salt) : C.shuffle([target].concat(others), s.id + 'o' + r + salt);
 /* two pictures (near or far): one row */
 const two = opts.length === 2;
 const id = finished ? '' : s.id + ':' + r;

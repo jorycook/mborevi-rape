@@ -129,8 +129,14 @@ in play. `sw.js`, a service worker, does it:
   they know (`tpCourse.knows`: `Scene` its scenes, `Map` its kinds of question). Where a part of a screen is a copy of
   another version than the page lists, and lacks something the night asks of it (`tpCourse.fits`, handed to the runtime
   as `fits` in `index.html`), the screen says that it has not come to this phone yet, as for a board that is missing,
-  and the right one is asked for in the copy's place: at once, by «Probar de nuevo», and when the connection is back.
-  What the copy knows it shows as ever (`tests/test-tales.js`; part 92 of `site-checks.js`).
+  and the right one is asked for in the copy's place: at once, by «Probar de nuevo», when the connection is back, and
+  when the game itself, missing until then, has come. Until the right one is there, the copy is drawn wherever it will
+  do. What the copy knows it shows as ever (`tests/test-tales.js`; part 92 of `site-checks.js`).
+- The grade's voice, which comes last, may stay the version before's in the same way, without the words of a new unit
+  (`tests/test-lost.js`; part 92 too). What the copy has plays; the words it lacks are written, their speakers crossed
+  out, as where the file has failed (below), and the path says that the voice is missing on the nights that have such
+  words, and on no other. The file itself is asked for again when the phone is back online, or by the first screen drawn
+  two minutes later: a line that was only slow has brought it to the worker by then.
 - The worker of the site's earlier versions let a file's copy go as soon as the new one began to come, so a visit right
   after a deploy that broke off halfway left the phone with no copy of those files, and the app did not open without a
   connection. This `sw.js` does not; but the visit that brings it, still in the earlier worker's charge, is guarded by

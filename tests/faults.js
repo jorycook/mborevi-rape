@@ -8,9 +8,10 @@
    - Most of those of index.html, some of the runtime's, a night whole and what lies over what on a screen are seen only
      in a browser (Playwright: docs/preview.md): with --site, by the parts of tools/render/site-checks.js named beside
      them, or by fits.js and walk-site.js.
-   To run before a release, and after a change to a test or to what it holds. Three minutes; with --site, half an hour
-   more.
-   Usage: node tests/faults.js [--site] [--list] [WORD…]   (with words: the faults whose line has one of them) */
+   To run before a release, and after a change to a test or to what it holds. Ten minutes; with --site, more than an
+   hour more.
+   Usage: node tests/faults.js [--site] [--list] [--share=1/3] [WORD…]   (with words: the faults whose line has one of
+   them; --share: the first, second or third of three parts of them, for as many computers at work at the same time) */
 const fs = require('fs'), os = require('os'), path = require('path');
 const { spawn, execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
@@ -95,7 +96,7 @@ const FAULTS = [
   ['the picture tapped is kept to go over, not the word missed', B('Pick'), 'act.tried(target.gn, isT, target.of);', 'act.tried(o.gn, isT, target.of);', 'test-recall.js'],
   ['a right answer sounds as a mistake', B('Pick'), "if (isT) {\nthis.beep('right');\n/* the word once more", "if (isT) {\nthis.beep('wrong');\n/* the word once more", 'test-games.js pick'],
   ['the card tapped no longer shows its word', B('Pick'), "wordOn: tapped, head: tapped ? o.gn : ''", "wordOn: false, head: tapped ? o.gn : ''", 'test-games.js pick'],
-  ['three pictures, not four, from 1.º grado on', B('Pick'), 'four ? 3 : 2, s.id', '2, s.id', 'test-games.js pick'],
+  ['three pictures, not four, from 1.º grado on', B('Pick'), 'const many = four ? 3 : 2;', 'const many = 2;', 'test-games.js pick'],
   ['the next round cuts off a long word that has just been praised', B('Pick'), 'const wait = Math.max(task ? 1600 : 1100, word && S.ms ? S.ms(after) + (task ? 700 : 400) : 0);\nthis.setState({ right: true, oops: false, naming: -1,', 'const wait = task ? 1600 : 1100;\nthis.setState({ right: true, oops: false, naming: -1,', 'test-heard.js'],
   ['a screen reader is not told which answer glows after two misses', B('Pick'), "(hint && isT ? ', brilla' : '')", "''", 'test-games.js pick'],
   ["the cards of the picking game show one another's pictures", B('Pick'), "pic: o.pic, key: o.picKey,\nat: k === 2 && opts.length === 3 ?", "pic: opts[(k + 1) % opts.length].pic, key: o.picKey,\nat: k === 2 && opts.length === 3 ?", 'test-shown.js cards'],
@@ -156,7 +157,7 @@ const FAULTS = [
   ['a reason has the face of another', B('Why'), 'gn: w.gn, face: w.pic,', 'gn: w.gn, face: P.words[(k + 1) % P.words.length].pic,', 'test-shown.js cards'],
   ['a screen reader hears that he sleeps, and he lies awake', B('Why'), "(awake ? ': se acuesta, todavía despierto' : ': duerme')", "(awake ? ': duerme' : ': se acuesta, todavía despierto')", 'test-why.js'],
   ['the first picture tells what is done, before it is heard', B('Scene'), "cast: [none, one, no], says:", "cast: [none, now, no], says:", 'test-why.js'],
-  ['the mouse hides, and no cat walks by', B('Scene'), "{ cause: { x: 96, act: 'walk', flip: true } }", '{ cause: { x: 96, o: 0 } }', 'test-why.js'],
+  ['the mouse hides, and no cat walks by', B('Scene'), "{ cause: { x: 96, act: 'walk', flip: true, here: true } }", '{ cause: { x: 96, o: 0 } }', 'test-why.js'],
   ["Mborevi'i sleeps before the night's tale is told", B('Why'), 'const awake = !!(s && s.data && s.data.tale) && !((app.done || {})[s.id] || {}).tale;', 'const awake = false;', 'test-why.js'],
   /* a night with a legend */
   ['the end of a legend does not say what to do with it at home', B('Story'), 'homeOn: !!(tale && tale.home)', 'homeOn: false', 'test-tales.js'],
@@ -181,6 +182,13 @@ const FAULTS = [
   ['the word is told to a screen reader before its star is found', B('Stars'), 'readGn: bye ? bye.gn : finished ||', 'readGn: bye ? bye.gn : !finished ? ask.word.gn : finished ||', 'test-stars.js'],
   ['the rhea of stars does not say when it can be seen', B('Stars'), "(whole ? ' ' + P.credit + ' ' + look : '')", "(whole ? ' ' + P.credit : '')", 'test-stars.js'],
   ['the legend of the stars leaves out its first line', B('Stars'), 'this.lastLines = END ? [END.first, END]', 'this.lastLines = END ? [END]', 'test-stars.js'],
+  ['the star game knows who tells its legend and does not show it', B('Stars'), '>{{ bye.credit }}<', '><', 'test-boards.js'],
+  ['a tale\'s last page does not show who gathered it', B('Story'), '>{{ credit }}<', '><', 'test-boards.js'],
+  ['the word beside a star of the rhea grows twice with larger letters', B('Stars'), 'font-size: min(20px, calc(30px / var(--letters, 1)))', 'font-size: min(20px * var(--letters, 1), 30px)', 'test-boards.js'],
+  ['the rhea runs out of the race backwards', B('Scene'), "{ x: OUT, pic: 'ñandu guasu-run', flip: true }", "{ x: OUT, pic: 'ñandu guasu-run' }", 'test-pics.js'],
+  ['the warm-up shows again the pictures that were right before in it', B('Pick'), 'map((o) => (got(o) && spare.shift()) || o)', 'map((o) => o)', 'test-guess.js'],
+  ['the warm-up shows a picture of a night to come', B('Pick'), 'filter((x, k) => !past || k < past)', 'filter(() => true)', 'test-guess.js'],
+  ['a word that comes back has its pictures from its own night alone', B('Pick'), 'recall ? past : s.night, {', 'recall ? target.nightN : s.night, {', 'test-guess.js'],
   ['the star game does not say who tells its legend', C, "credit: (s && (s.data || s).credit) || ''", "credit: ''", 'test-stars.js'],
   ['the same part is asked twice running', C, 'can = all.filter(function (x) { return x !== was && !(x === last', 'can = all.filter(function (x) { return !(x === last', 'test-stars.js'],
   ['a star of the rhea is not where the sky has it', SKY, '"stars":[[81,15],[68,34]', '"stars":[[81,17],[68,34]', 'test-stars.js'],
@@ -288,6 +296,10 @@ const FAULTS = [
   ["a grade's voice file is not in the player's list, and its nights stay silent", SOUND, '"tp-sound-g2.js", "tp-sound-g3.js", "tp-sound-pre.js"', '"tp-sound-g2.js", "tp-sound-pre.js"', 'test-shown.js sound'],
   ['a page of the sky story says the words of the page after it', 'project/tp-sky.js', '"gn":"Mborevi oguata pyhare."', '"gn":"Opa pyhare oho ysyrýpe hoy\'u hag̃ua."', 'test-shown.js lessons'],
   /* a tap that comes before the word, on a slow line */
+  ['an older copy of the voice passes for the voice: a new unit asks with no sound and no word written', SOUND, 'setLost(f, !!copy);', 'setLost(f, false);', 'test-lost.js'],
+  ['the voice is not asked for again beside its older copy, however long the child plays', SOUND, '>= LATER) anew(f);', '>= Infinity) anew(f);', 'test-lost.js'],
+  ['…nor as the phone is back online', SOUND, 'anew(f); if (!asked[f])', 'if (!asked[f])', 'test-lost.js'],
+  ['beside an older copy of the voice the path says that it is missing on the nights it knows too', C, 'if (key) return mute(key);', 'return !key || mute(key);', 'test-lost.js'],
   ['a picture tapped before its word has come counts as a mistake', B('Pick'), 'if (act && !read && this.heardIn !== id) { listen(); return; }', '', 'test-lost.js late'],
   ['the big star judges a tap made before its question is heard', B('Check'), 'if (act && !lt && this.roundHeard && this.heardIn !== id) { listen(); return; }', '', 'test-lost.js late'],
   ['the house judges a tap made before the order is heard', B('House'), 'if (act && !read && this.heardIn !== id) { listen(); return; }', '', 'test-lost.js late'],
@@ -357,6 +369,9 @@ const FAULTS = [
   ['…in the catching game too', B('Catch'), "this.dueWord = null;\nC.say(C.VOICE.again);", 'C.say(C.VOICE.again);', 'test-lost.js late'],
   ['…and in the big star', B('Check'), "this.dueWord = null;\nC.say(C.VOICE.again);", 'C.say(C.VOICE.again);', 'test-lost.js late'],
   ['…with «Héẽ» and «Nahániri» over the answer itself', B('YesNo'), "if (S && S.stop) S.stop();\nthis.dueWord = null;", 'if (S && S.stop) S.stop();', 'test-lost.js late'],
+  ['a question of the why game, answered, is asked again as its voice comes', B('Why'), "what is said from here on is the answer) */\nthis.dueWord = null;", 'what is said from here on is the answer) */', 'test-lost.js late'],
+  ['…and one of the rhea of stars', B('Stars'), "what is said from here on is the answer) */\nthis.dueWord = null;", 'what is said from here on is the answer) */', 'test-lost.js late'],
+  ['a finger that goes on tapping «Upéi» at a tale\'s guess never hears the question whole', B('Story'), 'if (!this.state.said || !this.state.voiced) listen(); return; }', 'listen(); return; }', 'test-tales.js'],
   ['in the building game a word whose voice comes just after a wrong key is said twice', B('Build'), 'this.heardIn = id;\nthis.dueWord = null;', 'this.dueWord = null;', 'test-lost.js late'],
   ["on a slow line Mborevi'i asks what comes first after eight seconds of silence, and then again", B('Order'), "}, 'u:' + C.fold(this.line())), 450));", '}), 450));', 'test-lost.js late'],
   ['with much larger letters the syllables sink out of their stars', B('Build'), 'line-height: calc(78px / var(--letters, 1))', 'line-height: 78px', '91', 'site'],
@@ -373,6 +388,8 @@ const FAULTS = [
   ['with much larger letters the button of Preescolar is too small for its words', B('Grade'), 'min(13px, calc(15.2px / var(--letters, 1)))', '13px', '91', 'site'],
   ['with larger letters and several children the third answer to what is spoken at home is cut', B('Home'),
     "(every ? 'Vale para todos los caminos; se puede cambiar.' : 'Después se puede cambiar.')", "'Después se puede cambiar.' + every", '91', 'site'],
+  ['with much larger letters the path\'s header comes down onto the big star', B('Main'), 'font-size: min(14px, calc(18.2px / var(--letters, 1)))', 'font-size: 14px', '91', 'site'],
+  ['with larger letters the word of the map\'s window runs over its edge', B('Map'), 'aria-hidden="true" style="width: {{ w.side }}; height: {{ w.side }}">', 'aria-hidden="true">', '91', 'site'],
   ['with larger letters the drawing gets smaller from one question to the next', SITE,
     'larger ? Math.max(asked, Math.min(844, low + 300 * (times - 1))) : low', 'asked', '87', 'site'],
   ['the visit that brings the app a new worker brings the whole voice again, before the games', SITE, 'if (is[0] && is[1]) return true;', 'if (is[0]) return true;', '89', 'site'],
@@ -392,11 +409,16 @@ const FAULTS = [
   ['nobody opens the door, on the page that tells that a man does', B('Scene'), "{ pic: 'karai-eike', x: 184, y: 278, w: 136, flip: true, o: 1 }", "{ pic: 'karai-eike', x: 184, y: 278, w: 136, flip: true, o: 0 }", 'test-pics.js'],
   ['no yerba mate grows before the door, on the page that tells of it', B('Scene'), `[{ pic: "ka'a-heñói", x: 230, y: 290, w: 100, thing: true }]`, `[{ pic: "ka'a-heñói", x: 230, y: 290, w: 100, thing: true, o: 0 }]`, 'test-pics.js'],
   ['the word that the Moon\'s children make is «jamby»', B('Scene'), "rows: [[['mby', true], ['ja', true]]]", "rows: [[['ja', true], ['mby', true]]]", 'test-pics.js'],
+  ['the cat comes for the mouse walking backwards', B('Scene'), "{ cause: { x: 96, act: 'walk', flip: true, here: true } }", "{ cause: { x: 96, act: 'walk', flip: true } }", 'test-pics.js'],
   ['the great rhea bends to drink where there is no water', B('Stars'), 'water: { h: 60,', 'water: { h: 0,', 'test-stars.js'],
   ['the scenes draw their own pictures as empty boxes', B('Scene'), 'join();\nconst C = window.tpCourse;', 'const C = window.tpCourse;', 'test-pics.js'],
   ['an older copy of a board is drawn though it lacks what the night asks of it', DC, "copies(url).length > 0 && !options.fits(", "copies(url).length > 99 && !options.fits(", '92', 'site'],
   ['the runtime does not notice that a copy is of another version', DC, 'if (right) delete aged[url]; else aged[url] = true;', 'delete aged[url];', '92', 'site'],
   ['the right board does not come in the place of an older copy when the line is back', DC, 'Object.keys(late).forEach(function (u) { late[u].online(); });', '', '92', 'site'],
+  ['an older copy of the scenes is drawn for a new legend as soon as the right file has come, before its board', DC, '(aged[u] || boards[u].was)', 'aged[u]', 'test-boards.js'],
+  ['while an older copy of a board is asked for again it is drawn nowhere', DC, '(b && (b.Component || (b.was && b.was.Component)))', '(b && b.Component)', '92', 'site'],
+  ['a game that comes at last waits for a tap where its scenes are an older copy', DC, 'if (fresh && !x.ready()) x.ask(); else x.setState({ asking: false });', 'x.setState({ asking: false });', '92', 'site'],
+  ['on a new connection the older copies are taken at once, as on the dead one before', DC, 'line.down = options.down = 0;', '', '92', 'site'],
   ['the page does not say whether an older copy fits what the night asks for', SITE, 'return !C || !C.fits || C.fits(name, props && props.app);', 'return true;', '92', 'site'],
   ['the note to turn the phone is written in white on a cream screen', SITE, "turn.style.color = light ? '#2A1B3D' : '';", '', '68', 'site'],
   ['the browser\'s offer to install the app is not kept', SITE, "window.addEventListener('beforeinstallprompt', function (e) { offer = e;", "window.addEventListener('beforeinstallprompt', function (e) { offer = null;", '69', 'site'],
@@ -405,8 +427,10 @@ const FAULTS = [
 
 const args = process.argv.slice(2), words = args.filter((a) => !/^--/.test(a)).map((w) => w.toLowerCase()), has = (o) => args.indexOf(o) >= 0;
 const mine = FAULTS.filter((f) => !words.length || words.some((w) => (f[0] + ' ' + f[1] + ' ' + f[4]).toLowerCase().indexOf(w) >= 0));
-const chosen = mine.filter((f) => f[5] !== 'site' || has('--site'));
-if (has('--list')) { mine.forEach((f) => console.log(f[1] + ' · ' + f[0] + ' · ' + (/^\d/.test(f[4]) ? 'site-checks.js ' : '') + f[4])); process.exit(0); }
+const [, part, parts] = (args.map((a) => /^--share=(.*)$/.exec(a)).filter(Boolean).map((m) => m[1].match(/^(\d+)\/(\d+)$/) || [0, 0, 0])[0] || [0, 1, 1]).map(Number);
+if (!(part >= 1 && part <= parts)) { console.error('--share=1/3 is the first of three parts: ' + args.join(' ')); process.exit(2); }
+const chosen = mine.filter((f) => f[5] !== 'site' || has('--site')).filter((f, k) => k % parts === part - 1);
+if (has('--list')) { (parts > 1 ? chosen : mine).forEach((f) => console.log(f[1] + ' · ' + f[0] + ' · ' + (/^\d/.test(f[4]) ? 'site-checks.js ' : '') + f[4])); process.exit(0); }
 
 const problems = [];
 /* each fault fits its file as it is today */
@@ -468,7 +492,8 @@ const one = async (at, [name, file, from, to, test, where]) => {
     await Promise.all(Array.from({ length: Math.min(4, os.cpus().length, queue.length) }, async (x, k) => { const at = copy(k); while (queue.length) await one(at, queue.shift()); }));
     if (last.length) { const at = copy('site'); for (const f of last) await one(at, f); }
   } finally { fs.rmSync(home, { recursive: true, force: true }); }
-  console.log(seen + ' of ' + chosen.length + ' faults seen' + (mine.length > chosen.length ? ' (' + (mine.length - chosen.length) + ' more need a browser: --site)' : ''));
+  const more = has('--site') ? 0 : mine.filter((f) => f[5] === 'site').length;
+  console.log(seen + ' of ' + chosen.length + ' faults seen' + (parts > 1 ? ', part ' + part + ' of ' + parts : '') + (more ? ' (' + more + ' more need a browser: --site)' : ''));
   console.log(problems.length ? 'PROBLEMS:\n  ' + problems.join('\n  ') : 'no problems');
   process.exitCode = problems.length ? 1 : 0;
 })();

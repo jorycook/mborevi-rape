@@ -60,8 +60,9 @@ repository's `main` branch as it is, with no build step:
   map are taller where they say a whole sentence.
   What needs more than the whole height (the four lines of a song on their card, a tongue twister) is all there, the
   button that goes on included (parts 67 and 87). Up to letters twice as large what is written on a star or on a disc
-  stays at its middle, and the button after a big star, the titles of the lists and the header and the card of the
-  grades' sky grow only as far as their room goes (part 91).
+  stays at its middle, the word of each window of the question map stays inside it (its picture gives way), and the
+  button after a big star, the path's header over its big star, the titles of the lists and the header and the card of
+  the grades' sky grow only as far as their room goes (part 91).
 - **Browsers.** The tools here drive Chromium. On 24 December 2026 the walks of `tools/render/` were played in others
   too: Firefox 162, WebKitGTK 2.52 (the engine of Safari, on Linux) and Chromium 119, 106 and 95, where the Chrome of a
   phone with Android 7, 6 or 5 stops. Each walk went to its end, with no error, and the screens compared looked as they

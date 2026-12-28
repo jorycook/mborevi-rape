@@ -6,6 +6,10 @@
      asked twice, and one of the wrong pictures is from an earlier night (in Preescolar, the second time a word is
      asked, which then has other pictures than the first). Whoever also saw that the picture from an earlier night is
      never the right one is right about half the time: said here so that it does not grow.
+   - The warm-up (Pick's recall), before every night of a grade played from its first, by a child who comes new to it
+     and by one who has played the grade before: whoever keeps off the pictures right before in that warm-up, or takes
+     one seen in it before and not right yet, is right little more often than by chance, though its words, five from
+     3.º grado on, may be of one night. And every picture of it is of a word that the child has met.
    - The fireflies, the day and why (Jars, Day, Why): whoever takes another jar each time, the one with the fewest
      lights or the one right longest ago; and so with the parts of the day, and with the reasons. And in the why game
      whoever knows all its pictures by heart: they tell who it is, not what is done.
@@ -59,6 +63,44 @@ nights.forEach((s) => TRACKS.forEach((track) => child.games(s, track).filter((g)
   if (!(of(name, 'off the stranger too') <= 60)) problems.push(name + ': off the stranger too, ' + of(name, 'off the stranger too').toFixed(1) + ' %');
 });
 if (!(same / again <= 0.1)) problems.push('asked again, a word has the same pictures as before ' + same + ' times of ' + again);
+
+/* ---------- the warm-up ---------- */
+let warmed = 0;
+C.ORDER().forEach((g, gi) => TRACKS.forEach((track) => { for (let k = 0; k < PLAYS; k++) {
+  const name = 'the warm-up of ' + C.recallMost(g);
+  let st = C.sample(g, track, 0);
+  if (k % 2 && gi) { const x = C.sample(C.ORDER()[gi - 1], track, 99); st.done = Object.assign({}, x.done); st.checks = Object.assign({}, x.checks); }
+  const act = C.handlers(() => st, (fn) => { const x = fn(st); if (x) st = Object.assign({}, st, x); });
+  const met = new Set(C.sessions(C.ORDER()[gi - 1] || g).filter((s) => s.kind === 'night' && s.ready && st.done[s.id]).flatMap((s) => s.data.words.map((w) => w.pic || w.gn)));
+  steps().filter((s) => s.grade === g && s.kind === 'night').forEach((s) => {
+    const words = C.recallWords(st, s);
+    if (words.length) {
+      const b = open('Pick', s, track, Object.assign({}, st, { game: 'recall', salt: 'guess' + k, cur: s.id }));
+      b.draw();
+      const got = [], seen = [];
+      b.c.wordsList.forEach((w, r) => {
+        b.c.state = Object.assign({}, b.c.state, { r, wrong: [], right: false });
+        const all = b.c.renderVals().options.map((o) => o.key), some = (keys) => (keys.length ? keys : all);
+        const take = (rule, keys) => add(name, rule, keys.indexOf(w.picKey) >= 0 ? 1 / keys.length : 0);
+        if (all.length !== 3) problems.push(s.id + ' ' + track + ': a word of the warm-up is asked among ' + all.length + ' pictures');
+        const news = all.filter((x) => !met.has(x));
+        if (news.length) problems.push(s.id + ' ' + track + ': the warm-up asks «' + w.gn + '» beside a picture of a night to come: ' + news.join(', '));
+        take('chance', all);
+        take('off those already right', some(all.filter((x) => got.indexOf(x) < 0)));
+        take('one seen before, not right yet', some(all.filter((x) => got.indexOf(x) < 0 && seen.indexOf(x) >= 0)));
+        got.push(w.picKey); seen.push(...all); warmed++;
+      });
+      b.close();
+      words.forEach((w) => act.tried(w.gn, true, w.of));
+    }
+    s.data.words.forEach((w) => { act.tried(w.gn, true); met.add(w.pic || w.gn); });
+    st.done = Object.assign({}, st.done, { [s.id]: Object.fromEntries(C.gamesFor(s, track).map((x) => [x, 1])) });
+  });
+} }));
+[...new Set(C.ORDER().map((g) => 'the warm-up of ' + C.recallMost(g)))].forEach((name) => ['off those already right', 'one seen before, not right yet'].forEach((rule) => {
+  if (of(name, 'chance') && !(of(name, rule) <= of(name, 'chance') + 4)) problems.push(name + ': ' + rule + ', ' + of(name, rule).toFixed(1) + ' %, where chance is ' + of(name, 'chance').toFixed(1));
+}));
+if (warmed < 1000) problems.push('only ' + warmed + ' words of warm-ups');
 
 /* ---------- the jar, the part of the day, or the reason ---------- */
 const RULES = {

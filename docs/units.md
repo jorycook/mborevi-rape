@@ -4,9 +4,11 @@ The units that are planned and not written are the `soon(…)` lines of `project
 Spanish. The app shows them as «Noches en preparación». To write one, here 3.º grado's unit 6:
 
 1. **Settle its Guarani first,** each string from a source (`tests/test-strings.js` names those in no record), and keep
-   how it was settled in `docs/g3-unit6-check.json`: `made_by`, the strings as they stay (`final`), the verdict on each,
-   what a review changed, and what is left for a teacher (`left`). `docs/g3-unit5-check.json` is the newest to follow.
-   The tests of a grade's units read the records of all of them, so a clip that no record tells of fails.
+   how it was settled in `docs/g3-unit6-check.json`: `made_by`, the strings as they stay (`final`), the verdict on each
+   draft (`verdicts`) and on the finished text (`rechecks`), what those readers changed (`changed`), what was turned
+   down and why (`rejected`), what a later review changed (`revised`), what is left for a teacher (`left`), and the
+   voice (step 5). `docs/g3-unit5-check.json` is the newest to follow; an empty list says that there was none. The tests
+   of a grade's units read the records of all of them, so a clip that no record tells of fails.
 2. **Write the lessons.** The unit takes the place of its `soon(…)` line: `nights`, each with its title, its Spanish,
    three to six `words` (the word, its Spanish, its picture, its syllables), the `say` lines, and `games` when a night
    does not play the usual three. `care` is a line for grown-ups, shown on their screen, and `mec` the points of the

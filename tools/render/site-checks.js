@@ -345,7 +345,7 @@ async function pagesLike() {
   };
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
   return { url: 'http://127.0.0.1:' + srv.address().port + FOLDER + '/', set: (o) => Object.assign(opts, o),
-    asks: () => asks.slice(), heads: () => heads.slice(),
+    asks: () => asks.slice(), heads: () => heads.slice(), cut: () => srv.closeAllConnections(),
     close: () => { srv.closeAllConnections(); return new Promise((ok) => srv.close(ok)); } };
 }
 
@@ -3055,8 +3055,9 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
   }
 
   // 60. the words from before: a night not begun opens on words of the nights played («Nemandu'ápa?»; three, five from
-  // 3.º grado on), which give no star and lead to its first game, and are kept as asked; closed, or left by the phone's Back, they do not come
-  // again for that night, and the night's list shows its first game next; a grade's first night has none
+  // 3.º grado on), which give no star and lead to its first game, and are kept as asked; closed, or left by the phone's
+  // Back, they do not come again for that night, and the night's list shows its first game next; a grade's first night
+  // has none
   if (want(60)) {
     const ctx = await b.newContext({ ...phone }); const p = await ctx.newPage();
     await seeded(p, `return Object.assign(C.sample('g1', 'L2', 5), { home: 'g1' });`);
@@ -4796,6 +4797,10 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
       /* …and the screen comes by itself, whoever asked for its board */
       await open('Sky'); await p.waitForFunction(() => /^Esta pantalla/.test(document.querySelector('#frame h1').textContent));
       const t = await screenText(p);
+      /* (the app asks for all of them by itself now and then, dc.js askLate: once it has, the next time is 20 s off) */
+      const asked = new Set(); let last = Date.now();
+      p.on('request', (r) => { const m = GAMES.exec(r.url()); if (m) { asked.add(m[1]); last = Date.now(); } });
+      for (let i = 0; i < 450 && (asked.size < 20 || Date.now() - last < 1500); i++) await p.waitForTimeout(100);
       await p.unroute(GAMES); await p.waitForTimeout(500);
       const still = await screenText(p), since = Date.now();
       await p.evaluate(() => window.dispatchEvent(new Event('online')));
@@ -4905,10 +4910,11 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
       return { word, s, out: [...new Set(out)] };
     });
     await seeded(p, `return Object.assign(C.sample('g3', 'L2', 9), { home: 'g3' });`);
-    for (const [id, game, then] of [['g1u02n1', 'letters'], ['g1u05n1', 'pick'], ['g2u06n3', 'song'], ['g3u01n1', 'meet'], ['g3u02n1', 'tale'], ['g3u02n2', 'wh', 'Mirá bien la página'], ['g3u05n2', 'wh', 'Mirá bien la página'], ['g3u04n1', 'steps'], ['g3u05n1', 'why'], ['g3u05n3', 'stars']]) {
+    /* (of each question map, the page with the most to read) */
+    for (const [id, game, state] of [['g1u02n1', 'letters'], ['g1u05n1', 'pick'], ['g2u06n3', 'song'], ['g3u01n1', 'meet'], ['g3u02n1', 'tale'], ['g3u02n2', 'wh', { t: 1, q: 1, open: true }], ['g3u05n2', 'wh', { t: 1, q: 2, open: true }], ['g3u04n1', 'steps'], ['g3u05n1', 'why'], ['g3u05n3', 'stars']]) {
       await aA(p, 1); await go("app.act.go('Main');");
       await go(`const C = window.tpCourse; app.setState({ cur: '${id}', game: '${game}', screen: C.screenOf('${game}', C.session('${id}')), walk: null, warmed: '${id}' });`);
-      if (then) { await p.locator('button', { hasText: then }).click(); await p.waitForTimeout(500); }
+      if (state) { await p.evaluate(`((b) => { b.setState(${JSON.stringify(state)}); })(${BOARD('onBack')})`); await p.waitForTimeout(500); }
       const was = await look(); was.out.forEach((x) => cut.push(game + ': ' + x));
       for (const by of [1.15, 1.3]) {
         await aA(p, by); await p.waitForTimeout(200); const now = await look();
@@ -4995,7 +5001,8 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
           const a = bubble.getBoundingClientRect(), b = e.getBoundingClientRect(), high = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
           if (a.right > b.left && a.left < b.right && high > 3 * s) bad.push('the bubble over a picture, ' + Math.round(high / s) + ' of its ' + Math.round(b.height / s) + ' px');
         }
-        /* (what the stars say in a tale's scene is part of the picture: in its row of the bubble, however large the letters) */
+        /* (what the stars say in a tale's scene is part of the picture: in its row of the bubble, however large the
+           letters) */
         const words = tale ? [...f.querySelectorAll('[aria-hidden="true"] div[style*="height: 29px"] > span')] : [];
         if (tale && !words.length) bad.push('nobody says anything in the scene');
         for (const e of words) {
@@ -5260,8 +5267,9 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
   // syllables of the building game, the numbers of the units (of a figure to come, in the sheet of a grade's stars and
   // on the grown-ups' screen). The button after a big star, the titles of the lists and what a grade's own button says
   // are whole; in the grades' sky no name lies over another, nor the header over one, and the card says which grade is
-  // picked and leaves every grade's figure to be tapped; and with several children on the phone too all three answers
-  // to what is spoken at home show
+  // picked and leaves every grade's figure to be tapped; the word of each window of the question map stays inside it;
+  // the path's header, at its longest, stays off the big star under it; and with several children on the phone too all
+  // three answers to what is spoken at home show
   if (want(91)) {
     const ctx = await b.newContext({ ...phone, reducedMotion: 'reduce' }), p = await ctx.newPage(), sunk = [], cut = [], third = []; let marks = 0;
     const go = async (js) => { await p.evaluate(`((app) => { ${js} })(${APPSTATE.replace('return s.state;', 'return s;')})`); await p.waitForTimeout(350); };
@@ -5309,8 +5317,36 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
       }
     }
     check('…the button after a big star, the titles of the lists and the grades\' buttons are whole, and in the grades\' sky nothing lies over a name', !cut.length, cut.slice(0, 5).join(' | '));
+    /* the question map: four windows in the first unit of tales, three in the legends', one with a word of two rows */
+    const past = []; let words = 0;
+    for (const id of ['g3u02n2', 'g3u05n2']) {
+      await aA(p, 1); await go("app.act.go('Main');"); await go(`app.setState({ cur: '${id}', game: 'wh', screen: 'Map', walk: null, warmed: '${id}' });`); await p.waitForTimeout(600);
+      for (const by of [1, 1.15, 1.5, 2]) {
+        await aA(p, by); await p.waitForTimeout(250);
+        const near = await p.evaluate(`(() => { ${RULER}
+          return [...fr.querySelectorAll('[role="img"] > [lang="gn"]')].map((e) => { const q = box(e.parentElement), edge = parseFloat(getComputedStyle(e.parentElement).borderTopWidth), ls = lines(e);
+            return [e.textContent, Math.round(10 * (Math.min(q.b - box(e).b, ...ls.map((x) => Math.min(x.l - q.l, q.r - x.r))) - edge)) / 10]; }); })()`);
+        words += near.length; near.forEach(([gn, left]) => { if (left < 0) past.push(`${id}, letters ${by} times larger: «${gn}» is ${-left} px over the edge of its window`); });
+      }
+    }
+    check('…and the word of each window of the question map stays inside it', words === 28 && !past.length, past.slice(0, 5).join(' | ') || words + ' words');
+    /* the path once all that is written of a grade is played: its header names the unit to come, with the longest title
+       and Spanish there are, over that unit's big star */
+    const over = [], ends = [];
+    await aA(p, 1); await go("app.setState(Object.assign(window.tpCourse.sample('g3', 'L2', 99), { screen: 'Main', walk: null }));"); await p.waitForTimeout(600);
+    for (const by of [1, 1.3, 1.5, 2]) {
+      await aA(p, by); await p.waitForTimeout(400);
+      const r = await p.evaluate(`(() => { ${RULER}
+        const star = [...fr.querySelectorAll('a[aria-label^="Estrella grande de la unidad"] svg > path:first-of-type')].sort((a, b) => box(a).t - box(b).t)[0], q = box(star), m = { x: (q.l + q.r) / 2, y: box(star.ownerSVGElement).t + 32 };
+        /* (how many points of its lines, one every two px, fall on the star itself) */
+        const ls = [...fr.querySelector('[data-ring="head"]').children].flatMap((e) => lines(e)), on = (x, y) => star.isPointInFill(new DOMPoint(x - m.x, y - m.y)); let hits = 0;
+        ls.forEach((x) => { for (let i = x.l; i <= x.r; i += 2) for (let j = x.t; j <= x.b; j += 2) if (on(i, j)) hits++; });
+        return { says: fr.querySelector('[data-ring="head"]').textContent, low: Math.round(Math.max(...ls.map((x) => x.b))), top: Math.round(q.t), on: hits }; })()`);
+      ends.push(`${by}: ends at ${r.low}`); if (r.on || !/^UNIDAD 6 DE 6/.test(r.says)) over.push(`letters ${by} times larger: «${r.says}» ends at ${r.low}, on the big star, which begins at ${r.top}`);
+    }
+    check('…and the path\'s header, at its longest, stays off the big star that stands under it', !over.length, over.join(' | ') || ends.join('; '));
     /* a second child, and what is spoken at home asked from the child's grade */
-    await aA(p, 1); for (const code of ["go('Grownups')", 'add()', "pick('jagua', true)", "pick('guyra', false)", "startGrade('g1')"]) { await go('app.act.' + code + ';'); await p.waitForTimeout(150); }
+    await aA(p, 1); await go("app.setState(Object.assign(window.tpCourse.sample('g1', 'L2', 9), { screen: 'Main', walk: null }));"); for (const code of ["go('Grownups')", 'add()', "pick('jagua', true)", "pick('guyra', false)", "startGrade('g1')"]) { await go('app.act.' + code + ';'); await p.waitForTimeout(150); }
     const kids = await p.evaluate(() => JSON.parse(localStorage.getItem('mborevi-rape-players') || '{"list":[]}').list.length);
     for (const [w, h] of [[390, 664], [360, 640]]) {
       await p.setViewportSize({ width: w, height: h }); await aA(p, 1.3); await go("app.act.go('Main');"); await go("app.setState({ screen: 'Home', walk: null });");
@@ -5398,6 +5434,59 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
       await tap(p, /¡Vamos!/); await tap(p, /^Mba'érepa/);
       const t6 = await until(p, LACKS); await tap(p, /Probar de nuevo/); const t7 = await until(p, LACKS); await tap(p, /^Volver$/); const t8 = await until(p, /UNIDAD 5/);
       check('…with no line the game that asks why says the same, «Probar de nuevo» changes nothing, and «Volver» leads back to the path', LACKS.test(t6) && LACKS.test(t7) && /UNIDAD 5/.test(t8), `${t6.slice(0, 60)} | ${t7.slice(0, 60)} | ${t8.slice(0, 60)}`);
+      /* a line that is up and answers nothing: each ask waits for the copy, until none waits any more */
+      await offline(ctx, false); site.set({ lose: null, dead: true });
+      await p.waitForTimeout(1200); await tap(p, /¡Vamos!/); await tap(p, /^Mba'érepa/); const t9 = await until(p, LACKS), t10 = LACKS.test(t9) ? t9 : await until(p, LACKS);
+      /* (another network: the browser lets go of what still waits on the one before) */
+      site.set({ dead: false, wait: 300 }); site.cut();
+      const back = Date.now(); await p.evaluate(() => window.dispatchEvent(new Event('online')));
+      const t11 = await until(p, /^Mba'érepa/), soon = Date.now() - back;
+      check('…and where the line was up and answered nothing, a new connection brings it, with no tap', LACKS.test(t10) && /^Mba'érepa/.test(t11) && soon < 8000, `${t10.slice(0, 60)} | ${t11.slice(0, 60)}, ${soon} ms after`);
+      site.set({ wait: 0 });
+      await ctx.close();
+    }
+    {
+      /* the voice of the grade, and Mborevi'i, are the version before's too, which had no game that asks why: the words
+         of the units that the voice knows play, and the path says that it is missing only of a night whose words it
+         lacks */
+      const other = await b.newContext(phone), voice = fs.readFileSync(path.join(ROOT, 'project/tp-sound-g3.js'), 'utf8').split('\n');
+      const NEWS = await (await visit(other)).p.evaluate(() => window.tpCourse.unitWords('g3', 5).map((w) => 'w:' + window.tpCourse.fold(w.gn))); await other.close();
+      const ctx = await b.newContext(phone), early = voice.filter((l) => !NEWS.some((k) => l.indexOf('  c[' + JSON.stringify(k) + ']') === 0)).join('\n');
+      site.set({ files: Object.assign({ '/project/tp-sound-g3.js': early, '/project/Mborevi.dc.html': read('Mborevi') + '\n' }, WAS), lose: /Why/ });
+      const one = await visit(ctx); await at(one.p, 'g3u02n1', {}); await one.p.reload();
+      let kept = false;
+      for (let i = 0; i < 120 && !kept; i++) {
+        await one.p.waitForTimeout(500);
+        kept = await one.p.evaluate(async () => !!navigator.serviceWorker.controller && (await Promise.all(['tp-sound-g3.js', 'Scene.dc.html', 'Map.dc.html', 'Mborevi.dc.html', 'Story.dc.html', 'Meet.dc.html'].map((f) => caches.match(new URL('project/' + f, location.href).href, { ignoreSearch: true })))).every(Boolean)).catch(() => false);
+      }
+      await one.p.close();
+      site.set({ files: {}, lose: /^\/project\/(Scene|Map|Why|Mborevi)\.dc\.html$|tp-sound-g3/ });
+      const { p } = await visit(ctx), MUTE = /Falta la voz de 3\.º grado/;
+      /* (the voice is asked for after the boards, which do not come) */
+      await p.waitForFunction(() => window.tpSound.lost('g3'), null, { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(500);
+      const v1 = await p.evaluate(() => ({ known: window.tpSound.has('w:karumbe'), night: window.tpCourse.lost({ step: window.tpCourse.session('g3u02n1') }) })), s1 = await screen(p);
+      await at(p, 'g3u05n1', { meet: 1 }); await p.reload(); await until(p, /UNIDAD 5/);
+      /* (on a new connection each file is asked for three times: he is on his way for some three seconds) */
+      const tapir = () => p.evaluate(() => document.querySelectorAll('#frame svg[viewBox="0 0 210 170"]').length);
+      await p.evaluate(() => window.dispatchEvent(new Event('online')));
+      await tap(p, /¡Vamos!/); const before = await tapir();
+      await tap(p, /^Mombe'u/); const s3 = await screen(p); await p.goBack(); await p.waitForTimeout(500);
+      const s4 = await screen(p), there = await tapir();
+      check('…while an older Mborevi\'i is asked for again he stays on the screen', before > 0 && /^Ya viene/.test(s3) && !LACKS.test(s4) && there === before, `${s3.slice(0, 60)} | ${s4.slice(0, 60)} | ${there} of him, ${before} before`);
+      /* a weak line is good again, and nothing says so: the game is asked for now and then (dc.js, askLate) */
+      await p.waitForTimeout(3000); await tap(p, /^Mba'érepa/);
+      const s5 = await until(p, LACKS);
+      site.set({ lose: /tp-sound-g3/ });
+      const good = Date.now(); let s6 = '';
+      while (!/^Mba'érepa/.test(s6) && Date.now() - good < 45000) { await p.waitForTimeout(300); s6 = await screen(p); }
+      check('…a game that comes at last, beside an older copy of its scenes, has those asked for too, with no tap', LACKS.test(s5) && /^Mba'érepa/.test(s6), `${s5.slice(0, 60)} | ${s6.slice(0, 60)}, ${Date.now() - good} ms after`);
+      await p.waitForTimeout(1200); await tap(p, /Cerrar/); await tap(p, /Volver|Atrás|Camino/i); await p.waitForFunction(() => window.tpSound.lost('g3'), null, { timeout: 40000 }).catch(() => {}); await p.waitForTimeout(500);
+      const s2 = await until(p, MUTE);
+      check('…an older copy of the voice plays the words it knows, and the path says that the voice is missing only on a night whose words it lacks', kept && NEWS.length > 5 && v1.known && !v1.night && !MUTE.test(s1) && MUTE.test(s2), `${kept ? '' : 'the first visit kept no copies; '}${JSON.stringify(v1)} | ${s1.slice(0, 70)} | ${s2.slice(0, 90)}`);
+      site.set({ lose: null });
+      await p.evaluate(() => window.dispatchEvent(new Event('online'))); await p.waitForFunction(() => !window.tpSound.lost('g3') && !window.tpSound.pending('g3'), null, { timeout: 15000 }).catch(() => {});
+      const v2 = await p.evaluate((k) => ({ lost: window.tpSound.lost('g3'), all: k.every((x) => window.tpSound.has(x)) }), NEWS);
+      check('…and the line back brings the voice itself', !v2.lost && v2.all, JSON.stringify(v2));
       await ctx.close();
     }
     await site.close();

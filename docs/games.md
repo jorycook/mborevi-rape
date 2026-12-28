@@ -43,14 +43,15 @@ night. Each unit ends with its big star, a quiz.
   least six nights old that have not come back yet, then the one asked longest ago. It is none of the night's three
   games: the night's button says «Jaha! · ¿Te acordás?» for it, it gives no star, it ends in the night's first game, and
   closed it does not come again for that night on that visit. Never a word the night teaches too, by ear only words that
-  can be heard. The last words of a grade come back in the next one: its warm-ups begin with a word of the last two
-  units of the grade before (one a night, more on the first nights), played there and not asked since, or missed. Such a
-  word is read, since its clip is in the other grade's voice file; by ear it is asked only while that file is here.
-  Played night after night, of the words that have eight more days of their grade after them the share never asked again
-  after their own night falls from 38 % to none in Preescolar, from 54 % to none in 1.º grado, from 57 % to 10 % in 2.º
-  grado and from 71 % to 1 % in 3.º grado, and of those not asked a week or more later from 70 % to 9 %, from 74 % to 13
-  %, from 79 % to 19 % and from 84 % to 13 % (`tests/test-recall.js` counts it; with three words a night 3.º grado would
-  keep 19 % and 34 %).
+  can be heard; its wrong pictures are of words already met in its unit, and one that was right before in that warm-up
+  is no wrong one later, where the unit has another. The last words of a grade come back in the next one: its warm-ups
+  begin with a word of the last two units of the grade before (one a night, more on the first nights), played there and
+  not asked since, or missed. Such a word is read, since its clip is in the other grade's voice file; by ear it is asked
+  only while that file is here. Played night after night, of the words that have eight more days of their grade after
+  them the share never asked again after their own night falls from 38 % to none in Preescolar, from 54 % to none in 1.º
+  grado, from 57 % to 10 % in 2.º grado and from 71 % to 1 % in 3.º grado, and of those not asked a week or more later
+  from 70 % to 9 %, from 74 % to 13 %, from 79 % to 19 % and from 84 % to 13 % (`tests/test-recall.js` counts it; with
+  three words a night 3.º grado would keep 19 % and 34 %).
 - **A night's three games** (`gamesFor` in `project/tp-course.js`) change with the night's place in its unit, so that
   most nights differ from the one before (1.º grado's vowels, «Pundie» and «Moõpa?» keep their games, with other words
   and other questions), and every track trains the four abilities: the L1 track says the dialogues too. A listening game
@@ -220,7 +221,7 @@ night. Each unit ends with its big star, a quiz.
   grown-ups' screen says of the unit «La tijera y el fuego, siempre con una persona grande.» (`care`, in
   `project/tp-grades.js`).
 - **Tales** (3.º grado's unit 2, «Mombe'u»). Three nights, on every track, with two tales told in Paraguay, each in
-  seven short pages of our own words; the end card says who collected it. The first: the race of the ñandú and the
+  seven short pages of our own words; the last one says who collected it. The first: the race of the ñandú and the
   tortoise, whose friends hide along the way, told on the story's board (`project/Story.dc.html`) with scenes of their
   own (`project/Scene.dc.html`: who is in them walks, runs and hides), a guess before its end («Máva raẽpa og̃uahẽta?»:
   two pictures, no wrong answer, and the end card says kindly whether it went so), then its pictures put in order. The

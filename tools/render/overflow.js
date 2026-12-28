@@ -32,7 +32,8 @@
 // is written with the voice off, each line of the dialogues, the ends and the big stars.
 // Then its unit 5 (the legends), the same way: its cards, both tales, why somebody does what it does (every deed asked,
 // a miss, the reason found, the end: he comes in, lies awake in bed, and sleeps once the tale is heard), the rhea of
-// stars (every part, a miss, the rhea waking, its head at the water, then held, who tells it), the map of its tales with why and how someone feels, its dialogue and its big star.
+// stars (every part, a miss, the rhea waking, its head at the water, then held, who tells it), the map of its tales
+// with why and how someone feels, its dialogue and its big star.
 // Then every unit's big star played to its end in those two phone windows: no star of the sky on its end card's lines.
 // Then the path's header (the unit's place in its grade, its title, its Spanish) with each unit of every grade, those
 // still being written too, in the three windows of the unit 6 pass: Mborevi'i by the unit's big star, where he stands

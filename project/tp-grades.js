@@ -637,8 +637,9 @@ window.__tpHad = {
          why (whys: what an animal does, and its reason among three; tpCourse.whysPlan), then how the yerba mate came to
          be. Night 2: how the stars got their name, then the map of both legends, which asks why and how somebody feels
          (names: so the game has another name that night). Night 3: the parts of the great rhea's body, found in the
-         rhea of the sky (stars: tpCourse.starsPlan), and a talk about it. A legend ends with who told it, and its end
-         card says who wrote it down. docs/g3-unit5-check.json says who checked each string and with what */
+         rhea of the sky (stars: tpCourse.starsPlan), and a talk about it. A legend ends with who told it, and under its
+         last page, or on the rhea's end card, stands who wrote it down (credit). docs/g3-unit5-check.json says who
+         checked each string and with what */
       { n: 5, gn: "Mombe'upy", es: 'Leyendas, también las del cielo guaraní',
         mec: 'programa de 3.º grado (pp. 52, 54 y 56); Priorización 2021, guaraní, puntos 7, 9 y 11 (p. 27); guía de planificación, semana 9 (p. 66)',
         care: 'Si alguien golpea las manos, abre siempre una persona grande. Y conversen: ¿cuál leyenda les gustó más, y por qué?', nights: [
