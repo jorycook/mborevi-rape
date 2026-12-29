@@ -231,10 +231,12 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    next round once they have been. Not yet: as in the other rounds (the word again; two misses, the right card
    rings). Back stops the naming.
    The use game («Mba'épa reikotevẽ?», 3.º grado unit 1; the MEC's «sigue instrucciones»: what a task needs) is a mode
-   of this one: a round for each thing of the night that has a use (tpCourse.usesOf), in a new order, its task heard
-   without the thing («Eikytĩ kuatia»; read where it has no clip or the voice is off) and the thing to find among two
-   others of the night. After a miss the task shows written too. Right: the whole task is said and written, the thing in
-   its place with the ending that joins it (jetapápe) marked, and what it says in Spanish.
+   of this one: a round for each thing of the night that has a use (tpCourse.usesOf), in a new order, and two of them
+   again before the last one's, its task heard without the thing («Eikytĩ kuatia»; read where it has no clip or the voice
+   is off) and the thing to find among two others of the night, those not needed yet first: asked once each, half of
+   them could be found by keeping off the things that were right before. After a miss the task shows written too. Right:
+   the whole task is said and written, the thing in its place with the ending that joins it (jetapápe) marked, and what
+   it says in Spanish.
    The recall («Nemandu'ápa?», ¿te acordás?) is a mode of this one too, and no game of the night: before its first
    game, three words (five from 3.º grado on) of nights played before (tpCourse.recallWords), each
    among three pictures of its own unit.
@@ -526,10 +528,12 @@ this.wordsKey = key;
 this.wordsList = C.recallWords(this.view(), s);
 return this.wordsList;
 }
-/* the use game's rounds: the things of the night that have a use (by ear, those whose task can be heard) */
+/* the use game's rounds: the things of the night that have a use (by ear, those whose task can be heard), two of them
+   once more before the last is asked (an older engine asks each once) */
 if (mode === 'use') {
+const uses = s ? C.shuffle(C.usesOf(s, oral), s.id + mode + salt) : [];
 this.wordsKey = key;
-this.wordsList = s ? C.shuffle(C.usesOf(s, oral), s.id + mode + salt) : [];
+this.wordsList = C.twice && uses.length > 2 ? C.twice(uses.slice(0, -1), s.id + mode + salt, 5).concat(uses.slice(-1)) : uses;
 return this.wordsList;
 }
 let list = s && s.data && s.data.words ? C.shuffle(s.data.words.map((w) => C.word(w)), s.id + mode + salt) : [];
@@ -606,7 +610,7 @@ const many = four ? 3 : 2;
 const met = {};
 if (recall) C.sessions(target.of || s.grade).filter((x) => x.kind === 'night' && x.data && (app.done || {})[x.id])
 .forEach((x) => (x.data.words || []).forEach((w) => { const p = w.pic || w.gn; met[p] = x.unit === target.unitN ? 2 : met[p] || 1; }));
-let others = !n || place ? [] : C.distractors(target, target.of || s.grade, recall ? target.unitN : s.unit, recall ? 9 : many, s.id + (recall ? 'recall' : '') + r + salt,
+let others = !n || place ? [] : C.distractors(target, target.of || s.grade, recall ? target.unitN : s.unit, recall || use ? 9 : many, s.id + (recall ? 'recall' : '') + r + salt,
 recall ? 0 : s.night, { contrast: true, old: asks && (four || words.indexOf(target) < r), met: recall ? met : null });
 if (recall && others.length > many) {
 /* (a picture that was right before gives its place to another met in the word's unit, where there is one: several of
@@ -615,6 +619,11 @@ if (recall && others.length > many) {
 const pair = (C.CONTRAST || {})[target.picKey], got = (o) => o.picKey !== pair && words.slice(0, r).some((w) => w.picKey === o.picKey);
 const spare = others.slice(many).filter((o) => !got(o) && met[o.picKey] === 2);
 others = others.slice(0, many).map((o) => (got(o) && spare.shift()) || o);
+}
+if (use) {
+/* (the night's own things, those that no task has needed yet before the others) */
+const at = (o) => (!words.some((w) => w.picKey === o.picKey) ? 2 : words.slice(0, r).some((w) => w.picKey === o.picKey) ? 1 : 0);
+others = [0, 1, 2].flatMap((k) => others.filter((o) => at(o) === k)).slice(0, many);
 }
 const opts = !n ? [] : place ? C.placeOptions(target, s, s.id + r + salt) : C.shuffle([target].concat(others), s.id + 'o' + r + salt);
 /* two pictures (near or far): one row */

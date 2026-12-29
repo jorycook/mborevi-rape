@@ -429,7 +429,8 @@ node tests/test-instructions.js
 
 `test-instructions.js` plays that unit's games and its big star as the boards deal them, on every track, forty plays of
 each, on a stand-in for the sound player: with the clips, with the voice off, and with no clip at all. In «Mba'épa
-reikotevẽ?» every task is heard, not written, until a miss, and is said and written whole once its thing is found. In
+reikotevẽ?» every task is heard, not written, until a miss, and is said and written whole once its thing is found; two
+of its four things come back before the last is asked, and beside each stand those not needed yet. In
 «Mborevi'i he'i», in every house, one thing only does what is said, and the same thing in the other room is so already,
 so that what to do must be understood; a wrong tap changes nothing in the house and says why, a double tap is one miss,
 two misses ring the right thing alone, and the last house ends dark. The recipe is dealt in three steps, its first and
@@ -578,9 +579,11 @@ node tests/test-guess.js
 
 `test-guess.js` plays children who listen to nothing and answer by a rule, thousands of times over, as the boards deal
 the games: in the picking and the catching games one who keeps off the pictures already right, or takes the one right
-longest ago; in the warm-ups of a whole grade (whose pictures must all be of words the child has met, also where nights
-were left out or played in another order, and a word of a pair, the lamp turned on or turned off, is asked with both)
-one who keeps off the pictures right before in that warm-up, or takes one seen in it and not right yet; among the
+longest ago, and so with what a task needs; in the rhyme game one who takes one of tonight's pictures, who keeps off
+the words heard or found before, or who does both; in the warm-ups of a whole grade (whose pictures must all be of words
+the child has met, also where nights were left out or played in another order, and a word of a pair, the lamp turned on
+or turned off, is asked with both) one who keeps off the pictures right before in that warm-up, or takes one seen in it
+and not right yet; among the
 fireflies' jars and the parts of the day one who takes another each time, the one with the fewest in it, or the one
 right longest ago; at the why game, besides, one who knows every picture of it by heart; at the rhea of stars one who
 takes a star not lit yet; on the question map one who sees what kind of answer is asked for, who keeps off the pictures

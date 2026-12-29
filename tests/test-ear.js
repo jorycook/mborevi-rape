@@ -1105,6 +1105,8 @@ let rhymes = 0, texts6 = 0;
    - beside a right word that begins with a vowel (apyka, aranduka, ype), the wrong cards begin with that vowel too (its
      marks set aside: a-, á-, ã-) wherever the grade has such words left to deal, as they begin with mb- beside
      mbujape, so that the start of a word never gives the answer away;
+   - in a round of the poem one of the wrong cards is a word of its other pair (tests/test-guess.js: among words met
+     before alone, tonight's picture would be the answer), and what follows is said of the others;
    - what a play's later rounds set aside: the cue and the right word of every earlier round (a word asked, or found as
      its rhyme, never comes back as a wrong card), and a picture that two words of the grade name once a round has
      shown it, so that one picture never shows under two names in one play (the glass, «y» in one round and «Hay'use»
@@ -1133,7 +1135,8 @@ let foilRounds = 0;
     const aside = {}, asked = {}, dealt = {}, names = {};
     rounds.forEach((r, i) => {
       const where = 'the rhyme game, salt «' + salt + '» round ' + (i + 1);
-      const foils = r.options.filter((o) => !o.right);
+      const mine = r.taught ? s.data.words.map((w) => w.pic || w.gn) : [], all = r.options.filter((o) => !o.right), foils = all.filter((o) => mine.indexOf(o.picKey) < 0);
+      if (r.taught && all.length - foils.length !== 1) bad(s, 'L2', 'rhyme', where + ': ' + (all.length - foils.length) + " wrong cards of the poem's other pair, not one");
       foilRounds++;
       foils.forEach((f) => {
         if (asked[C.fold(f.gn)]) bad(s, 'L2', 'rhyme', where + ': the wrong card «' + f.gn + '» was the cue or the right word of an earlier round');
@@ -1152,14 +1155,14 @@ let foilRounds = 0;
       if (C.onset(r.cue) === C.onset(r.right)) {
         alikeRounds++;
         const any = C.rhymeFoils(r.cue, r.right, s, 99, 'all', null).some((f) => C.onset(f) === C.onset(r.right));
-        if (any && !foils.some((f) => C.onset(f) === C.onset(r.right))) bad(s, 'L2', 'rhyme', where + ': «' + r.cue.gn + '» and «' + r.right.gn + '» begin alike and no wrong card does (' + foils.map((f) => f.gn).join(', ') + '): the first letter finds the answer');
+        if (any && foils.length && !foils.some((f) => C.onset(f) === C.onset(r.right))) bad(s, 'L2', 'rhyme', where + ': «' + r.cue.gn + '» and «' + r.right.gn + '» begin alike and no wrong card does (' + foils.map((f) => f.gn).join(', ') + '): the first letter finds the answer');
       }
       asked[C.fold(r.cue.gn)] = 1;
       asked[C.fold(r.right.gn)] = 1;
       aside[r.cue.picKey] = 1;
       aside[r.right.picKey] = 1;
       [r.cue].concat(r.options).forEach((w) => { if (twoNamed(w.picKey)) aside[w.picKey] = 1; (names[w.picKey] = names[w.picKey] || new Set()).add(C.fold(w.gn)); });
-      foils.forEach((f) => { dealt[C.fold(f.gn)] = 1; });
+      all.forEach((f) => { dealt[C.fold(f.gn)] = 1; });
     });
     Object.keys(names).forEach((p) => { if (names[p].size > 1) bad(s, 'L2', 'rhyme', 'the rhyme game, salt «' + salt + '»: the picture ' + p + ' shows as «' + [...names[p]].join('» and «') + '»'); });
   }

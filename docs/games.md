@@ -111,8 +111,11 @@ night. Each unit ends with its big star, a quiz.
   got 61 rounds of 100 right at the first try. That rule now finds no more than chance does (about 20 of 100 among four
   pictures, a third among Preescolar's three). One sharper rule is left: the picture from another night is never the
   right one, and a child who keeps to tonight's pictures, just met in the first game, and off those right before is
-  right about half the time. `tests/test-guess.js` plays such children, in the fireflies, the day, the reasons, the
-  great rhea and the tale's map too, and holds how far each rule may get.
+  right about half the time. So with a night of four things and what each is for («Mba'épa reikotevẽ?», 3.º grado's
+  first): three of them, two of those again, and only then the fourth, each beside those that no task has needed yet; and
+  in the rhyme game, where the poem's words are tonight's and most of the others are not, one of the wrong cards of the
+  poem's rounds is a word of its other pair. `tests/test-guess.js` plays such children, in the fireflies, the day, the
+  reasons, the great rhea and the tale's map too, and holds how far each rule may get.
 - **Mistakes are gentle.** After a miss Mborevi'i says «Eha'ã jey», then what the picture tapped is called, its card
   lit, and then the word asked, again; after a right answer the word is said once more, and «Iporãite!» only at the end
   (in the picking and catching games and the big star). After two misses the right answer glows (in the building and
@@ -179,10 +182,11 @@ night. Each unit ends with its big star, a quiz.
   keeping a mint edge; «Upéi» waits until every line has had its turn (at once when none can play), and a tap on it
   meanwhile, while nothing plays, plays the lines not heard yet. The rhyme game deals four rounds, the poem's two pairs
   and then two pairs of words met before, its wrong cards beginning like the right word wherever the grade has words met
-  that begin so (mb- beside mbujape, a- beside aranduka). A later round never deals as a wrong card a word an earlier
-  round of the play asked or found, nor shows a picture under a second name (the glass is «y» or «Hay'use», never both);
-  any other wrong card may come back, so that the earlier rounds never use up the words that begin like the right one,
-  and the first letter never finds the answer alone. It names its cards one by one after the word (with the voice off
+  that begin so (mb- beside mbujape, a- beside aranduka), but for one in each round of the poem, a word of its other
+  pair. But for that one, a later round never deals as a wrong card a word an earlier round of the play asked or found,
+  nor shows a picture under a second name (the glass is «y» or «Hay'use», never both); any other wrong card may come
+  back, so that the earlier rounds never use up the words that begin like the right one, and the first letter never
+  finds the answer alone. It names its cards one by one after the word (with the voice off
   every word is written, and it asks to read: «Emoñe'ẽ» · «Leé: ¿qué dice?»), and marks the last syllable of both words
   alike once the right one is found. In the poem's speaking game the child says a line before hearing it, its last word
   shown as its picture beside a blank, then written in (until then «Ehendu raẽ» is named without it, for a screen

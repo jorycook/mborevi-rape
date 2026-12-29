@@ -6,9 +6,10 @@
      it to the task (-pe, or -me after a nasal) its last two letters, which the screens mark (C.endingOf); each thing
      that turns on and off has both its cards, with both its pictures; the recipe's steps have a picture each.
    - The first game (Meet): a thing's card says its word and then its whole task, and its row says the task again.
-   - «Mba'épa reikotevẽ?» (a mode of Pick): a round for each thing with a use, its task heard and not written until a
-     miss (read, with the voice off, its Spanish comes with a miss), the thing among two others of the night; once
-     found, the whole task is said and written.
+   - «Mba'épa reikotevẽ?» (a mode of Pick): a round for each thing with a use, and two of them again before the last
+     one's, never the same twice in a row, its task heard and not written until a miss (read, with the voice off, its
+     Spanish comes with a miss), the thing among two others of the night, those not needed yet first; once found, the
+     whole task is said and written.
    - «Mborevi'i he'i» (House): three houses of two rooms, one instruction for each thing in each. In every one, one
      thing only does what is said, and the same thing in the other room is so already: the words of what to do are
      needed; in the first two houses what to do alone is never enough either. A wrong tap changes nothing in the house
@@ -156,13 +157,19 @@ TRACKS.forEach((t) => MODES.forEach((m) => {
     window.__tpSalt = 'use' + k;
     const where = 'use ' + t + m.tag + ' ' + k, b = open('Pick', N[0].id, t, { game: 'use', voice: m.voice, clips: m.clips });
     const left = new Set(uses.map((w) => w.gn)), order = [];
-    for (let r = 0; r < 4; r++) {
+    for (let r = 0; r < 6; r++) {
       said = [];
       let v = b.draw();
       run(700); v = b.draw();
       const w = b.c.wordsList[b.c.state.r];
+      /* each of the four, two of them again before the last one, never the one just asked; beside it, those that no task
+         has needed yet, as long as there are any */
+      if (order.length && order[r - 1] === w.gn) bad(where, '«' + w.gn + '» asked twice in a row');
+      if (order.indexOf(w.gn) >= 0 && r !== 3 && r !== 4) bad(where, '«' + w.gn + '» asked again in round ' + (r + 1));
+      const yet = v.options.filter((o) => o.key !== w.picKey && !uses.some((x) => x.picKey === o.key && order.indexOf(x.gn) >= 0)).length, could = uses.filter((x) => x !== w && x.gn !== w.gn && order.indexOf(x.gn) < 0).length;
+      if (yet !== Math.min(2, could)) bad(where, 'round ' + (r + 1) + ': ' + yet + ' wrong cards not needed yet, of ' + could + ' there are');
       order.push(w.gn);
-      if (!left.delete(w.gn)) bad(where, '«' + w.gn + '» asked twice');
+      left.delete(w.gn);
       if (v.options.length !== 3 || v.options.filter((o) => o.key === w.picKey).length !== 1 || v.options.some((o) => !uses.some((x) => x.picKey === o.key))) bad(where, 'the cards of «' + w.use.gn + '»: ' + v.options.map((o) => o.key).join(', '));
       if (v.ask.gn !== C.GAMES.use.gn) bad(where, 'asks «' + v.ask.gn + '»');
       if (on && (said.join() !== W(w.use.gn) || v.taskOn || !v.listenMode)) bad(where, 'opens saying ' + list(said) + (v.taskOn ? ', its task written' : ''));
@@ -186,7 +193,8 @@ TRACKS.forEach((t) => MODES.forEach((m) => {
       used++;
     }
     const v = b.draw();
-    if (!v.finished) bad(where, 'not finished after its four rounds');
+    if (!v.finished) bad(where, 'not finished after its six rounds');
+    if (left.size) bad(where, 'never asks ' + [...left].join(', '));
     v.done(E);
     if (ended.join() !== 'use') bad(where, '«Jaha!» ends ' + list(ended));
     orders[order.join()] = 1;

@@ -1849,22 +1849,24 @@
      held in it, nor a look-alike of the cue, of the right word or of another card chosen, and never a picture twice.
      First the words met that begin like the right one (its onset: mb- beside mbujape, a- beside aranduka), so that the
      start of a word tells nothing; then tonight's words; then the grade's earlier ones (the bands of C.distractors);
-     the nights to come only if still short. s: the night (the session) the rhyme is asked on. */
-  C.rhymeFoils = function (cue, right, s, n, seed, exclude) {
+     the nights to come only if still short. s: the night (the session) the rhyme is asked on. before: words of the
+     lessons of which one is dealt ahead of all these, set aside or not (the rhyme game's rounds of the poem). */
+  C.rhymeFoils = function (cue, right, s, n, seed, exclude, before) {
     if (!s) return [];
     var cw = asWord(cue), rw = asWord(right), ex = keySet(exclude), pics = window.__tpPics;
     var end = C.lastVowel(cw), onset = C.onset(rw), tc = bare(cw.gn), tr = bare(rw.gn);
-    var tiers = [[], [], [], []], seen = {};
+    var own = keySet((before || []).map(function (w) { return w.picKey || w.pic || w.gn; }));
+    var tiers = [[], [], [], [], []], seen = {};
     bandsOf(s.grade, s.unit, s.night).forEach(function (band, bi) {
       band.forEach(function (w) {
         var k = w.pic || w.gn, t = bare(w.gn);
-        if (k === cw.picKey || k === rw.picKey || t === tc || t === tr || ex[k] || w.scene || !t || t.indexOf(' ') >= 0) return;
+        if (k === cw.picKey || k === rw.picKey || t === tc || t === tr || (ex[k] && !own[k]) || w.scene || !t || t.indexOf(' ') >= 0) return;
         if (!C.voiced(w) || (pics && !pics[k]) || C.lastVowel(w) === end) return;
         if (within(t, tc) || within(tc, t) || within(t, tr) || within(tr, t)) return;
         /* a word met in two units is one candidate, in its first band */
         if (seen[t + '|' + k]) return;
         seen[t + '|' + k] = 1;
-        tiers[bi === 3 ? 3 : C.onset(w) === onset ? 0 : bi === 0 ? 1 : 2].push(w);
+        tiers[own[k] ? 0 : bi === 3 ? 4 : C.onset(w) === onset ? 1 : bi === 0 ? 2 : 3].push(w);
       });
     });
     /* one card per picture and per word, the first tier first (a picture two words share goes to the one that begins
@@ -1873,7 +1875,7 @@
     tiers.forEach(function (list, ti) {
       C.shuffle(list, String(seed) + 'r' + ti).forEach(function (w) {
         var k = w.pic || w.gn, t = bare(w.gn);
-        if (out.length >= n || took['p:' + k] || took['w:' + t]) return;
+        if (out.length >= (ti ? n : Math.min(n, 1)) || took['p:' + k] || took['w:' + t]) return;
         if (alike(k, cw.picKey) || alike(k, rw.picKey) || out.some(function (o) { return alike(k, o.pic || o.gn); })) return;
         took['p:' + k] = 1; took['w:' + t] = 1;
         out.push(w);
@@ -1884,12 +1886,13 @@
   /* The rounds of the rhyme game (Pick's rhyme mode), C.RHYME_ROUNDS of them, a new deal for each salt and the same
      on every track (it is heard on all of them): first the poem's pairs, then pairs of the bank chosen by the seed;
      with fewer pairs that can be heard than rounds, the pairs come back with their other word as the cue. Round 1 has
-     one wrong card beside the right one, the others two. A later round sets aside the cue and the right word of every
-     earlier round (a word heard as the cue, or found as its rhyme, never comes back as a wrong card), and a picture
-     that two words of the grade name once a round has shown it (so one picture never shows under two names in a play:
-     the glass is «y» or «Hay'use», never both); any other wrong card may come back, so that words that begin like the
-     right one are still there to deal in the later rounds (an a- word beside apyka and aranduka, an mb- one beside
-     mbogueha), and the first letter never finds the answer alone. Each
+     one wrong card beside the right one, the others two. In the poem's rounds one of them is a word of its other pair:
+     with words met before alone, tonight's picture would be the answer every time. For the rest, a later round sets
+     aside the cue and the right word of every earlier round (a word heard as the cue, or found as its rhyme, does not
+     come back as a wrong card), and a picture that two words of the grade name once a round has shown it (so one
+     picture never shows under two names in a play: the glass is «y» or «Hay'use», never both); any other wrong card
+     may come back, so that words that begin like the right one are still there to deal in the later rounds (an a- word
+     beside apyka and aranduka, an mb- one beside mbogueha), and the first letter never finds the answer alone. Each
      round { cue, right, options, taught }: cue, the word heard (and written: every 2.º grado track reads); right, its
      partner; options, the right word and the wrong cards in a new order, each with right true or false; taught, a pair
      of the poem. Only pairs whose words can be heard. */
@@ -1913,7 +1916,8 @@
       var flip = again ? !flips[k - plan.length] : r() < 0.5;
       flips.push(flip);
       var cue = flip ? p.b : p.a, right = flip ? p.a : p.b;
-      var foils = C.rhymeFoils(cue, right, s, k === 0 ? 1 : 2, seed + 'f' + k, shown);
+      var poem = p.taught ? plan.reduce(function (l, q) { return q.taught && q !== p ? l.concat(q.a, q.b) : l; }, []) : [];
+      var foils = C.rhymeFoils(cue, right, s, k === 0 ? 1 : 2, seed + 'f' + k, shown, poem);
       var options = C.shuffle([right].concat(foils), seed + 'o' + k).map(function (x) { return Object.assign({}, x, { right: x === right }); });
       rounds.push({ cue: cue, right: right, options: options, taught: p.taught });
       shown[cue.picKey] = 1;

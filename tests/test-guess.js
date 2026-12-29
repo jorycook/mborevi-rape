@@ -6,6 +6,11 @@
      asked twice, and one of the wrong pictures is from an earlier night (in Preescolar, the second time a word is
      asked, which then has other pictures than the first). Whoever also saw that the picture from an earlier night is
      never the right one is right about half the time: said here so that it does not grow.
+   - What a task needs (Pick's «Mba'épa reikotevẽ?»): the same two rules, its four things asked in six rounds, the last
+     one's first time at the end, beside those not needed yet.
+   - The rhymes (Pick's «Ñe'ẽ opáva peteĩcha»): whoever takes one of tonight's pictures, for the poem's words are
+     tonight's and most wrong cards are not; whoever keeps off the words heard or found before; and whoever does both,
+     right about half the time: said here so that it does not grow.
    - The warm-up (Pick's recall), before every night of a grade played from its first, by a child who comes new to it
      and by one who has played the grade before: whoever keeps off the pictures right before in that warm-up, or takes
      one seen in it before and not right yet, is right little more often than by chance, though its words, five from
@@ -36,9 +41,10 @@ const of = (name, rule) => { const x = share[name + ' · ' + rule] || [0, 0]; re
 
 /* ---------- a picture among a few ---------- */
 let again = 0, same = 0;
-nights.forEach((s) => TRACKS.forEach((track) => child.games(s, track).filter((g) => /^(pick|read|catch)$/.test(g)).forEach((game) => {
-  const name = (game === 'catch' ? 'catch' : 'pick') + (s.grade === 'pre' ? ', Preescolar' : ''), mine = s.data.words.map((w) => w.pic || w.gn);
-  for (let k = 0; k < PLAYS; k++) {
+nights.forEach((s) => TRACKS.forEach((track) => child.games(s, track).filter((g) => /^(pick|read|catch|use)$/.test(g)).forEach((game) => {
+  const name = (game === 'catch' || game === 'use' ? game : 'pick') + (s.grade === 'pre' ? ', Preescolar' : ''), mine = s.data.words.map((w) => w.pic || w.gn);
+  /* (one night alone has tasks: played more often) */
+  for (let k = 0; k < (game === 'use' ? 20 : 1) * PLAYS; k++) {
     const b = open(game === 'catch' ? 'Catch' : 'Pick', s, track, { game, salt: 'guess' + k });
     b.draw();
     const rounds = game === 'catch' ? b.c.plan(b.c.view()).rounds.map((R) => [R.target.picKey, R.stars.filter(Boolean).map((x) => x.picKey)])
@@ -54,18 +60,37 @@ nights.forEach((s) => TRACKS.forEach((track) => child.games(s, track).filter((g)
       take('the one right longest ago', longest(all));
       take('off the stranger too', fresh(some(all.filter((x) => mine.indexOf(x) >= 0), all)));
       const now = all.slice().sort().join();
-      if (right in first) { again++; if (first[right] === now) same++; }
+      if (right in first && game !== 'use') { again++; if (first[right] === now) same++; }
       first[right] = now; last[right] = r;
     });
     b.close();
   }
 })));
-['pick', 'pick, Preescolar', 'catch', 'catch, Preescolar'].forEach((name) => {
+['pick', 'pick, Preescolar', 'catch', 'catch, Preescolar', 'use'].forEach((name) => {
   const by = of(name, 'chance');
   ['off those already right', 'the one right longest ago'].forEach((rule) => { if (!(of(name, rule) <= by + 5)) problems.push(name + ': ' + rule + ', ' + of(name, rule).toFixed(1) + ' %, where chance is ' + by.toFixed(1)); });
   if (!(of(name, 'off the stranger too') <= 60)) problems.push(name + ': off the stranger too, ' + of(name, 'off the stranger too').toFixed(1) + ' %');
 });
 if (!(same / again <= 0.1)) problems.push('asked again, a word has the same pictures as before ' + same + ' times of ' + again);
+
+/* ---------- the rhymes ---------- */
+nights.filter((s) => TRACKS.some((t) => child.games(s, t).indexOf('rhyme') >= 0)).forEach((s) => {
+  const name = s.id + ', the rhymes', mine = s.data.words.map((w) => w.pic || w.gn);
+  for (let k = 0; k < DEALS; k++) {
+    const was = [];
+    C.rhymeRounds(s, TRACKS[k % 3], 'guess' + k).forEach((R) => {
+      const all = R.options.map((o) => o.picKey), some = (keys, or) => (keys.length ? keys : or), fresh = (keys) => some(keys.filter((x) => was.indexOf(x) < 0), keys);
+      const take = (rule, keys) => add(name, rule, keys.indexOf(R.right.picKey) >= 0 ? 1 / keys.length : 0), own = some(all.filter((x) => mine.indexOf(x) >= 0), all);
+      take('chance', all);
+      take("one of tonight's", own);
+      take('off those heard or right before', fresh(all));
+      take('both', fresh(own));
+      was.push(R.cue.picKey, R.right.picKey);
+    });
+  }
+  ["one of tonight's", 'off those heard or right before'].forEach((r) => { if (!(of(name, r) <= of(name, 'chance') + 8)) problems.push(name + ': ' + r + ', ' + of(name, r).toFixed(1) + ' %, where chance is ' + of(name, 'chance').toFixed(1)); });
+  if (!(of(name, 'both') <= 60)) problems.push(name + ': both, ' + of(name, 'both').toFixed(1) + ' %');
+});
 
 /* ---------- the warm-up ---------- */
 /* a warm-up as Pick deals it: each of its words asked among three pictures, all of words met (met: each picture, and its
@@ -204,6 +229,7 @@ nights.filter((s) => TRACKS.some((t) => child.games(s, t).indexOf('wh') >= 0)).f
   never.forEach((n) => { if (!(of(name, 'off ' + n) <= 60)) problems.push(name + ': off ' + n + ', which is never the answer, ' + of(name, 'off ' + n).toFixed(1) + ' %'); });
 });
 if (!mapped) problems.push('no map was played');
+if (!Object.keys(share).some((k) => /, the rhymes · /.test(k)) || !share['use · chance']) problems.push('no rhymes, or no tasks, were played');
 if (dealt < 3 * DEALS || again < 500) problems.push('only ' + dealt + ' deals and ' + again + ' words asked again');
 
 const names = [...new Set(Object.keys(share).map((k) => k.split(' · ')[0]))];

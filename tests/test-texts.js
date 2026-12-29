@@ -451,7 +451,8 @@ const met = (s) => {
   C.units(s.grade).forEach((u) => (u.nights || []).forEach((n, k) => { if (u.n < s.unit || (u.n === s.unit && k + 1 <= s.night)) (n.words || []).forEach((w) => out.push(C.word(w))); }));
   return out;
 };
-function checkFoils(cue, right, foils, n, s, ex, where) {
+/* own: the words of the poem's other pair, one of which is the first of the wrong cards (set aside or not) */
+function checkFoils(cue, right, foils, n, s, ex, where, own) {
   const keys = [cue.picKey, right.picKey].concat(foils.map((f) => f.picKey));
   if (new Set(keys).size !== keys.length) bad(where + ': a picture twice: ' + keys.join(', '));
   keys.forEach((a, i) => keys.forEach((b, j) => { if (i < j && C.alike(a, b)) bad(where + ': ' + a + ' and ' + b + ' look alike'); }));
@@ -460,8 +461,14 @@ function checkFoils(cue, right, foils, n, s, ex, where) {
     if (!pictured(f.picKey) || !C.voiced(f)) bad(where + ': the wrong card «' + f.gn + '» has no picture or no clip');
     if (/\s/.test(C.fold(f.gn)) || f.scene) bad(where + ': the wrong card «' + f.gn + '» is not one word');
     if ([cue, right].some((w) => C.fold(w.gn) === C.fold(f.gn))) bad(where + ': the cue or its partner as a wrong card');
-    if (ex && ex[f.picKey]) bad(where + ': «' + f.gn + '», a picture set aside');
+    if (ex && ex[f.picKey] && !(own && own.indexOf(f.picKey) >= 0)) bad(where + ': «' + f.gn + '», a picture set aside');
   });
+  if (own) {
+    const of = foils.filter((f) => own.indexOf(f.picKey) >= 0);
+    if (of.length !== 1) bad(where + ': ' + of.length + " wrong cards are words of the poem's other pair (" + foils.map((f) => f.gn).join(', ') + '), not one');
+    foils = foils.filter((f) => own.indexOf(f.picKey) < 0);
+    n--;
+  }
   /* the words met that begin like the right one come first */
   const pool = met(s).filter((w) => !/\s/.test(C.fold(w.gn)) && !w.scene && pictured(w.picKey) && C.voiced(w) && C.lastVowel(w) !== C.lastVowel(cue)
     && keys.slice(0, 2).every((k) => k !== w.picKey && !C.alike(k, w.picKey)) && !(ex && ex[w.picKey]) && C.onset(w) === C.onset(right));
@@ -488,6 +495,9 @@ const setAside = (aside, r) => {
   aside[r.right.picKey] = 1;
   [r.cue].concat(r.options).forEach((o) => { if (twoNamed(o.picKey)) aside[o.picKey] = 1; });
 };
+/* the pictures of the poem's other pair, in a round of the poem (one of them is a wrong card there: with words met before
+   alone, tonight's picture would be the answer) */
+const othersOf = (r, pairs) => (r.taught ? [].concat(...pairs.filter((p) => p.taught && p.a.gn !== r.cue.gn && p.b.gn !== r.cue.gn).map((p) => [p.a.picKey, p.b.picKey])) : null);
 if (!twoNamed('y')) bad('2.º grado no longer names the glass «y» and «Hay\'use» (the rhyme game\'s case of a picture of two names)');
 {
   const deals = new Set();
@@ -510,9 +520,10 @@ if (!twoNamed('y')) bad('2.º grado no longer names the glass «y» and «Hay\'u
         if (rights.length !== 1 || rights[0].gn !== r.right.gn) bad(at + ': the right card is not the partner alone');
         if (!C.voiced(r.cue) || !C.voiced(r.right) || !pictured(r.cue.picKey) || !pictured(r.right.picKey)) bad(at + ': the cue or its partner has no clip or picture');
         const foils = r.options.filter((o) => !o.right);
-        checkFoils(r.cue, r.right, foils, i ? 2 : 1, s1, aside, at);
+        const own = othersOf(r, pairsOf);
+        checkFoils(r.cue, r.right, foils, i ? 2 : 1, s1, aside, at, own);
         foils.forEach((f) => {
-          if (asked[C.fold(f.gn)]) bad(at + ': the wrong card «' + f.gn + '» was the cue or the right word of an earlier round');
+          if (asked[C.fold(f.gn)] && !(own && own.indexOf(f.picKey) >= 0)) bad(at + ': the wrong card «' + f.gn + '» was the cue or the right word of an earlier round');
           if (dealt[C.fold(f.gn)]) back++;
           dealt[C.fold(f.gn)] = 1;
         });
@@ -539,7 +550,7 @@ if (!twoNamed('y')) bad('2.º grado no longer names the glass «y» and «Hay\'u
   for (let k = 0; k < 40; k++) {
     const aside = {};
     C.rhymeRounds(s1, 'L2', 'alike' + k).forEach((r, i) => {
-      checkFoils(r.cue, r.right, r.options.filter((o) => !o.right), i ? 2 : 1, s1, aside, 'the rhyme game with mborevi, mbeju, mbarakaja and mbogueha alike, salt ' + k + ' round ' + (i + 1));
+      checkFoils(r.cue, r.right, r.options.filter((o) => !o.right), i ? 2 : 1, s1, aside, 'the rhyme game with mborevi, mbeju, mbarakaja and mbogueha alike, salt ' + k + ' round ' + (i + 1), othersOf(r, pairsOf));
       setAside(aside, r);
     });
   }
