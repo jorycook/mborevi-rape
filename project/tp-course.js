@@ -312,6 +312,9 @@
      not come back since, or were missed), the first nights' with as many as the new grade is short of. Such a word (of:
      its grade) is read, for its clip is in the other grade's voice file; by ear it is asked only while that file is
      here. It is kept in its own grade's record (act.tried's third).
+     And a grade played through, with no grade after it to go on to, keeps its door open (C.repaso, act.repaso: the
+     path's yellow button): its words come back every evening, five or three at a time, on its last night, whose own
+     words are among them then, and none is too recent.
      state.asked keeps by grade the words asked, folded as the clips' keys are, in the order they were last asked (the
      latest last), each with how many times it has come back since its own night: in the recall, the big star or a night
      played again (act.tried). A night's own words go in as it ends, with none. A word not in it is from before it was
@@ -363,8 +366,10 @@
   function recallWords(state, s) {
     if (!s || s.kind !== 'night' || !state) return [];
     var g = s.grade, oral = C.isOral(s, state.track || 'L2'), mine = {}, pool = [];
-    ((s.data && s.data.words) || []).forEach(function (w) { mine['w:' + bare(w.gn)] = 1; mine['p:' + (w.pic || w.gn)] = 1; });
-    var nights = C.sessions(g).filter(function (x) { return x.kind === 'night' && x.id !== s.id && !!(state.done || {})[x.id]; });
+    /* (a night played already opens no warm-up of its own: it is asked about when its grade is over, C.repaso) */
+    var over = C.complete(state, s);
+    if (!over) ((s.data && s.data.words) || []).forEach(function (w) { mine['w:' + bare(w.gn)] = 1; mine['p:' + (w.pic || w.gn)] = 1; });
+    var nights = C.sessions(g).filter(function (x) { return x.kind === 'night' && (over || x.id !== s.id) && !!(state.done || {})[x.id]; });
     /* (a word two nights teach is of the later one) */
     nights.forEach(function (x, i) {
       (x.data.words || []).forEach(function (w) {
@@ -377,7 +382,7 @@
     var asked = askedOf(state, g), lately = {};
     ((state.missed || {})[g] || []).forEach(function (k, i) { lately[k] = i + 1; });
     var at = function (w) { return lately[C.fold(w.gn)] || 0; };
-    var due = function (w) { return w.ago >= C.RECALL.after && !asked[C.fold(w.gn)]; };
+    var due = function (w) { return (over || w.ago >= C.RECALL.after) && !asked[C.fold(w.gn)]; };
     var rest = longAgo(pool, state, g), out = [], shown = {};
     var take = function (list, most) {
       list.forEach(function (w) { if (out.length < most && out.indexOf(w) < 0 && !shown[w.picKey]) { shown[w.picKey] = 1; out.push(w); } });
@@ -392,6 +397,13 @@
   }
   C.longAgo = longAgo;
   C.recallWords = recallWords;
+  /* the night on which the words of a grade played through come back (its last one); null while it is not, or with too
+     few words to ask */
+  C.repaso = function (state, g) {
+    if (!C.progress(state, g).shines || C.next(state, g)) return null;
+    var s = C.sessions(g).filter(function (x) { return x.kind === 'night' && x.ready; }).pop();
+    return s && recallWords(state, s).length ? s : null;
+  };
   /* Does this night's first game open on the words from before, tapped now? (a night not begun yet, once a visit). On
      the site the phone can answer Pick alone with its copy from before it knew them (sw.js), which would ask tonight's
      own words in their place, not taught yet, and promise a star: a Pick that knows them says so as it loads
@@ -2277,6 +2289,19 @@
     for (var i = 0; i < list.length; i++) if (left(list[i])) return list[i];
     return null;
   };
+  /* A grade above the one in play whose nights are news: the child's own, or the next one past those that shine (they
+     played it through, and have been going over a lower one since); of a child whose own grade is not written yet, the
+     nearest one below it. Only for a child who went to the grade in play while nothing was left to play up there
+     (state.sent; a record that does not say is taken to be of such a one): to the others those nights are no news. null
+     when there is none */
+  C.ahead = function (state, g) {
+    var list = C.grades(), here = ORDER.indexOf(g), at = ORDER.indexOf(state && state.home), k = at;
+    if (at < 0 || !(state.sent === undefined || state.sent === g)) return null;
+    var left = function (x) { return !!x && x.ready && !!C.next(state, x.code); };
+    while (k < list.length && !left(list[k]) && C.progress(state, list[k].code).shines) k++;
+    if (!left(list[k]) && !list[at].ready) for (k = at - 1; k > here && !left(list[k]); k--);
+    return k > here && left(list[k]) ? list[k] : null;
+  };
   /* the units of a grade that are written (their nights can be played) and those still being written, by number */
   C.writtenUnits = function (g) {
     var now = [], soon = [];
@@ -2339,8 +2364,9 @@
      (reopened from the sky), the grade in play, which the path comes back to (grade is then the unit's, for the
      screens; the record keeps the grade in play); held: the unit a grown-up opened, by the name its big star is kept
      under, until it is put away or all done (heldOf): the path opens on it the next time too; sent: in a grade below
-     the child's own, that grade when the app sent them there (act.grade: their own had nothing left to play, and the
-     path tells them once it has new nights), false when they went there by themselves; from: the screen that opened
+     the child's own, that grade when the app sent them there, or they went while nothing was left to play above it
+     (act.grade; the path tells them of new nights up there: C.ahead), false when they went there from nights left to
+     play; from: the screen that opened
      this one, when its back button goes there instead (the grade or the home language changed from the grown-ups'
      screen, the home language asked for a later grade, the first steps of a child added to the phone); wants: a grade
      picked by a child with no language of home yet (one who started in Preescolar), which waits for it, and is put in
@@ -2385,8 +2411,9 @@
      there; the home language asked for a later grade (wants) goes back to where that grade was picked; the figure of a
      grade goes back to the grades when the home language was not asked before it (Preescolar; a child added to a phone
      that has one); the first steps of a child added to the phone go back to the board that asks who plays; there, a
-     child being added goes back one animal, then to the grown-ups' screen, as another animal for a child does; on the
-     path, a unit reopened goes back to tonight's, in the grade in play */
+     child being added goes back one animal, then to the grown-ups' screen, as another animal for a child does; the words
+     of a grade played through (C.repaso) go back to the path; on the path, a unit reopened goes back to tonight's, in
+     the grade in play */
   function before(st) {
     var to = function (screen, from, adding) { return { screen: screen, from: from || null, adding: adding || null }; };
     if (!st) return null;
@@ -2398,6 +2425,7 @@
     if (st.from === 'Players' && (st.screen === 'Home' || st.screen === 'Ready')) return to('Grade', 'Players');
     if (st.from === 'Home' && st.screen === 'Ready') return to('Home', 'Players');
     if (st.screen === 'Ready' && st.grade && !asksHome(st.grade)) return to('Grade');
+    if (st.game === 'recall' && st.cur && C.complete(st, C.session(st.cur))) return to('Main');
     return C.UP[st.screen] ? to(C.UP[st.screen]) : null;
   }
   C.up = function (st) { return (before(st) || { screen: null }).screen; };
@@ -3727,10 +3755,11 @@
         change(childOf(who, face));
         return true;
       },
-      /* a grade picked on the sky, or on the path's card: its own path (into). sent: the app sends the child to this
-         grade, below their own, which has nothing left to play (the path's «Mientras tanto», or the grade the sky picks
-         at first); one they pick on the sky says nothing of that: a little sister may have. (One that asks for the
-         language of home first is never below their own: whoever has none is in Preescolar) */
+      /* a grade picked on the sky, or on the path's card: its own path (into). sent: the child goes to this grade, below
+         their own, while nothing is left to play above it (the path's «Mientras tanto», the grade the sky picks at
+         first, or one they pick there then); one they pick on the sky with nights left up there is not: a little sister
+         may have. (One that asks for the language of home first is never below their own: whoever has none is in
+         Preescolar) */
       grade: function (g, sent) {
         if (!guard()) return;
         set(function (st) {
@@ -3775,7 +3804,8 @@
       /* a lit unit's nights shown on the path to play again (in grade g, when given: from the sky), or tonight's again
          (null); nothing is added to the grade's steps. A unit of another grade than the one in play is shown in its
          grade, and the path comes back to the grade in play when it is put down (viewFrom); tonight's own unit, or a
-         unit not lit, is no unit to reopen: the path of the grade in play, as it is. The unit a grown-up opened is that
+         unit not lit, is no unit to reopen: the path of the grade in play, as it is (of a grade played through the last
+         unit is reopened as the others are). The unit a grown-up opened is that
          path until null puts it away while it shows («Volver al camino»): from a lit unit, null leads back to it */
       view: function (n, g) {
         if (!guard()) return;
@@ -3791,7 +3821,7 @@
             var at = g || st.grade || ORDER[0];
             var probe = Object.assign({}, st, out, { grade: at, view: n });
             var tonight = (C.path(Object.assign({}, probe, { view: null }), at).unit || {}).n;
-            if (C.viewOf(probe, at) && (at !== home || tonight !== n)) {
+            if (C.viewOf(probe, at) && (at !== home || tonight !== n || !C.next(st, at))) {
               grade = at;
               out.view = n;
               if (at !== home) out.viewFrom = home;
@@ -3840,6 +3870,17 @@
           return out;
         });
       },
+      /* the words of a grade played through, a few of them (C.repaso): the warm-up alone, back to the path after it */
+      repaso: function (g) {
+        if (!guard()) return;
+        wake();
+        card = up = null;
+        slips = {};
+        set(function (st) {
+          var s = C.repaso(st, g);
+          return s ? { cur: s.id, game: 'recall', screen: C.RECALL.screen, walk: null, earned: null, view: null, viewFrom: null, opened: null } : null;
+        });
+      },
       /* The end card of the game open now is up (of a big star: score, of). What leaving it will write is kept on the
          phone at once, so that a page closed there, or loaded again, has its star. What the app remembers, and so every
          screen, changes only as the card is left (finish, checked), which finds the star as new as it was, even when
@@ -3880,8 +3921,8 @@
              place for good (C.gamesFor, had) */
           if (st.game && st.screen !== 'Tonight') kind = st.game;
           var s = C.session(id);
-          /* the words from before: no star; the night's first game comes */
-          if (kind === 'recall') return { game: 'meet', screen: C.screenOf('meet', s), earned: null };
+          /* the words from before: no star; the night's first game comes, or, when the grade is over, its path */
+          if (kind === 'recall') return C.complete(st, s) ? { screen: 'Main', cur: null, game: null, earned: null } : { game: 'meet', screen: C.screenOf('meet', s), earned: null };
           var x = starred(st, s, kind), own = cardOf(id, kind) || x;
           var was = own.was, done = x.done, asked = x.asked, rest = x.rest;
           card = null;

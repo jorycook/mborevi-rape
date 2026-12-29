@@ -341,6 +341,30 @@ const SYNTH = [
       if (d && d.v.cta.es !== h.C.GAMES.meet.es) h.fail(where + ': the button says «' + d.v.cta.es + '»');
       if (!w || w.v.cta.es !== h.C.RECALL.es) h.fail(where + ': the button does not name the words from before beside the whole engine: the check is not reached');
     }) },
+  /* a grade played through, and new nights above the grade a child was sent to */
+  { drop: 'repaso', does: 'a grade played through asks none of its words again: its path has one button, which leads to a grade with nights left or to its own nights again, as before',
+    probe: (h) => ['L1', 'L2', 'BI'].forEach((t) => {
+      const ready = (g) => h.C.sessions(g).map((x) => x.ready).lastIndexOf(true) + 1, grades = ['pre', 'g1', 'g2', 'g3'];
+      grades.forEach((g) => {
+        if (ready(g) < h.C.sessions(g).length) return;
+        const st = Object.assign(h.C.sample(g, t, ready(g)), { home: g });
+        grades.forEach((x) => { const w = h.C.sample(x, t, ready(x)); Object.assign(st.done, w.done); Object.assign(st.checks, w.checks); });
+        const where = g + ' ' + t + ', every grade played', asks = (d) => !!d && h.snap(d.v).indexOf(h.C.RECALL.gn) >= 0;
+        const got = h.draw('Main', st, where), want = h.whole(() => h.draw('Main', st, where + ' (the whole engine)'));
+        if (got && (asks(got) || got.v.card.btn !== 'Jaha!')) h.fail('the path at ' + where + ' has the button «' + got.v.card.btn + '»');
+        if (!asks(want)) h.fail('the path at ' + where + ' does not ask the words again beside the whole engine: the check is not reached');
+        h.draw('Sky', st, where); h.draw('Grownups', st, where);
+      });
+    }) },
+  { drop: 'ahead', does: 'a child sent to a lower grade hears of new nights in their own grade alone, not of those of a grade above it, as before',
+    probe: (h) => ['L1', 'L2', 'BI'].forEach((t) => {
+      const own = h.C.sample('g2', t, h.C.sessions('g2').length), st = Object.assign(h.C.sample('g1', t, 4), { home: 'g2', sent: 'g1' });
+      Object.assign(st.done, own.done); Object.assign(st.checks, own.checks);
+      const where = '1.º grado ' + t + ', sent there from 2.º grado, which is all played', news = (d) => !!d && h.snap(d.v).indexOf('noches nuevas') >= 0;
+      if (news(h.draw('Main', st, where))) h.fail('the path at ' + where + ' tells of nights of 3.º grado');
+      if (!news(h.whole(() => h.draw('Main', st, where + ' (the whole engine)')))) h.fail('the path at ' + where + ' tells of no new nights beside the whole engine: the check is not reached');
+      h.draw('Sky', st, where);
+    }) },
   { drop: 'longAgo', does: 'the big star brings back words of earlier units as it did, in a new order at every play',
     probe: (h) => {
       let n = 0;

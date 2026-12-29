@@ -48,7 +48,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 
 <section style="box-sizing: border-box; padding: 14px; border-radius: 22px; background: #1E1460; color: #FFF7EC; display: flex; gap: 12px; align-items: center; flex-shrink: 0">
 <svg viewBox="0 0 100 100" width="72" height="72" aria-hidden="true" style="flex-shrink: 0">
-<path d="{{ fig.outline }}" fill="#FFE7A3" fill-opacity="{{ fig.fillO }}" stroke="#B9A6FF" stroke-width="2.4" stroke-dasharray="4 4" stroke-linejoin="round" opacity="0.8"/>
+<path d="{{ fig.outline }}" fill="#FFE7A3" fill-opacity="{{ fig.fillO }}" stroke="{{ rim.ink }}" stroke-width="2.4" stroke-dasharray="{{ rim.dash }}" stroke-linejoin="round" opacity="0.8"/>
 <path d="{{ fig.lines }}" stroke="#6E5FD0" stroke-width="2.6" stroke-linecap="round" fill="none"/>
 <path d="{{ fig.linesOn }}" stroke="#FFE7A3" stroke-width="3" stroke-linecap="round" fill="none"/>
 <path d="{{ fig.off }}" fill="#4B3D9A" stroke="#B4A8F2" stroke-width="1.6" stroke-linejoin="round"/>
@@ -62,6 +62,14 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <a href="Grade.dc.html" ref="{{ ways.grade }}" onClick="{{ toGrade }}" style="align-self: flex-start; min-height: 64px; margin: -12px 0 -18px; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: #FFD34E; text-decoration: underline; text-underline-offset: 3px">Cambiar de grado</a>
 </div>
 </section>
+
+<sc-if value="{{ over.on }}" hint-placeholder-val="{{ false }}">
+<section style="box-sizing: border-box; padding: 12px 14px; border-radius: 22px; background: #FFF7EC; border: 3px solid #3B2418; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
+<h2 style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 19px; font-weight: 800; line-height: 1.15">{{ over.title }}</h2>
+<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.45">{{ over.line }}</div>
+<sc-if value="{{ over.lists }}" hint-placeholder-val="{{ true }}"><a href="Words.dc.html" ref="{{ ways.over }}" onClick="{{ over.go }}" style="align-self: flex-start; min-height: 64px; margin: -14px 0; display: flex; align-items: center; font-size: 15px; font-weight: 800; line-height: 1.3; color: #4B32B8; text-decoration: underline; text-underline-offset: 3px">{{ over.link }}</a></sc-if>
+</section>
+</sc-if>
 
 <sc-if value="{{ handy.on }}" hint-placeholder-val="{{ false }}">
 <section style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; background: #EDE6FF; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
@@ -330,7 +338,8 @@ Agregar otra niña u otro niño
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
 /* For parents and teachers: the grade as the MEC places it («Cambiar de grado»: the setup's grade screen, which comes
-   back here) with the stars the child has, the nights played and the big stars lit; who plays (only where the page
+   back here) with the stars the child has, the nights played and the big stars lit; once the grade is played through,
+   that it is, with what comes after it and its last unit's words to read together; who plays (only where the page
    keeps the progress: the public site; with one child, why each should have a path of their own, and the button that
    adds one, on Players; with more, a row for each, whose animal can be changed, on Players too, and which «Quitar»
    takes away, and «Empezar de cero» for the one who plays, also when there is only one: each asks once more in its
@@ -707,8 +716,22 @@ const text = ['Mborevi Rape, la app para aprender guaraní. Encontré algo para 
 'Versión de la app: ' + [made, mark].filter(Boolean).join(', ') + '.',
 typeof location !== 'undefined' ? location.href.split(/[?#]/)[0].replace(/index\.html$/, '') : ''].filter(Boolean).join('\n');
 const about = g + ' ' + at, told = this.state.about === about ? this.state.copied : '';
+/* a grade played through says so here, with what comes after it (never a grade whose nights are not written yet), and
+   what its last unit has for the home */
+const last = units.filter((u) => u.can).pop(), up = C.nextGrade(g), onward = !!up && !!C.next(app, up);
+const back = !onward && C.repaso ? C.repaso(app, g) : null, asks = back ? C.recallWords(app, back).length : 0;
+const over = !prog.shines || next || !last ? { on: false, title: '', line: '', lists: false, link: '', go: null } : {
+on: true, title: 'Ya jugó todo ' + meta.label, lists,
+line: [
+onward ? 'En el camino, el botón lleva al cielo de los grados, y de ahí a ' + C.meta(up).label + '.' : up && C.gradeReady && !C.gradeReady(up) ? C.meta(up).label + ' todavía no tiene noches.' : '',
+asks ? 'Su camino le vuelve a preguntar las palabras, de a ' + (['', 'una', 'dos', 'tres', 'cuatro', 'cinco'][asks] || asks) + '.' : '',
+(C.unit(g, last.n) || {}).home || ''
+].filter(Boolean).join(' '),
+link: 'Las palabras de la unidad ' + last.n + ', para leer juntos',
+go: (e) => { if (act) { e.preventDefault(); this.leave('over', () => act.words(Number(last.n))); } }
+};
 return {
-fig,
+fig, rim: fig.all ? { ink: '#FFE7A3', dash: 'none' } : { ink: '#B9A6FF', dash: '4 4' }, over,
 gradeKicker: (meta.cycle + ' · ' + meta.age).toUpperCase(),
 gradeTitle: meta.label + ' · ' + fig.gn,
 /* (a line breaks between two of them, never inside one) */
@@ -734,7 +757,7 @@ stays: this.props.app && app.held === undefined ? '' : ' Queda abierta' + (me ? 
 who: this.who(app, act, cannot, newer),
 /* the animal of who plays, by the title: with several children, all on this screen but who they are is that one's */
 whose: { on: !!me, art: me ? me.art : C.pic(''), aria: me ? 'Juega ' + me.es : '' },
-listRef: this.listRef, ways: { grade: this.refOf('grade'), home: this.refOf('home'), words: this.refOf('words'), add: this.refOf('add'), voice: this.refOf('voice'), kept: this.refOf('kept') },
+listRef: this.listRef, ways: { over: this.refOf('over'), grade: this.refOf('grade'), home: this.refOf('home'), words: this.refOf('words'), add: this.refOf('add'), voice: this.refOf('voice'), kept: this.refOf('kept') },
 gradeName: meta.label,
 skills, hasSkills: !!skills.length, off, hasOff: !!off, track, speech,
 /* the speaking games count as done, not as said well: nobody but the family hears them */

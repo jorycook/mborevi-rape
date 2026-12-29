@@ -149,9 +149,9 @@ for (const g of C.ORDER()) {
     early++;
     a.act.openUnit(n); a.act.open(big.id); a.act.checked(5, 5);
     let v = a.board('Shine');
-    check(where + ': the figure shines, and Shine says what is left', v.fig.all && left === (lone ? 1 : nights.length) && v.sub.indexOf('Encendiste todas') > 0 && v.sub.indexOf('Terminaste') < 0
+    check(where + ': the figure shines, and Shine says what is left', v.fig.all && left === (lone ? 1 : nights.length) && v.sub.indexOf('Encendiste todas') > 0 && v.sub.indexOf('Jugaste todas') < 0
       && v.sub.indexOf(lone ? 'Te queda una noche por jugar.' : 'Te quedan ' + left + ' noches por jugar.') > 0, v.sub);
-    check(where + ': its button goes on along the path', v.cta.href === 'Main.dc.html' && v.cta.gn === 'Jaguata!' && !v.soon.on, v.cta.gn + ' ' + v.cta.es);
+    check(where + ': its button goes on along the path', v.cta.href === 'Main.dc.html' && v.cta.gn === 'Jaguata!' && !(v.soon.on && /se están escribiendo/.test(v.soon.text)), v.cta.gn + ' ' + v.cta.es);
     v.cta.go(E);
     check(where + ': where its first night left is tonight\'s', a.state.screen === 'Main' && C.view(a.state).step.id === nights[nights.length - left].id, C.view(a.state).step.id);
     a.act.view(null); a.act.go('Sky');
@@ -168,7 +168,7 @@ for (const g of C.ORDER()) {
     const b = appOf(Object.assign(C.sample(g, track, all.length - 1), { home: g }));
     b.act.open(big.id); b.act.checked(5, 5);
     v = b.board('Shine');
-    check(where + ': last of all, it ends the grade', v.sub.indexOf('Terminaste ' + C.meta(g).label + '.') > 0 && v.cta.href === 'Sky.dc.html', v.sub);
+    check(where + ': last of all, it ends the grade', v.sub.indexOf('Jugaste todas sus noches.') > 0 && v.cta.href === 'Sky.dc.html', v.sub);
   }
 }
 check('a grade with its last star lit early was played', early > 0, early);

@@ -325,20 +325,29 @@ night. Each unit ends with its big star, a quiz.
   on a grade only picks it (the card below names it) and «Jaha!» goes there; the child's own grade is marked «tu grado».
   A grade whose nights are still being written offers the child's own grade meanwhile, else the nearest grade below it
   with nights left to play (a 2.º grado child goes to 1.º grado before Preescolar), else the lowest one that has, else
-  to play its own nights again, so the big button never sends a child round in a circle. A grade played through does the
-  same when the grade after it has no nights to play (still being written, or played already): its path's big button
-  offers a grade with nights left, chosen the same way («Jaha!» · «Ir a 1.º grado», «Mientras tanto, jugá en 1.º
-  grado.»), and with nothing left to play anywhere it opens the sky on a sheet of units to play again («Jaha!» · «Jugar
-  otra vez»): the child's own grade's once it has a lit unit, else this grade's; the sky picks the next grade while it
-  has nights to play, else the grade the path offers, as it does from a grade written in part whose written nights are
-  all played (3.º grado today). A grade with every star lit is not over while some of its nights are not played (a
-  grown-up opened a later unit and its big star was lit first): Shine says how many are left, «Te quedan 3 noches por
-  jugar.», and its button leads to them, as the sky's does. A child whom the app sent to a grade below their own, while
-  theirs had nothing left to play («Mientras tanto», or the grade the sky picked), reads «¡Hay noches nuevas en 2.º
-  grado!» on tonight's night or big star once theirs has nights to play again (a unit new there), with a second button
-  beside tonight's, «Jaha!» · «Ir a 2.º grado»; one who went to a lower grade by themselves reads «Tu grado es 2.º
-  grado.» there, with the same button: a small child who had tapped a grade in the sky stayed in it for good. For both,
-  the sky picks their own grade first while it has nights to play.
+  to play its own nights again, so the big button never sends a child round in a circle. A grade with every star lit is
+  not over while some of its nights are not played (a grown-up opened a later unit and its big star was lit first): Shine
+  says how many are left, «Te quedan 3 noches por jugar.», and its button leads to them, as the sky's does. A child whom
+  the app sent to a grade below their own, or who went there while theirs had nothing left to play, reads «¡Hay noches
+  nuevas en 2.º grado!» on tonight's night or big star once theirs, or a grade above it when theirs is played through,
+  has nights to play again (a unit new there), with a second button beside tonight's, «Jaha!» · «Ir a 2.º grado»; one who
+  went to a lower grade by themselves with nights of their own to play reads «Tu grado es 2.º grado.» there, with the
+  same button: a small child who had tapped a grade in the sky stayed in it for good. For all of them, the sky picks the
+  grade with those nights first.
+- **A grade played through.** Its last big star makes its figure shine, and 3.º grado's Ñandu Guasu wakes: once the star
+  has landed, the bird of the star game is there, painted, its stars on it, and a line under the button says when the
+  sky has all of it at nightfall (June and July, never «tonight»). Shine's button and the path lead on to the next grade
+  while it has nights to play. When it has none (still being written, or played already) the path asks the grade's words
+  again, a few every evening, as a night opens with them: «¿Te acordás de sus palabras?», «Nemandu'ápa?» · «¡Vamos!»
+  (`C.repaso`: three words, five in 3.º grado; the ones asked longest ago first, those of the last night too, one played
+  again the same evening bringing others; no star is won there, and its end, its × and Back lead to the path). A second
+  button, «Jaha!», leads to a grade with nights left, chosen as above («Ir a 1.º grado»), or, with nothing left anywhere,
+  to the sky opened on a sheet of units to play again («Jugar otra vez»): the child's own grade's once it has a lit unit,
+  else this grade's. The sky stays on a grade that shines with nothing after it to play. While its voice is missing, or
+  beside an older board, only the second button is there, with «Mientras tanto, jugá en 1.º grado.» No screen promises a
+  grade whose nights are not written, or gives a mark or a diploma. On the grown-ups' screen a card says it («Ya jugó
+  todo 3.º grado»): that the next grade has no nights yet or where the path leads, how many words the path asks, and a
+  link to the last unit's words, to read together.
 - **The language of home** («¿Qué se habla en casa?») is asked after the grade, but not for Preescolar, played by ear
   with the same games in every home: a child who starts there goes straight to its figure and its path. A later grade
   picked from there (in the sky, on the path's card, or by a grown-up with «Cambiar de grado») asks for it first, and

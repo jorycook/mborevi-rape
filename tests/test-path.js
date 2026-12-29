@@ -4,8 +4,10 @@
    - A big star played again says on its end card that the stars it had are still there when it went worse this time,
      how many there are now when it went better, and nothing when it is the same; its key leads back to the path. The
      first time its key lights the star, and the card says nothing of what was kept.
-   - With everything written played, the card's «Jugar otra vez» opens the child's own grade once it has a lit unit, not
-     the last grade the path came to; a child in their own grade gets that one.
+   - With everything written played, the card asks for the grade's words again («Nemandu'ápa?», with its line), and its
+     second button, «Jugar otra vez», opens the child's own grade once it has a lit unit, not the last grade the path
+     came to; a child in their own grade gets that one. And each of a grade's units is reopened there, its last one too
+     (tonight's while it has nights left).
    - The path has a title on every unit of every grade: the unit's in Guarani, its Spanish under it, or, on one that has
      none in Guarani yet (7.º to 9.º grado), its Spanish, marked as such.
    Usage: node tests/test-path.js */
@@ -23,7 +25,7 @@ const bad = (where, what) => { if (problems.length < 200) problems.push(where + 
 const TRACKS = ['L1', 'L2', 'BI'];
 const E = { preventDefault() {} };
 let went = [];
-const act = Object.assign({}, C.handlers(() => ({}), () => {}), { go: (to, id, more) => went.push([to, more]), checked: (n, of) => went.push(['checked', n, of]), grade: (g) => went.push(['grade', g]), view: (u) => went.push(['view', u]), open: (id) => went.push(['open', id]), walked() {} });
+const act = Object.assign({}, C.handlers(() => ({}), () => {}), { go: (to, id, more) => went.push([to, more]), checked: (n, of) => went.push(['checked', n, of]), grade: (g) => went.push(['grade', g]), view: (u) => went.push(['view', u]), repaso: (g) => went.push(['repaso', g]), open: (id) => went.push(['open', id]), walked() {} });
 const path = (st) => new Main({ app: C.view(st), act }).renderVals();
 /* the stars drawn in a path of puffyD stars: each begins with its own M */
 const drawn = (d) => (d === 'M0 0' ? 0 : (d.match(/M/g) || []).length);
@@ -83,13 +85,38 @@ homes.forEach((home) => homes.forEach((g) => {
   const where = 'everything played, in ' + g + ', own grade ' + home, v = path(st);
   went = []; v.card.go(E);
   const lit = C.progress(app, g).shines;
-  /* a grade whose sky shines offers a sheet of units; one still being written, its own last unit */
-  const to = went[0] || [];
+  /* a grade whose sky shines asks for its words, and offers a sheet of units; one still being written, its own last
+     unit */
+  let to = went[0] || [];
   if (lit) {
-    if (to[0] !== 'Sky' || !to[1] || to[1].sheet !== home) bad(where, '«Jaha!» opens ' + JSON.stringify(went) + ', not the units of ' + home);
-    if (home !== g && v.card.sub.indexOf(C.meta(home).label) < 0) bad(where, 'says «' + v.card.sub + '»');
+    if (to[0] !== 'repaso' || to[1] !== g || v.card.btn !== C.RECALL.gn || v.card.home.line !== '¿Te acordás de sus palabras?') bad(where, '«' + v.card.btn + '» opens ' + JSON.stringify(went) + ', under «' + v.card.home.line + '»');
+    went = []; v.card.home.go(E); to = went[0] || [];
+    if (to[0] !== 'Sky' || !to[1] || to[1].sheet !== home || v.card.home.btnEs !== 'Jugar otra vez') bad(where, '«Jaha!» · «' + v.card.home.btnEs + '» opens ' + JSON.stringify(went) + ', not the units of ' + home);
   } else if (to[0] !== 'view') bad(where, '«Jaha!» opens ' + JSON.stringify(went));
 }));
+
+/* ---------- a unit of the grade in play reopened (from the sheet) ---------- */
+let again = 0, now = 1e12;
+Date.now = () => now;
+homes.forEach((g) => {
+  const list = C.sessions(g), units = [...new Set(list.filter((s) => s.ready).map((s) => s.unit))], last = units[units.length - 1];
+  const reopened = (st, n) => {
+    let kept = st;
+    now += 5000;
+    C.handlers(() => kept, (fn) => { const x = fn(kept); if (x) kept = Object.assign({}, kept, x); }).view(n);
+    return kept.view === n ? C.path(C.view(kept), g).unit.n + ' ' + path(kept).card.kicker : 'none';
+  };
+  const st = all(g, g);
+  units.forEach((n) => {
+    const got = reopened(st, n), want = n + ' JUGAR OTRA VEZ · UNIDAD ' + n;
+    if (!C.next(st, g) && got !== want) bad('unit ' + n + ' of ' + g + ', all played', 'reopened, the path shows ' + got);
+    again++;
+  });
+  /* one night left in its last unit: that one is tonight's, and is not reopened */
+  const left = list.filter((s) => s.unit === last && s.kind === 'night').pop();
+  const early = Object.assign({}, st, { done: Object.assign({}, st.done, { [left.id]: {} }) });
+  if (reopened(early, last) !== 'none') bad('unit ' + last + ' of ' + g + ', a night left', 'tonight\'s unit is reopened: ' + reopened(early, last));
+});
 
 /* ---------- the path's title ---------- */
 let titles = 0, spanish = 0;
@@ -106,6 +133,6 @@ C.ORDER().forEach((g) => C.units(g).forEach((u) => {
 if (!spanish || spanish === titles) bad('the path', 'its titles are all in one language: the other is not tried');
 
 console.log(titles + ' units titled on the path, ' + spanish + ' of them in Spanish');
-console.log(stars + ' big stars on the path, ' + ends + ' ends of a big star, ' + homes.length + ' grades with everything played');
+console.log(stars + ' big stars on the path, ' + ends + ' ends of a big star, ' + homes.length + ' grades with everything played, ' + again + ' units reopened');
 console.log(problems.length ? 'PROBLEMS:\n  ' + problems.slice(0, 40).join('\n  ') + (problems.length > 40 ? '\n  … ' + (problems.length - 40) + ' more' : '') : 'no problems');
 process.exitCode = problems.length ? 1 : 0;

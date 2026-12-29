@@ -25,6 +25,11 @@
      them, nearly all, and three in four a week later or more; without it, most never.
    - The words to go over: one missed in a play of Pick, Read, Catch or yes or no is still among them as it ends, though
      it was right the second time it was asked (tpCourse.twice); in a play where it is right at the first try, it goes.
+   - A grade played through (tpCourse.repaso): with nights left, or its last star not lit, there is nothing to ask again;
+     then its words come back evening after evening, as many at a time as on its nights, its last night's too, and none a
+     second time before the others have come once; one missed comes first the evening after; by ear none that cannot be
+     heard, and with nothing to hear, none. From the path the warm-up opens alone; done, or closed, or with Back, it
+     leads to the path again, with no star and nothing written of the night it is asked on.
    Run it: node tests/test-recall.js */
 const child = require('./child.js');
 const { C, S, CLIP, load, open, pass, run, hand, said, ended, E, TRACKS, steps } = child;
@@ -369,6 +374,75 @@ let gone = 0, kept = 0;
 });
 if (gone < 6 || kept < 2) bad('only ' + gone + ' plays took a word off those to go over, and ' + kept + ' kept it');
 
+/* ---------- a grade played through: its words come back, a few every evening */
+let evenings = 0;
+const Main = load('Main');
+C.ORDER().filter((g) => C.sessions(g).some((s) => s.ready)).forEach((g) => TRACKS.forEach((track) => {
+  const list = C.sessions(g), where = g + ' ' + track + ' played through', most = C.recallMost(g);
+  /* (a grade written in part is never played through) */
+  if (!list.every((s) => s.ready)) { if (C.repaso(C.sample(g, track, list.filter((s) => s.ready).length), g)) bad(where + ': written in part, its words come back'); return; }
+  const last = list.filter((s) => s.kind === 'night').pop(), oral = C.isOral(last, track);
+  let st = Object.assign(C.sample(g, track, list.length), { home: g, cur: null, screen: 'Main' });
+  if (C.repaso(C.sample(g, track, list.length - 1), g)) bad(where + ': its last star not lit yet, its words come back');
+  const early = Object.assign({}, st, { done: Object.assign({}, st.done, { [last.id]: {} }) });
+  if (C.repaso(early, g)) bad(where + ': with a night left to play, its words come back');
+  const s = C.repaso(st, g);
+  if (!s || s.id !== last.id) { bad(where + ': its words are asked on ' + (s && s.id) + ', not on ' + last.id); return; }
+  const act = C.handlers(() => st, (fn) => { const p = fn(st); if (p) st = Object.assign({}, st, p); });
+  /* every word that can be asked */
+  const words = {}, back = {};
+  list.filter((x) => x.kind === 'night').forEach((x) => x.data.words.forEach((w) => { words[fold(w.gn)] = w; }));
+  const can = Object.keys(words).filter((k) => !C.sceneOf(words[k].pic || words[k].gn)), n = can.length, need = Math.ceil(n / most) + 2;
+  for (let e = 0; e < need; e++) {
+    const now = C.recallWords(st, s), seen = {};
+    evenings++;
+    if (now.length !== most) bad(where + ', evening ' + (e + 1) + ': ' + now.length + ' words, not ' + most + ': ' + names(now));
+    now.forEach((w) => {
+      if (w.of || !words[fold(w.gn)]) bad(where + ', evening ' + (e + 1) + ': «' + w.gn + '» is not of the grade');
+      if (seen[w.picKey] || C.sceneOf(w.picKey)) bad(where + ', evening ' + (e + 1) + ': the picture of «' + w.gn + '»');
+      seen[w.picKey] = 1;
+      if (back[fold(w.gn)] && Object.keys(back).length < n - most) bad(where + ', evening ' + (e + 1) + ': «' + w.gn + '» comes back again, and ' + (n - Object.keys(back).length) + ' others never did');
+    });
+    now.forEach((w) => { back[fold(w.gn)] = 1; });
+    now.forEach((w) => act.tried(w.gn, true));
+  }
+  if (can.some((k) => !back[k])) bad(where + ': in ' + need + ' evenings these never came back: ' + can.filter((k) => !back[k]).join(', '));
+  const wrong = can.find((k) => !C.recallWords(st, s).some((w) => fold(w.gn) === k));
+  act.tried(words[wrong].gn, false);
+  if (fold(C.recallWords(st, s)[0].gn) !== wrong) bad(where + ': «' + words[wrong].gn + '», missed, does not come first the evening after');
+  /* only every other word can be heard; and nothing at all */
+  window.__tpVoiced = new Proxy({}, { get: (o, k) => (String(k).length % 2 ? 1 : undefined), has: (o, k) => String(k).length % 2 === 1 });
+  if (oral && C.recallWords(st, s).some((w) => !C.voiced(w))) bad(where + ': by ear, words that cannot be heard: ' + names(C.recallWords(st, s)));
+  window.__tpVoiced = {};
+  if (!!C.repaso(st, g) === oral) bad(where + ': with nothing to hear, a child who ' + (oral ? 'plays by ear is asked' : 'reads is not asked'));
+  window.__tpVoiced = all;
+  /* the way through the app, once the grade after it has nothing left to play either (else the path leads on to it) */
+  const card = () => new Main({ app: C.view(st), act }).renderVals().card, next = C.nextGrade(g);
+  if (C.next(st, next) && (card().btn === C.RECALL.gn || card().home.on)) bad(where + ', the next grade to play: the path asks for its words');
+  C.sessions(next).filter((x) => x.ready).forEach((x) => {
+    const played = C.sample(next, track, C.sessions(next).length);
+    if (x.kind === 'check') st.checks = Object.assign({}, st.checks, { [x.id]: played.checks[x.id] }); else st.done = Object.assign({}, st.done, { [x.id]: played.done[x.id] });
+  });
+  const was = JSON.stringify([st.done, st.checks]);
+  const back2 = (how, go) => {
+    run(1000); card().go(E);
+    if (st.screen !== 'Pick' || st.game !== 'recall' || st.cur !== last.id) { bad(where + ': the path\'s button opens ' + st.screen + ' (' + st.game + ')'); return; }
+    const b = open('Pick', last, track, Object.assign({}, st));
+    b.c.props = { app: C.view(st), act };
+    b.c.onBack();
+    if (C.depth(st) !== 1 || C.up(st) !== 'Main') bad(where + ': from the words that come back, Back goes ' + C.up(st) + ', ' + C.depth(st) + ' steps deep');
+    if (C.recallWords(st, s).length !== b.draw().dots.length) bad(where + ': the game asks ' + b.draw().dots.length + ' words');
+    go(b);
+    b.close();
+    if (st.screen !== 'Main' || st.game || st.cur || st.earned || JSON.stringify([st.done, st.checks]) !== was) bad(where + ', ' + how + ': ' + JSON.stringify([st.screen, st.game, st.cur, st.earned]) + (JSON.stringify([st.done, st.checks]) !== was ? ', and something of the night is written' : ''));
+  };
+  back2('done', () => { run(1000); act.finish('recall'); });
+  back2('closed', (b) => { run(1000); b.draw().close(E); });
+  back2('with Back', () => { run(1000); act.back(); });
+  back2('with Back, beside an older Pick', () => { run(1000); act.leave = null; act.back(); });
+}));
+if (evenings < 60) bad('only ' + evenings + ' evenings after a grade were tried');
+
 /* ---------- what it is for: a child who plays every step once, one a day, warm-up and big star answered right. Told of
    the words that the grade has eight days left for: the last ones come back in the grade that follows */
 const Check = load('Check');
@@ -408,5 +482,5 @@ if (line.length < 3) bad('only ' + line.length + ' grades long enough to tell');
 
 if (shared < 20 || placed < 60) bad('only ' + shared + ' words to go over with one of the night\'s pictures, and ' + placed + ' that say where a thing is, were tried');
 if (dealt < 150 || rounds < 450 || !read || !heard) bad('only ' + dealt + ' nights, ' + rounds + ' rounds (' + read + ' to read, ' + heard + ' to hear) were tried');
-console.log(problems.length ? problems.join('\n') : 'The words that come back: ' + dealt + ' nights and tracks (' + none + ' first ones without), ' + rounds + ' rounds played (' + read + ' to read), the record and the way through the app as they should be; never asked again: ' + line.join('; ') + '.');
+console.log(problems.length ? problems.join('\n') : 'The words that come back: ' + dealt + ' nights and tracks (' + none + ' first ones without), ' + rounds + ' rounds played (' + read + ' to read), the record and the way through the app as they should be; ' + evenings + ' evenings after a grade; never asked again: ' + line.join('; ') + '.');
 process.exit(problems.length ? 1 : 0);

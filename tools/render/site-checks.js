@@ -2192,9 +2192,10 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
   }
 
   // 41. no circle between the path and the sky. A grade played through opens the sky, which picks the next grade
-  //     while it has nights to play (2.º grado: 3.º grado, written in part); once what is written of it is played too,
-  //     the path offers a grade with nights left (1.º grado not played: «Ir a 1.º grado», and the sky picks 1.º grado);
-  //     with everything written played, it offers to play its nights again: the sky opened on the grade's sheet of
+  //     while it has nights to play (2.º grado: 3.º grado); once those are played too, the path asks the words of the
+  //     grade again («Nemandu'ápa?», which opens on its first word, and Back is the path), and its second button leads
+  //     to a grade with nights left (1.º grado not played: «Ir a 1.º grado»; the sky stays on the child's grade); with
+  //     everything written played, that button offers to play its nights again: the sky opened on the grade's sheet of
   //     units (2.º grado, then 1.º grado, never the sky's pick alone); a grade still being written with all its written
   //     nights played offers to play them again (2.º grado as it was before its unit 6, its lessons served so). A 2.º
   //     grado child whom the app sent to 1.º grado is told on the path when 2.º grado has nights to play, with a second
@@ -2222,19 +2223,24 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
       await ctx.close();
     }
     {
-      /* 2.º grado played through and what 3.º grado has written, 1.º grado not played: the path's button goes to 1.º
-         grado, and so does the sky's */
+      /* 2.º grado played through and what 3.º grado has written, 1.º grado not played: the path asks its words again,
+         its second button goes to 1.º grado, and the sky stays on 2.º grado */
       const ctx = await b.newContext(phone); const p = await ctx.newPage();
       await seeded(p, `const s = C.sample('g2', 'L2', C.sessions('g2').length); const t = C.sample('g3', 'L2', C.sessions('g3').map((x) => x.ready).lastIndexOf(true) + 1);
         Object.assign(s.done, t.done); Object.assign(s.checks, t.checks); s.home = 'g2'; return s;`);
       const t0 = await frameText(p);
-      check('2.º grado played through and what 3.º grado has written, 1.º grado not played: its path shines and offers 1.º grado meanwhile, not the sky', /VY'APAVẼ/.test(t0) && /Mientras tanto, jugá en 1\.º grado\./.test(t0) && /Ir a 1\.º grado/.test(t0) && !/Ver el cielo/.test(t0), (t0.match(/Encendiste[^.]*\.[^.]*\./) || [t0.slice(0, 80)])[0]);
+      check('2.º grado played through and what 3.º grado has written, 1.º grado not played: its path shines, asks its words again and offers 1.º grado, not the sky', /VY'APAVẼ/.test(t0) && /¿Te acordás de sus palabras\? Nemandu'ápa\? ¡Vamos! Jaha! Ir a 1\.º grado/.test(t0) && !/Ver el cielo/.test(t0), (t0.match(/Encendiste.*/) || [t0.slice(0, 80)])[0].slice(0, 160));
+      await clickName(p, 'link', /^Nemandu'ápa/); await p.waitForTimeout(700);
+      const asked = await appState(p), t9 = await frameText(p);
+      await p.goBack(); await p.waitForTimeout(700);
+      const back = await appState(p);
+      check('…its words are asked in the picking game, and Back leads to the path', asked.screen === 'Pick' && /Nemandu'ápa\?/.test(t9) && back.screen === 'Main' && back.grade === 'g2', asked.screen + ' | ' + t9.slice(0, 60) + ' | ' + back.screen + ' ' + back.grade);
       await p.locator('#frame a[aria-label*="Abrí el cielo"]').first().click(); await p.waitForTimeout(900);
       const t1 = await frameText(p);
       await p.goBack(); await p.waitForTimeout(900);
       await clickName(p, 'link', /^Jaha! Ir a 1\.º grado/); await p.waitForTimeout(600);
       const st1 = await appState(p);
-      check('…the sky picks 1.º grado too, and the path\'s button goes there', /1\.º GRADO · 1\.ER CICLO/.test(t1) && st1.screen === 'Main' && st1.grade === 'g1', (t1.match(/\d\.º GRADO · [^ ]+ CICLO/) || ['?'])[0] + ' | ' + st1.screen + ' ' + st1.grade);
+      check('…the sky stays on 2.º grado, and the path\'s second button goes to 1.º grado', /2\.º GRADO · 1\.ER CICLO/.test(t1) && st1.screen === 'Main' && st1.grade === 'g1', (t1.match(/\d\.º GRADO · [^ ]+ CICLO/) || ['?'])[0] + ' | ' + st1.screen + ' ' + st1.grade);
       await ctx.close();
     }
     {
@@ -2242,7 +2248,7 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
       await seeded(p, all);
       const t0 = await frameText(p);
       const full = await p.evaluate(() => window.tpCourse.writtenUnits('g2').soon.length === 0);
-      check('everything written played, 2.º grado written in full: its path shines and its button offers to play its nights again (no grade to go to meanwhile), not the sky\'s pick', full && /VY'APAVẼ/.test(t0) && /Mientras tanto, jugá otra vez sus noches/.test(t0) && /Jugar otra vez/.test(t0) && !/Ver el cielo/.test(t0), (t0.match(/Encendiste[^.]*\.[^.]*\./) || [t0.slice(0, 80)])[0]);
+      check('everything written played, 2.º grado written in full: its path shines, asks its words again and offers to play its nights again (no grade to go to), not the sky\'s pick', full && /VY'APAVẼ/.test(t0) && /¿Te acordás de sus palabras\? Nemandu'ápa\? ¡Vamos! Jaha! Jugar otra vez/.test(t0) && !/Ver el cielo/.test(t0), (t0.match(/Encendiste[^.]*\.[^.]*\./) || [t0.slice(0, 80)])[0]);
       await clickName(p, 'link', /^Jaha! Jugar otra vez/); await p.waitForTimeout(600);
       const st0 = await appState(p), sh0 = await sheetOf(p);
       check('…which opens the sky on 2.º grado\'s sheet of units', st0.screen === 'Sky' && /JUGAR OTRA VEZ · 2\.º GRADO/.test(sh0), st0.screen + ' | ' + sh0);
@@ -2253,7 +2259,7 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
       const sh1 = await sheetOf(p);
       await clickName(p, 'button', /^Cerrar/);
       const t3 = await frameText(p);
-      check('…and from 1.º grado, all lit, the child\'s own grade again: its nights, its sheet of units, and the sky on it', /Mientras tanto, jugá otra vez las noches de 2\.º grado\. Jaha! Jugar otra vez/.test(t2) && !/Ver el cielo/.test(t2) && /JUGAR OTRA VEZ · 2\.º GRADO/.test(sh1) && /2\.º GRADO · 1\.ER CICLO/.test(t3), sh1 + ' | ' + (t3.match(/\d\.º GRADO · [^ ]+ CICLO/) || ['?'])[0] + ' | ' + t2.slice(-120));
+      check('…and from 1.º grado, all lit, the child\'s own grade again: its nights, its sheet of units, and the sky on it', /¿Te acordás de sus palabras\? Nemandu'ápa\? ¡Vamos! Jaha! Jugar otra vez/.test(t2) && !/Ver el cielo/.test(t2) && /JUGAR OTRA VEZ · 2\.º GRADO/.test(sh1) && /2\.º GRADO · 1\.ER CICLO/.test(t3), sh1 + ' | ' + (t3.match(/\d\.º GRADO · [^ ]+ CICLO/) || ['?'])[0] + ' | ' + t2.slice(-120));
       await ctx.close();
     }
     {

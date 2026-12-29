@@ -172,9 +172,10 @@ Jugar otra vez
    path then leads back to the grade in play); the others show dim, dashed while still being written. Picked at first:
    the child's own grade, when it is above the grade in play and has nights to play (a unit new there); else the grade
    in play, but when it has nothing left to play: the next grade, when this one shines and that one has nights to play,
-   else the grade its path offers meanwhile (tpCourse.meanwhile: the child's own first), also when this one is written
-   in part and played as far as that, so that «Jaha!» never leads back to a path with nothing left; from a grade still
-   being written, the grade its path offers meanwhile, never one still being written. Opened on a
+   else a later one that has (tpCourse.ahead); one that shines with none after it to play stays the one picked (its path
+   asks for its words again: tpCourse.repaso); one written in part, and played as far as that, gives way to the grade its
+   path offers meanwhile (tpCourse.meanwhile: the child's own first), so that «Jaha!» never leads back to a path with
+   nothing left, and so does a grade still being written: never to one still being written. Opened on a
    grade's sheet of units (app.sheet: the path's «Jugar otra vez», when nothing is left to play anywhere), that grade
    is picked and its sheet is open. A unit's name under its star wraps only at its spaces, never inside a word: a word
    wider than the star's 72 px draws the name smaller, half a pixel at a time, down to 12 px; one still wider at 12 px
@@ -310,18 +311,24 @@ const left = (i) => i >= 0 && grades[i].ready && !!C.next(app, grades[i].code);
 const shines = C.progress(app, grades[here].code).shines;
 let first = here;
 const nextIx = here + 1 < grades.length ? here + 1 : -1;
+const ahead = C.ahead ? C.ahead(app, grades[here].code) : null;
 if (mine > here && left(mine)) first = mine;
 else if (shines && !left(here) && left(nextIx)) first = nextIx;
-else if (grades[here].ready && !left(here)) { const m = C.meanwhile(app, grades[here].code); if (m) first = ix(m.code); }
+else if (ahead) first = ix(ahead.code);
+/* (a grade that shines, with no nights to play above it, stays the one picked: its path asks for its words again, and says
+   where to play meanwhile) */
+else if (grades[here].ready && !left(here) && !(shines && C.repaso)) { const m = C.meanwhile(app, grades[here].code); if (m) first = ix(m.code); }
 else if (!grades[here].ready) {
 const m = C.meanwhile(app, grades[here].code);
 const below = C.nearestReady(grades[here].code);
 first = m ? ix(m.code) : mine >= 0 && grades[mine].ready ? mine : below ? ix(below.code) : here;
 }
 const pickIx = this.state.pick != null ? this.state.pick : first;
-/* the grade opens; below the child's own, when it is the one picked at first: they are sent there while their own has
-   nothing left to play, as by the path's «Mientras tanto» (Main) */
-const enter = (i) => { if (act) act.grade(grades[i].code, i === first && i < mine); };
+/* the grade opens; below the child's own, when it is the one picked at first, or while no grade above it has nights to
+   play: they are sent there meanwhile, as by the path's «Mientras tanto» (Main), and what comes up there later is news
+   to them (tpCourse.ahead) */
+const none = (i) => !!C.ahead && !C.ahead(Object.assign({}, app, { sent: grades[i].code }), grades[i].code);
+const enter = (i) => { if (act) act.grade(grades[i].code, i < mine && (i === first || none(i))); };
 /* beside his medallion; at the Sun, kept clear of the header card */
 const tapAt = (i) => {
 const p = pts[i];

@@ -242,7 +242,8 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    among three pictures of its own unit.
    Mborevi'i asks «Nemandu'ápa?» as it opens, then the first word comes. A child who reads reads one and hears the
    next, taking turns; a word of the grade before is read, its clip being in that grade's voice file. It gives no star
-   (its end card shows a full moon), and leads to the night's first game; closed, to the list of the night's games.
+   (its end card shows a full moon), and leads to the night's first game; closed, to the list of the night's games. When
+   its grade is over (tpCourse.repaso), it leads back to the path, closed too.
    On its own (silent, the same game every time): listening, 1.º grado, unit 7 (the numbers), night 1; or the step a
    test or a screenshot asks for (tpCourse.sampleOf), such as the rhyme game, the use game or the recall. */
 /* This board plays the words from before, and says so as it loads: the engine asks for them only then
@@ -738,7 +739,7 @@ const bar = (ms) => (wave ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 
 const filled = finished ? n - 1 : r - 1;
 /* what the close button does, which the phone's Back does too (a game that is over keeps its star, and so does one
    whose last answer is in while its end card is still to come; the recall has none to keep) */
-this.leave = () => { if (!recall && (finished || (st.right && r + 1 >= n))) act.finish(mode); else act.go('Tonight'); };
+this.leave = () => { if (!recall && (finished || (st.right && r + 1 >= n))) act.finish(mode); else act.go(recall && C.complete(app, s) ? 'Main' : 'Tonight'); };
 const tries = C.firstTry ? C.firstTry(st.first, n) : st.first + ' de ' + n + ' a la primera.';
 /* a screen reader: what to do with the task to read, or with the word (at the first, and after one that was heard),
    then the task or the word itself, as Guarani (readGn) */

@@ -272,25 +272,32 @@ play('BI', 'g2', 'g2u06c', null);
 /* The big buttons of the path and the sky never send a child round in a circle, and a child's own grade with nights to
    play stays in sight (docs/games.md, «The child's own grade»), as the boards draw them (Main's card, the sky's first pick):
    - 2.º grado played through, 3.º grado with nights to play: the path opens the sky, which
-     picks 3.º grado; with 3.º grado's written nights played too, 1.º grado not played: the path's big button goes to
-     1.º grado («Jaha!» · «Ir a 1.º grado», «Mientras tanto, jugá en 1.º grado.»), and the sky picks 1.º grado;
+     picks 3.º grado; with 3.º grado's written nights played too: the path's big button asks for 2.º grado's words again
+     («Nemandu'ápa?», «¿Te acordás de sus palabras?»), a second one goes to 1.º grado («Jaha!» · «Ir a 1.º grado») while
+     that has nights to play, and the sky stays on 2.º grado;
    - 3.º grado's written nights played while the rest of it is being written («Noches en preparación»): its big button
      goes to a grade with nights to play, else to its own to play again;
-   - every written night played: the path's big button opens the sky on a sheet of units («Jaha!» · «Jugar otra vez»),
+   - every written night played: the second button opens the sky on a sheet of units («Jaha!» · «Jugar otra vez»),
      to play one again: the child's own grade's, whichever the path is on, never the sky's pick alone, which stays on
      the grade in play;
+   - beside an engine without those words (tpCourse.repaso) the big button is the second one's, as it was, and the sky
+     picks 1.º grado; and so it is while the grade's voice is missing;
    - a grade played through whose next grade has nights to play: the path opens the sky, and the sky picks that grade;
    - below the child's own grade, the grade the sky picks at first sends them there as the path's button does (sent,
-     below); one they pick themselves does not;
+     below), and so does one they pick themselves while no grade above it has nights to play; with nights up there it
+     does not;
    - a 2.º grado child sent to 1.º grado («Mientras tanto»: act.grade is told so, and it is kept: state.sent) while 2.º
      grado has nights to play (its unit 6, new): the path says «¡Hay noches nuevas en 2.º grado!» with a second button,
      «Jaha!» · «Ir a 2.º grado», and the sky picks 2.º grado; to a child who went to 1.º grado by themselves (they know
      those nights are there) it says «Tu grado es 2.º grado.», with the same button; neither to one whose own grade is
-     the one in play, nor once the own grade has nothing left to play. */
+     the one in play;
+   - …nor once the own grade has nothing left to play: then the same line tells a child sent there of a later grade's
+     new nights («¡Hay noches nuevas en 3.º grado!», tpCourse.ahead), and a child of 4.º grado, whose own is still being
+     written, of the nearest one below it; not one who went there by themselves, for whom they are no news. */
 {
   const Main = load('Main'), Sky = load('Sky');
   const called = [];
-  const spy = Object.assign({}, act, { grade: (g, sent) => called.push('grade ' + g + (sent === true ? ', sent' : '')), view: (n, g) => called.push('view ' + n + (g ? ' ' + g : '')),
+  const spy = Object.assign({}, act, { grade: (g, sent) => called.push('grade ' + g + (sent === true ? ', sent' : '')), repaso: (g) => called.push('repaso ' + g), view: (n, g) => called.push('view ' + n + (g ? ' ' + g : '')),
     go: (to, from, more) => called.push('go ' + to + (more && more.sheet ? ' (sheet of ' + more.sheet + ')' : '')) });
   /* the steps of these grades done (C.sample: grade, how many steps), merged into the first; then more fields */
   const played = (gs, more) => {
@@ -320,22 +327,36 @@ play('BI', 'g2', 'g2u06c', null);
     if (bad.length) problems.push(label + ': ' + bad.map((k) => k + ' «' + got[k] + '», not «' + want[k] + '»').join('; '));
     console.log(label + ': ' + got.btn + (got.home ? ' | ' + got.home : '') + ' | sky: ' + got.sky);
   };
-  /* 3.º grado is written in part: its written steps come first, and the path goes on to «Noches en preparación» */
+  /* 3.º grado written in part: its written steps come first, and the path goes on to «Noches en preparación» (with all of
+     it written, the words of its last unit are put away meanwhile) */
+  const last3 = C.sessions('g3').every((s) => s.ready) ? C.units('g3').slice(-1)[0].nights : [], words3 = last3.map((n) => n.words);
+  last3.forEach((n) => { n.words = []; });
   const DONE3 = C.sessions('g3').filter((s) => s.ready).length;
   if (!DONE3 || DONE3 === ALL('g3') || C.sessions('g3').slice(0, DONE3).some((s) => !s.ready)) problems.push('3.º grado is not written in part, its first units first: these looks need another grade');
   look('2.º grado played through, 3.º grado with nights to play', played([['g2', ALL('g2')]], { home: 'g2' }),
     { btn: 'Yvága · Ver el cielo', sub: 'Encendiste todas las estrellas de Ñandu Pysã. Mirá el cielo: Mborevi\'i sigue caminando.', big: 'go Sky', home: '', sky: 'Jaha! Ir al camino de 3.º grado', there: 'grade g3' });
-  look('2.º grado played through and 3.º grado as far as it is written, 1.º grado not played', played([['g2', ALL('g2')], ['g3', DONE3]], { home: 'g2' }),
-    { btn: 'Jaha! · Ir a 1.º grado', sub: 'Encendiste todas las estrellas de Ñandu Pysã. Mientras tanto, jugá en 1.º grado.', big: 'grade g1, sent', home: '', sky: 'Jaha! Ir al camino de 1.º grado', there: 'grade g1, sent' });
+  const on1 = played([['g2', ALL('g2')], ['g3', DONE3]], { home: 'g2' });
+  look('2.º grado played through and 3.º grado as far as it is written, 1.º grado not played', on1,
+    { btn: "Nemandu'ápa? · ¡Vamos!", sub: 'Encendiste todas las estrellas de Ñandu Pysã.', big: 'repaso g2', home: '¿Te acordás de sus palabras? | Jaha! · Ir a 1.º grado | grade g1, sent', sky: 'Jaha! Ir al camino de 2.º grado', there: 'grade g2' });
+  const plain = { btn: 'Jaha! · Ir a 1.º grado', sub: 'Encendiste todas las estrellas de Ñandu Pysã. Mientras tanto, jugá en 1.º grado.', big: 'grade g1, sent', home: '' };
+  const repaso = C.repaso;
+  delete C.repaso;
+  look('…beside an engine that does not ask for them', on1, Object.assign({ sky: 'Jaha! Ir al camino de 1.º grado', there: 'grade g1, sent' }, plain));
+  C.repaso = repaso;
+  const lost = C.lost, site = window.__tpSite;
+  C.lost = () => true; window.__tpSite = {};
+  look('…while the voice of 2.º grado is missing', on1, plain);
+  C.lost = lost;
+  if (site) window.__tpSite = site; else delete window.__tpSite;
   look('3.º grado as far as it is written, 2.º grado not played', played([['g3', DONE3]], { home: 'g3' }),
     { btn: 'Jaha! · Ir a 2.º grado', sub: 'Mientras tanto, jugá en 2.º grado.', big: 'grade g2, sent', home: '', sky: 'Jaha! Ir al camino de 2.º grado', there: 'grade g2, sent' });
   const WRITTEN = [['g2', ALL('g2')], ['g1', ALL('g1')], ['pre', ALL('pre')], ['g3', DONE3]];
   look('3.º grado, every written night played', played(WRITTEN, { grade: 'g3', home: 'g3' }),
     { btn: 'Jaha! · Jugar otra vez', sub: 'Ya jugaste todo lo que está escrito. Mientras tanto, jugá otra vez las noches de 3.º grado.', big: 'view ' + C.sessions('g3')[DONE3 - 1].unit, home: '', sky: 'Jaha! Ir al camino de 3.º grado' });
   look('every written night played', played(WRITTEN, { home: 'g2' }),
-    { btn: 'Jaha! · Jugar otra vez', sub: 'Encendiste todas las estrellas de Ñandu Pysã. Mientras tanto, jugá otra vez sus noches.', big: 'go Sky (sheet of g2)', home: '', sky: 'Jaha! Ir al camino de 2.º grado' });
+    { btn: "Nemandu'ápa? · ¡Vamos!", sub: 'Encendiste todas las estrellas de Ñandu Pysã.', big: 'repaso g2', home: '¿Te acordás de sus palabras? | Jaha! · Jugar otra vez | go Sky (sheet of g2)', sky: 'Jaha! Ir al camino de 2.º grado', there: 'grade g2' });
   look('1.º grado played through, every written night played', played([['g1', ALL('g1')], ['g2', ALL('g2')], ['pre', ALL('pre')], ['g3', DONE3]], { home: 'g2' }),
-    { btn: 'Jaha! · Jugar otra vez', sub: 'Encendiste todas las estrellas de Eichu. Mientras tanto, jugá otra vez las noches de 2.º grado.', big: 'go Sky (sheet of g2)', home: '', sky: 'Jaha! Ir al camino de 1.º grado' });
+    { btn: "Nemandu'ápa? · ¡Vamos!", sub: 'Encendiste todas las estrellas de Eichu.', big: 'repaso g1', home: '¿Te acordás de sus palabras? | Jaha! · Jugar otra vez | go Sky (sheet of g2)', sky: 'Jaha! Ir al camino de 1.º grado' });
   look('1.º grado played through, 2.º grado with nights to play', played([['g1', ALL('g1')]], { home: 'g1' }),
     { btn: 'Yvága · Ver el cielo', big: 'go Sky', home: '', sky: 'Jaha! Ir al camino de 2.º grado' });
   look('a 2.º grado child sent to 1.º grado, unit 6 new in 2.º grado', played([['g1', 2], ['g2', u6]], { grade: 'g1', home: 'g2', sent: 'g1' }),
@@ -351,17 +372,27 @@ play('BI', 'g2', 'g2u06c', null);
   look('a 1.º grado child on 1.º grado', played([['g1', 2]], { home: 'g1' }), { btn: 'Jaha! · ¡Vamos!', home: '', sky: 'Jaha! Ir al camino de 1.º grado' });
   look('a 3.º grado child sent to 2.º grado, 3.º grado with nights to play', played([['g2', 2]], { grade: 'g2', home: 'g3', sent: 'g2' }),
     { btn: 'Jaha! · ¡Vamos!', home: '¡Hay noches nuevas en 3.º grado! | Jaha! · Ir a 3.º grado | grade g3', sky: 'Jaha! Ir al camino de 3.º grado' });
-  look('a 2.º grado child sent to 1.º grado, 2.º grado played through', played([['g1', 2], ['g2', ALL('g2')]], { grade: 'g1', home: 'g2', sent: 'g1' }),
-    { btn: 'Jaha! · ¡Vamos!', home: '', sky: 'Jaha! Ir al camino de 1.º grado' });
-  /* a grade below their own that the child picks on the sky, by its medallion: not sent there */
-  [['Preescolar', 'grade pre'], ['1.º grado', 'grade g1, sent']].forEach(([label, want]) => {
-    const c = new Sky({ app: C.view(played([['g2', ALL('g2')], ['g3', DONE3]], { home: 'g2' })), act: spy });
+  /* 2.º grado played through: a later grade's nights are news to a child who was sent below, once it has some */
+  const through = [['g1', 2], ['g2', ALL('g2')]], news3 = { btn: 'Jaha! · ¡Vamos!', home: '¡Hay noches nuevas en 3.º grado! | Jaha! · Ir a 3.º grado | grade g3', sky: 'Jaha! Ir al camino de 3.º grado' }, no = { btn: 'Jaha! · ¡Vamos!', home: '', sky: 'Jaha! Ir al camino de 1.º grado' };
+  look('a 2.º grado child sent to 1.º grado, 2.º grado played through', played(through, { grade: 'g1', home: 'g2', sent: 'g1' }), news3);
+  look('…who went there by themselves', played(through, { grade: 'g1', home: 'g2', sent: false }), no);
+  look('…with 3.º grado played as far as it is written', played(through.concat([['g3', DONE3]]), { grade: 'g1', home: 'g2', sent: 'g1' }), no);
+  look('a 2.º grado child sent to 1.º grado, the last unit of 3.º grado new', played(through.concat([['g3', DONE3 - 1]]), { grade: 'g1', home: 'g2', sent: 'g1' }), news3);
+  look('a 4.º grado child, whose own is still being written, sent to 1.º grado, the last unit of 3.º grado new', played(through.concat([['g3', DONE3 - 1]]), { grade: 'g1', home: 'g4', sent: 'g1' }), news3);
+  look('…who went there by themselves', played(through.concat([['g3', DONE3 - 1]]), { grade: 'g1', home: 'g4', sent: false }), no);
+  look('…with 3.º grado played as far as it is written', played(through.concat([['g3', DONE3]]), { grade: 'g1', home: 'g4', sent: 'g1' }), no);
+  look('a 2.º grado child sent to 1.º grado: nights left in Preescolar, below it, are no news', played([['g1', 2], ['g2', ALL('g2')], ['g3', DONE3]], { grade: 'g1', home: 'g2', sent: 'g1' }), no);
+  /* a grade below their own that the child picks on the sky, by its medallion: sent there only while no grade above it
+     has nights to play */
+  [['g3', DONE3, ', sent'], ['g3', DONE3 - 1, ''], ['g3', 0, '']].forEach(([g, n, sent]) => [['Preescolar', 'grade pre'], ['1.º grado', 'grade g1']].forEach(([label, want]) => {
+    const c = new Sky({ app: C.view(played([['g2', ALL('g2')], [g, n]], { home: 'g2' })), act: spy });
     called.length = 0; timers.length = 0;
     c.renderVals().stops.filter((s) => s.aria.indexOf(label) === 0)[0].pick();
     c.renderVals().sel.go(E);
     flush();
-    if (called.join(', ') !== want) problems.push('on the sky, ' + label + ' picked by its medallion calls «' + called.join(', ') + '», not «' + want + '»');
-  });
+    if (called.join(', ') !== want + sent) problems.push('on the sky, ' + label + ' picked by its medallion, ' + n + ' steps of 3.º grado played, calls «' + called.join(', ') + '», not «' + want + sent + '»');
+  }));
+  last3.forEach((n, i) => { n.words = words3[i]; });
   /* the sky opened on a grade's sheet of units (act.go's sheet): that grade picked, its sheet open */
   const st = Object.assign(played([['g2', ALL('g2')], ['g1', ALL('g1')], ['pre', ALL('pre')]], { home: 'g2' }), { screen: 'Sky', sheet: 'g1' });
   const sky = new Sky({ app: C.view(st), act: spy }).renderVals();

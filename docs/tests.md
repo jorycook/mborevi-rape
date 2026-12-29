@@ -36,10 +36,12 @@ Spanish that waits for it (shown nowhere and said by no label before it), the ri
 ojehai?» exactly the word and its wrong spelling, each said with its marks, the right one not always the one that has a
 mark; after the right key, Mborevi'i's praise with the word's meaning quoted («¡Muy bien! «Ayudame».», never as his own
 words). It also draws the path's and the sky's big buttons where a grade shines or the child's own grade is above the
-one in play. They never lead round in a circle: a grade played through offers a grade with nights left, or, with nothing
-left anywhere, the sky opened on its sheet of units. A child's own grade with nights to play is offered beside tonight's
-night or big star to a child in a lower one: its new nights to a child who was sent there («Mientras tanto», or the
-sky's first pick), only whose grade it is to one who went there by themselves.
+one in play. They never lead round in a circle: a grade played through, with nothing after it to play, asks its words
+again, and its second button offers a grade with nights left, or, with nothing left anywhere, the sky opened on its
+sheet of units (that one alone while the grade's voice is missing, or beside an engine that has no words to ask again).
+A child's own grade with nights to play, or a later one when theirs is played through, is offered beside tonight's night
+or big star to a child in a lower one: as new nights to a child who was sent there («Ir a…», or the sky's first pick),
+or who went there with nothing left to play above; only whose grade it is to one who left nights of their own for it.
 
 ```bash
 node tests/runlogic.js project/Home.dc.html
@@ -735,7 +737,10 @@ too where the board that asks them is still on its way, and not where one from b
 that game on every night and track, checks that the phone keeps when each word was last asked, that a word missed at the
 first try in a game that asks each word twice is still one to go over when the game ends, and counts what it is for: of
 the words with eight days of their grade after them, how many a child who plays every step once is never asked again,
-and how many not a week later.
+and how many not a week later. And a grade played through, evening after evening: its path asks its words again (never
+with a night left), three or five of them, every word of the grade in turn, the last night's too, others when it is
+played twice in an evening; no star is won; and its end card, its × and the phone's Back lead to the path, beside an
+older copy of the board as well.
 
 ```bash
 node tests/test-path.js
@@ -743,8 +748,21 @@ node tests/test-path.js
 
 `test-path.js` holds what a big star leaves on the path: the small stars of its best result beside it, one to three,
 said in its name for a screen reader too, and what its end card says of them when it is played again. And, with
-everything written played, which grade «Jugar otra vez» opens. The path has a title on each of the 61 units: the unit's
-in Guarani or, where it has none yet, its Spanish, marked as such.
+everything written played, which grade «Jugar otra vez» opens, and that each unit of a grade can be reopened there, its
+last one too (but tonight's, while it has a night left). The path has a title on each of the 61 units: the unit's in
+Guarani or, where it has none yet, its Spanish, marked as such.
+
+```bash
+node tests/test-shine.js
+```
+
+`test-shine.js` holds the celebration of a big star (Shine), on each one and every track, with motion and without: its
+title, its line and its count are of that grade, its button waits until the star has landed, and it names the next grade
+only when that one can be played. The rhea of 3.º grado wakes with its last star, never before it has landed, nor on
+another star or grade; it is drawn with the star game's own shapes, and the line under the button says in which months
+the sky has all of it, never that it is there tonight. And the grown-ups' card of a grade played through: on that grade
+alone (not with every star lit and a night left), with the next grade's name, what the path asks again and the way to
+the last unit's words.
 
 ```bash
 node tests/test-star.js
