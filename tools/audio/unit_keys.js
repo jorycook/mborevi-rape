@@ -30,13 +30,17 @@ const u = window.__tpGrades[g].units.find((x) => x.n === +un);
    without its punctuation */
 const lastWord = (t) => { const ws = C.fold(t).replace(/[.,;:!?¿¡…"«»()]/g, ' ').trim().split(/\s+/); return ws[ws.length - 1] || ''; };
 const items = []; const alts = []; const seen = new Map();
+/* a word that a night of the grade teaches has that card's Spanish, though a sentence of another night says it too
+   (inventory.js gives it the same) */
+const card = {};
+C.sessions(g).forEach((s) => { if (s.ready && s.kind === 'night') (s.data.words || []).forEach((w) => { const k = 'w:' + C.fold(w.gn); card[k] = card[k] || w.es; }); });
 /* each key once; a poem's line that was listed before as a phrase, or a rhyme word listed before as a word, keeps its
    end there too (it is the same clip). A page of a story has a key of its own (own) */
 const add = (list, t, es, kind, more, own) => {
   const key = own || 'w:' + C.fold(t);
   const had = seen.get(key);
   if (had) { if (more && more.end && !had.end) had.end = more.end; return; }
-  const item = Object.assign({ grade: g, key, text: C.norm(t), kind, es }, more);
+  const item = Object.assign({ grade: g, key, text: C.norm(t), kind, es: (kind === 'word' && card[key]) || es }, more);
   seen.set(key, item);
   list.push(item);
 };

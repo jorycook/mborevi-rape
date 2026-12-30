@@ -69,7 +69,8 @@ Spanish. The app shows them as «Noches en preparación». To write one, here 4.
    `index.html`, by which every phone knows what to ask for ([Without a connection](offline.md)). A new game's board
    goes into `BOARDS` there too, after the first nine, which are all that the start waits for. Then every
    `tests/test-*.js`, with a test of its own like `tests/test-g3-unit6.js`, one line that holds it to its record
-   (`tests/settled.js`). If the unit has a game that the version before cannot play, or a picture that it lacks,
+   (`tests/settled.js`), and `python3 tools/audio/test_make_sound.py`, which holds the unit's list of clips to its
+   grade's. If the unit has a game that the version before cannot play, or a picture that it lacks,
    `tests/test-mix.js` has to say so in `MIXES`: that version shows it as being written. Then its screens with `fits.js`
    and `overflow.js`, again after any change of a string (a question one word longer takes a row more), and the site
    with `site-checks.js` ([Previewing locally](preview.md)).
