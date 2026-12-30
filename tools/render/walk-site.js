@@ -287,6 +287,8 @@ const LISTEN = () => {
         }
         if (/^Parte 2/.test(at) && !parts.told) { parts.told = 1; await shot('39-made-told'); }
         if (/^Parte 3/.test(at) && !parts.mine) { parts.mine = 1; await shot('40-made-mine'); }
+        /* (the child tells each of these pages: a finger that goes on tapping turns none, tpCourse.hasty) */
+        if (/^Parte 3/.test(at)) await wait(1300);
         if (await visible('link', /Opa!/)) await click('link', /Opa!/); else await upei(p);
       }
       if (!parts.told || !parts.mine || !(await visible('link', /¡Vamos!/))) throw new Error('the made tale was not told, or did not end: ' + Object.keys(parts).join(', '));
