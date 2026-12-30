@@ -262,7 +262,7 @@ this.doneRef = (el) => { this.doneEl = el; };
 componentWillUnmount() { this.gone = true; this.hush(); this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
 /* the rhyme game's naming stops (and its word with it, and the names still to come), when a card is tapped or the
    game is left */
-hush() { this.listN = (this.listN || 0) + 1; if (this.seq && this.seq.stop) this.seq.stop(); }
+hush() { this.sounds = false; this.listN = (this.listN || 0) + 1; if (this.seq && this.seq.stop) this.seq.stop(); }
 /* the phone's Back on the site (App) asks this screen what its close button would do */
 componentDidMount() { this.onBack(); this.autoPlay(); }
 onBack() { const act = this.props.act; if (!act) return; const f = () => this.leave(); f.board = this; act.leave = f; }
@@ -326,6 +326,8 @@ const say = (list, done) => C.listenSeq(this, list.map((x) => ({ key: 'w:' + C.f
 gap: 250,
 onItem: (i, how) => {
 if (this.gone || this.roundId !== id || this.listN !== mine) return;
+/* (a voice is on, or between two of its words; not while a clip is waited for, or a word only stands written) */
+this.sounds = how === 'playing' || how === 'end';
 const k = list[i].k;
 if (how === 'end') { this.setState({ said: false, voiced: false, naming: -1 }); return; }
 const now = this.state;
@@ -336,6 +338,7 @@ written: how === 'written' && k >= 0 && now.written.indexOf(k) < 0 ? now.written
 },
 onEnd: (over) => {
 if (this.gone || this.roundId !== id || this.listN !== mine) return;
+this.sounds = false;
 this.setState({ said: false, voiced: false, naming: -1 });
 if (over && done) done();
 }
@@ -440,10 +443,15 @@ this.setState({ right: true, oops: false, said: false, voiced: false, naming: -1
 /* both words heard again, the cue then the word found; the next round once they have been (1.6 s at least) */
 if (!quiet) this.hear(id, R.cue, null, R.right);
 const both = !quiet && S && S.has && S.ms && S.has(key(R.cue)) && S.has(key(R.right)) ? S.ms(key(R.cue)) + 250 + S.ms(key(R.right)) + 400 : 0;
-this.timers.push(setTimeout(() => {
+/* (a pair whose clips came late is not cut: the next round comes once it has been said; one still on its way then is
+   let go) */
+const on = () => {
+if (this.sounds) { this.timers.push(setTimeout(on, 200)); return; }
+this.hush();
 if (r + 1 < n) this.setState({ r: r + 1, wrong: [], right: false, said: false, voiced: false, oops: false, naming: -1, written: [] });
 else this.setState({ finished: true, right: false, said: false, voiced: false, oops: false, naming: -1 });
-}, Math.max(1600, both)));
+};
+this.timers.push(setTimeout(on, Math.max(1600, both)));
 } else {
 this.beep('wrong');
 C.say(C.VOICE.again);

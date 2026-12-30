@@ -18,9 +18,10 @@
      one.
    - «Ejapo peteĩ mombe'u» (Make): every story of the four choices (144) is told in the words tp-grades.js has for it,
      each line said, in its order; a choice can be changed, but for ever by a hand that goes on over the cards: 4
-     seconds after the first one the tale goes on with the last; then the child tells it, with the words put away and
-     the pictures of what was chosen as clues; nobody in the picture stands on another, or out of it; the star is won
-     once, and another story keeps it.
+     seconds after the first one the tale goes on with the last; a line whose clip came late is said to its end before
+     the next question; then the child tells it, with the words put away and the pictures of what was chosen as clues,
+     and a finger that goes on over «Upéi» turns no page unseen; nobody in the picture stands on another, or out of it;
+     the star is won once, and another story keeps it.
    - The order game deals a tale's pages as it does a story's (tests/test-ear.js plays it by ear).
    - A phone with an older copy of the scenes or of the map (tpCourse.fits, knows): every night fits this version's
      boards; beside copies from before the legends, which say nothing of what they know, 3.º grado's unit 5 does not
@@ -29,7 +30,7 @@
    hears the screen read (below).
    Usage: node tests/test-tales.js */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
-const { C, S, CLIP, open, pass, run, hand, reader, hush, said, ended, page, load, deaf, E, TRACKS } = require('./child.js');
+const { C, S, CLIP, open, pass, run, hand, reader, hush, said, ended, page, load, deaf, comes, E, TRACKS } = require('./child.js');
 const DRAWN = load('Scene', '{ SCENES, PLACES, TIMES }');
 const TABLES = load('Make', '{ HEROES, THINGS, PLACES, HOURS }');
 const problems = [];
@@ -478,6 +479,70 @@ const choose = (b, k) => { let v = pass(b, 1300); for (let i = 0; i < 4; i++) { 
     if (!v.telling) bad(where, 'does not come to its tale');
     b.close();
   });
+}
+{
+  /* the grade's voice file comes a moment after a card was chosen, at any of fifteen moments: its line is said to its
+     end, or not at all, and never once the next question stands there, which is then said, once. (A clip that a timer
+     stops is heard here: child.js hears only one that begins over another) */
+  const m = C.makeOf(makes[0]), set = global.setTimeout, stop = S.stop, cut = [];
+  let timer = false;
+  global.setTimeout = (fn, ms) => set(() => { timer = true; fn(); timer = false; }, ms);
+  S.stop = () => { if (timer && S.at() >= 0 && S.over() < 0) cut.push(said[said.length - 1] + ' after ' + S.at() + ' ms'); stop(); };
+  const past = open('Make', makes[0], 'L2', { game: 'make' });
+  pass(past, 3000); past.close();
+  for (let wait = 200; wait < 4600; wait += 300) {
+    const b = open('Make', makes[0], 'L2', { game: 'make', late: true }), where = 'the story to make, its voice in ' + wait + ' ms after a choice', [k, next] = C.MAKE;
+    let v = pass(b, 1300), under = false;
+    hand(1000); v.options[0].pick(); v = b.draw();
+    const own = m[k].filter((o) => o.id === b.c.state.pick[k])[0].key;
+    for (let ms = 0; ms < 8500; ms += 100) {
+      if (ms === wait) comes();
+      const n = said.length, was = b.c.state;
+      run(100); if (b.c.state !== was) v = b.draw();
+      under = under || (b.c.state.i > 0 && said.slice(n).indexOf(own) >= 0);
+    }
+    if (under || said.join() !== (said[0] === own ? [own] : []).concat(m.ask[next].key).join()) bad(where, 'says ' + list(said) + (under ? ', what was chosen under the next question' : ''));
+    if (cut.length) bad(where, 'a timer silences ' + list(cut.splice(0)));
+    b.close();
+  }
+  global.setTimeout = set; S.stop = stop;
+}
+{
+  /* a page whose telling something breaks off every time: asked for again once, it holds nobody any longer */
+  const b = open('Make', makes[0], 'L2', { game: 'make' }), where = 'a page of the story to make whose telling breaks off twice';
+  let v = choose(b);
+  const broken = () => { for (let i = 0; i < 100 && S.at() < 100; i++) { run(20); v = b.draw(); } const was = S.at(); S.stop(); v = pass(b, 1000); return was >= 100 && S.at() < 0; };
+  if (!broken() || v.waits !== 'true') bad(where, 'counts as heard the first time');
+  hand(1000); v.forward(E);
+  if (!broken() || v.waits !== 'false' || !/^tp-nudge/.test(v.nudge)) bad(where, '«Upéi» waits: ' + v.waits + ', ' + v.nudge);
+  hand(1000); v.forward(E); v = b.draw(); if (b.c.state.p !== 1) bad(where, 'the next page does not come');
+  b.close();
+}
+{
+  /* a finger that goes on over «Upéi», on a night whose star is won: it turns no page unseen, neither one told nor one
+     the child tells (each stands 4 s before it, the end card comes last); and one that rests turns each at once */
+  const won = { game: 'make', done: { [makes[0].id]: { meet: 1, say: 1, make: 1 } } }, pages = C.madeTale(C.makeOf(makes[0]), Object.fromEntries(C.MAKE.map((k) => [k, C.makeOf(makes[0])[k][0].id]))).length;
+  [[300, 3600, 5000], [450, 3600, 5000], [1500, 0, 1600]].forEach(([every, least, most]) => {
+    const b = open('Make', makes[0], 'L2', won), where = 'the story to make, «Upéi» every ' + every + ' ms on a later evening', stood = [];
+    let v = choose(b), at = v.dotsAria, since = 0;
+    for (let ms = 0; ms < 60000 && !v.finished; ms += every) {
+      run(every); v = b.draw(); since += every;
+      hand(0, 9); v.forward(E); v = b.draw();
+      if (v.dotsAria !== at) { stood.push(since); at = v.dotsAria; since = 0; }
+    }
+    if (stood.length !== 2 * pages || stood.slice(1).some((ms) => ms < least || ms > most)) bad(where, 'its ' + 2 * pages + ' pages stand ' + stood.join(', ') + ' ms');
+    b.close();
+  });
+}
+{
+  /* to a screen reader the place just filled is the one asked about, not one to go back to */
+  const b = open('Make', makes[0], 'L2', { game: 'make' }), where = 'the story to make';
+  let v = pass(b, 1300);
+  hand(1000); v.options[0].pick(); v = b.draw();
+  if (!/\. La pregunta de ahora$/.test(v.parts[0].aria) || v.parts[0].off !== 'true') bad(where, 'the place just filled is called «' + v.parts[0].aria + '»');
+  v = pass(b, 2600);
+  if (!/\. Cambiarlo$/.test(v.parts[0].aria) || v.parts[0].off !== 'false') bad(where, 'the place to go back to is called «' + v.parts[0].aria + '»');
+  b.close();
 }
 {
   /* «Upéi» every 0.3 s: each page told is heard to its end all the same, once; the end card says what the app knows */

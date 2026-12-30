@@ -254,7 +254,9 @@ this.earRef = (el) => { this.earEl = el; };
    end (star: did this tale win it?) */
 anew() { return { part: 'make', i: 0, pick: {}, p: 0, said: false, voiced: false, act: '', peek: false, nudge: '', star: false, bump: 0, bumped: '' }; }
 componentWillUnmount() { this.gone = true; this.hush(); this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
-hush() { if (this.seq && this.seq.stop) this.seq.stop(); }
+/* (sounds: a voice is on, or between two of the lines it says; not while a clip is waited for, or a line only stands
+   written) */
+hush() { this.sounds = false; if (this.seq && this.seq.stop) this.seq.stop(); }
 /* the phone's Back on the site (App) asks this screen what its close button would do */
 componentDidMount() { this.held = this.roundId; this.onBack(); this.autoPlay(); }
 onBack() { const act = this.props.act; if (!act) return; const f = () => this.leave(); f.board = this; act.leave = f; }
@@ -296,12 +298,13 @@ if (this.spoken === id && this.roundId === id && this.heardIn !== id && !this.go
 }
 /* A child who touches nothing for a while (tpCourse.idle) hears the question again and its speaker bounces; the second
    time the cards bounce too, one after another (at once for a question to read). On a page told, «Upéi» bounces; one
-   whose reading was cut short is read again. None while the child tells the tale: nobody touches anything then. */
+   whose reading was cut short is read again. None while the child tells the tale: nobody touches anything then (each of
+   its pages is new to C.hasty all the same). */
 help(id) {
 const C = window.tpCourse;
 const part = this.state.part;
-if (C.idle) C.idle(this, part === 'make' || part === 'told' ? id : '', (n) => {
-if (this.roundId !== id || this.state.part !== part || this.state.act) return;
+if (C.idle) C.idle(this, id, (n) => {
+if (this.roundId !== id || this.state.part !== part || part === 'mine' || this.state.act) return;
 this.setState({ help: n, helped: id });
 if ((part === 'make' || this.waits) && this.listenNow) this.listenNow();
 });
@@ -377,8 +380,15 @@ this.heardIn = id;
 if (!C.listenSeq) return;
 C.listenSeq(this, items.map((x) => ({ key: x.key, gn: x.gn })), {
 gap: 220,
-onItem: (i, how) => { if (!this.gone && this.roundId === id) this.setState({ said: how !== 'end', voiced: how === 'playing' }); },
-onEnd: (over) => { if (this.gone || this.roundId !== id) return; this.setState({ said: false, voiced: false }); if (over && done) done(); }
+onItem: (i, how) => { this.sounds = how === 'playing' || how === 'end'; if (!this.gone && this.roundId === id) this.setState({ said: how !== 'end', voiced: how === 'playing' }); },
+/* (what was cut short twice counts as heard: a voice that something breaks off every time holds nobody at a page) */
+onEnd: (over) => {
+this.sounds = false;
+if (this.gone || this.roundId !== id) return;
+this.setState({ said: false, voiced: false });
+if (done && (over || this.cut === id)) done();
+else if (!over) this.cut = id;
+}
 });
 };
 /* the first time a tale is told «Upéi» waits for its page (see above) */
@@ -414,7 +424,9 @@ const row = list.length > 3;
 const deal = 'tp-deal-' + (st.i % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2,1) ';
 /* a choice: said, shown in the picture, and then, once it has had the time to be said (whatever becomes of its clip:
    a page put aside cuts it), the next question (one of those still open, if a choice was changed); the tale once the
-   four are there */
+   four are there. A line that is still being said by then (its clip came late, or the speaker was asked for it again)
+   is not cut: the game goes on after it. One whose clip has not come yet is let go: it would be said under the next
+   question. */
 const choose = (o) => {
 /* (the card just chosen, tapped again while its line is said, changes nothing: the line ends and the tale goes on; nor
    does a finger that goes on from the question before: C.hasty. Another card, while the line is said, is chosen in its
@@ -430,6 +442,8 @@ const turn = ++this.turns;
 this.setState({ pick, act: k, said: false, voiced: false });
 const on = () => {
 if (this.gone || this.turns !== turn) return;
+if (this.sounds) { this.timers.push(setTimeout(on, 200)); return; }
+this.hush();
 const open = KEYS.map((x, j) => j).filter((j) => !pick[KEYS[j]]);
 if (open.length) this.setState({ i: open[0], act: '', said: false, voiced: false });
 else this.setState({ part: 'told', p: 0, act: '', said: false, voiced: false, peek: false, nudge: '' });
@@ -456,7 +470,7 @@ const o = chosen(x), w = C.whOf ? C.whOf(s, x) : { gn: '', es: '', pic: C.pic(''
 return {
 word: w.gn, size: (C.sized || ((px) => px + 'px'))(C.chars(w.gn).length > 7 ? 12 : 14, 72, w.gn), pic: o ? o.pic : w.pic, now, line: o || now ? 'solid' : 'dashed', o: o || now ? 1 : 0.65, bg: o ? '#B8F0E0' : '#FFFFFF',
 anim: o && st.act === x ? 'tp-pop 420ms ease-out' : 'none',
-aria: w.es + (o ? ' ' + o.es + '. Cambiarlo' : now ? ' (la pregunta de ahora)' : ''), off: o && !now ? 'false' : 'true',
+aria: w.es + (o ? ' ' + o.es + (now ? '. La pregunta de ahora' : '. Cambiarlo') : now ? ' (la pregunta de ahora)' : ''), off: o && !now ? 'false' : 'true',
 go: () => { if (o && !now && this.state.part === 'make' && calm()) to({ i: j }); }
 };
 });
@@ -513,6 +527,8 @@ if (finished) { if (act) { e.preventDefault(); act.finish('make'); } return; }
 e.preventDefault();
 calm();
 if (waits) { if (!this.seq) listen(); return; }
+/* (a finger that goes on from the page before turns none unseen, neither one told nor one the child tells: C.hasty) */
+if (C.hasty && C.hasty(this)) return;
 if (!last) to({ p: p + 1 });
 else if (told) to({ part: 'mine', p: 0 });
 else to({ part: 'end', star: fresh });

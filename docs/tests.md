@@ -471,8 +471,10 @@ card alone, and looking at the page first is no miss. Beside older copies of the
 nothing of the legends, unit 5's tales, map and reasons are the only ones that do not fit (`tpCourse.fits`). Each of the
 144 stories a child can make is told in the words the lesson has for it, with nobody in its picture on top of another or
 out of it, and the star is won once, however many stories are made; a hand that never stops choosing comes to the end of
-its story too. Then a child in a hurry, one who keeps tapping the picture, one who is interrupted, and one who moves by
-keys or hears the screen read.
+its story too, a line whose voice came late is said to its end before the next question, a page whose telling breaks off
+twice lets the child go on all the same, and a finger that goes on over «Upéi» turns none of its pages unseen. Then a
+child in a hurry, one who keeps tapping the picture, one who is interrupted, and one who moves by keys or hears the
+screen read.
 
 ```bash
 node tests/test-g3-unit3.js
@@ -701,8 +703,9 @@ small stars count, a finger that goes on tapping the right card, or the last pie
 in a while, evenly or not, in every game and in the big stars: it answers no question by it until that is 4 seconds old,
 while a tap elsewhere does, and its own first one after a rest), how far a finger may slip and still be there, two cards
 struck at once, a deck of pairs whose words do not hold one another, what a screen reader is told of a question that is
-read, and a phone whose clock is put back an hour. With the names of games after it (`node tests/test-games.js pick
-catch`; `check` for the big stars) it plays those alone, which is quicker for who works on one.
+read, a phone whose clock is put back an hour, and a voice file that comes a moment after an answer: the clock cuts no
+line that has begun. With the names of games after it (`node tests/test-games.js pick catch`; `check` for the big stars)
+it plays those alone, which is quicker for who works on one.
 
 ```bash
 node tests/test-heard.js

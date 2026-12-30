@@ -20,6 +20,8 @@
      the crossed speaker is tapped), to a screen reader: what to do, in Spanish, and the text after it by itself, as
      Guarani; once answered, only how it went.
    - The phone's clock put back an hour: every tap is answered all the same.
+   - The grade's voice file comes a moment after an answer, right or wrong, at any of eleven moments: no timer silences
+     a line that has begun, and no voice begins over another.
    - A finger that goes on tapping the card that was right, quickly or once in a while, in every game that asks one
      question after another, the big stars and the tales' games too, and on the last piece of a word, a sentence, a
      story or a recipe put together: none of its taps answers what comes next, though it slip off the card or a little
@@ -720,6 +722,39 @@ if (!ONLY.length) {
   run(1300); K.tell('pointerdown', e); K.tell('click', Object.assign({ detail: 1 }, e));
   check('…and its next tap does', !C.hasty(asks));
   asks.gone = true;
+}
+
+/* ---------- a voice that comes a moment after an answer: no line is cut by the clock (child.js hears a voice that
+   begins over another, not one that a timer stops) ---------- */
+{
+  let timer = false, tried = 0;
+  const cut = [], set = global.setTimeout, stop = S.stop, had = { has: S.has, pending: S.pending, coming: S.coming };
+  global.setTimeout = (fn, ms) => set(() => { const was = timer; timer = true; fn(); timer = was; }, ms);
+  S.stop = () => { if (timer && S.at() >= 0 && S.over() < 0) cut.push(said[said.length - 1] + ' after ' + S.at() + ' ms'); stop(); };
+  Object.keys(PLAYERS).filter(on).forEach((g) => {
+    const s = NIGHTS.filter((x) => K.games(x, 'L2').indexOf(g) >= 0).pop();
+    if (!s) return;
+    const first = open(SCREEN(g), s, 'L2', { game: g });
+    pass(first, 3000); first.close();
+    ['right', 'wrong'].forEach((how) => {
+      for (let wait = 200; wait < 4600; wait += 400) {
+        /* (the question is heard; then the file goes, and is back so long after the answer) */
+        const b = open(SCREEN(g), s, 'L2', { game: g }), P = PLAYERS[g](s);
+        let v = pass(b, 4000), away = true;
+        const tap = how === 'right' ? P.right(v, b)[0] : P.wrong(v, b);
+        S.has = (k) => (away && !/^u:/.test(k) ? false : had.has(k)); S.pending = () => away; S.coming = (k) => away && !/^u:/.test(k);
+        if (tap) {
+          hand(1000); cut.length = K.cuts.length = 0; tap(); v = b.draw(); tried++;
+          for (let ms = 0; ms < 9000; ms += 100) { if (ms === wait) away = false; const was = b.c.state; run(100); if (b.c.state !== was) v = b.draw(); }
+          check(g + ' on ' + s.id + ': its voice comes ' + wait + ' ms after a ' + how + ' answer, and nothing is cut', !cut.length && !K.cuts.length, cut.concat(K.cuts));
+        }
+        Object.assign(S, had);
+        b.close();
+      }
+    });
+  });
+  global.setTimeout = set; S.stop = stop;
+  if (!ONLY.length) check('a late voice was tried in every game with rounds', tried > 300, tried);
 }
 
 const missing = Object.keys(C.GAMES).filter((g) => !played[g] && ['meet', 'say', 'story', 'song', 'twister', 'tale', 'wh', 'make'].indexOf(g) < 0);
