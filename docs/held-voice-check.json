@@ -898,6 +898,7 @@
    "files": [
     "tp-sound-g1.js",
     "tp-sound-g2.js",
+    "tp-sound-g3.js",
     "tp-sound-pre.js"
    ],
    "sha1": "9bdd776b3a",
@@ -1569,7 +1570,8 @@
    "es": "venado",
    "page_note": "toma nueva, recortada de la frase «mborevi ha guasu» (la de antes está debajo)",
    "files": [
-    "tp-sound-g2.js"
+    "tp-sound-g2.js",
+    "tp-sound-g3.js"
    ],
    "sha1": "fa69d44c30",
    "ms": 738,
@@ -1628,7 +1630,8 @@
    "es": "chipa",
    "page_note": "toma nueva, recortada de la frase «peteĩ chipa» (la de antes está debajo)",
    "files": [
-    "tp-sound-g2.js"
+    "tp-sound-g2.js",
+    "tp-sound-g3.js"
    ],
    "sha1": "939a1d4054",
    "ms": 690,

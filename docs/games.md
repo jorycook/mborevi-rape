@@ -3,11 +3,11 @@
 Each night has three games: first «Ehecha ha ehendu» to meet the night's words, then two that change from night to
 night. Each unit ends with its big star, a quiz.
 
-![Ten of the games: the floating stars, the pairs, the syllables, the song, the house at night, a tale of the child's own, the fireflies and their jars, the hours of the day, why an animal does something, and the great rhea of stars](screens/games.png)
+![Ten of the games: the floating stars, the syllables, the song, the house at night, a tale of the child's own, the fireflies and their jars, the hours of the day, the great rhea of stars, the windows of «Mávapa?», where who cannot be meant goes to sleep, and a riddle with what it meant](screens/games.png)
 
 | Game | What the child does | Ability |
 | --- | --- | --- |
-| Ehecha ha ehendu · *Mirá y escuchá* | meets the night's words, each heard as its card opens; on a night with a text (2.º grado's unit 6), then the whole poem, tongue twister or song on one card, a row for each line, heard line after line; under a thing with a use (3.º grado's unit 1), a row that says what to do with it | Ahendu |
+| Ehecha ha ehendu · *Mirá y escuchá* | meets the night's words, each heard as its card opens; on a night with a text (2.º grado's unit 6, and the last night of 3.º grado's), then the whole poem, tongue twister or song on one card, a row for each line, heard line after line (3.º grado's poem, whose lines have their pictures, then asks who it speaks of: «Mávapa?», a dark window that a tap opens); under a thing with a use (3.º grado's unit 1), a row that says what to do with it | Ahendu |
 | Ehendu ha eiporavo · *Escuchá y elegí* | hears a word and taps its picture, among three in Preescolar and four from 1.º grado on; each word is asked twice | Ahendu |
 | Emoñe'ẽ ha eiporavo · *Leé y elegí* | reads a word and taps its picture, the same way | Amoñe'ẽ |
 | Ejapyhy mbyja · *Atrapá la estrella* | catches the floating star whose picture Mborevi'i names (on reading nights he writes it) | Ahendu, Amoñe'ẽ |
@@ -17,9 +17,9 @@ night. Each unit ends with its big star, a quiz.
 | Mborevi'i he'i · *Mborevi'i dice* | does what Mborevi'i says in a house of two rooms at night: turns the light or the television on or off, in the room where that is still to be done (3.º grado unit 1) | Ahendu |
 | Mbyja joja · *Estrellas iguales* | turns cards over to match each sound (or written word) with its picture | Ahendu, Amoñe'ẽ |
 | Ejapo ñe'ẽ · *Armá la palabra* | builds the word from its syllables | Ahai |
-| Ejapo ñe'ẽjoaju · *Armá la oración* | builds a sentence of the night from its words, with its capital and its full stop, one word too many among them (3.º grado units 1 and 4) | Ahai |
+| Ejapo ñe'ẽjoaju · *Armá la oración* | builds a sentence of the night from its words, with its capital and its full stop, one word too many among them (3.º grado units 1, 4 and 6) | Ahai |
 | Achegety · *Las letras* | the vowels, the nasal vowels and the puso (1.º grado's alphabet unit, its second); in 2.º grado's «Pundie», «Mba'éichapa oñepyrũ?» (how does it begin? k, ch, s; j, h, y) and «Mba'éichapa ojehai?» (how is it written? the word, or the word with its tilde or nasal mark wrong); in 3.º grado's «Pundiekõi ha g̃», which letter is missing: ng, nt or nd | Ahai |
-| Ere Mborevi'i ndive · *Decilo con Mborevi'i* | says the night's lines aloud, in a dialogue with Mborevi'i, the teacher or a friend; in 2.º grado's poem the child's lines hide their last word (its picture and a blank) until the child has said them | Añe'ẽ |
+| Ere Mborevi'i ndive · *Decilo con Mborevi'i* | says the night's lines aloud, in a dialogue with Mborevi'i, the teacher or a friend; in the poems of 2.º and 3.º grado the child's lines hide their last word (its picture and a blank) until the child has said them | Añe'ẽ |
 | Ñe'ẽ opáva peteĩcha · *Palabras que riman* | hears a word (with the voice off, reads it) and taps the picture whose word ends the same; the other words end otherwise, and most begin like the right one (2.º grado unit 6) | Ahendu |
 | Ere pya'e · *Decilo rápido* | says a tongue twister on a beat, slow, fast and faster, its stress groups lit one after another | Añe'ẽ |
 | Ñande purahéi · *Nuestra canción* | says a greeting song in turns with Mborevi'i: his lines spoken, the child's refrain on a beat, then the turns swapped | Añe'ẽ |
@@ -33,7 +33,11 @@ night. Each unit ends with its big star, a quiz.
 | Ko'ẽ guive pyhare peve · *De la mañana a la noche* | hears a sentence of the day («Pyhareve arambosa.») and taps when it is, morning, afternoon or night; the sky over the house turns to that hour (3.º grado unit 4) | Ahendu |
 | Mba'érepa? · *¿Por qué?* | hears what an animal does («Anguja okañy. Mba'érepa?», the mouse hides: why?) and taps the reason among three faces, tired, hungry or afraid; the picture above then shows it: a cat goes by (3.º grado unit 5) | Ahendu |
 | Ñandu Guasu · *El ñandú de estrellas* | hears where a part of the body is («Moõpa oĩ ipepo?») and taps its star in the great rhea of the night sky: the part lights up, and after five the bird wakes; four more light the Southern Cross, which holds its head (3.º grado unit 5) | Ahendu |
-| Mbyja guasu · *La estrella grande* | answers up to five questions drawn from the whole unit; from a grade's second unit on, one of them (two from the third) is about a word of its earlier units (in the alphabet units, up to two are about a letter; in 2.º grado's unit 6, among the questions a rhyme and a question about a line of another night's text; in 3.º grado's unit 1, what a task needs and what comes after a step of the recipe; in its unit 2, who, where, when or what in each of its tales; in its unit 3, the letter that a word lacks; in its unit 4, what comes next in a morning and when something is done; in its unit 5, about its second legend, and about its first or, instead, why an animal does what it does) | Ahendu, Amoñe'ẽ |
+| Mávapa? · *¿Quién es?* | hears what an animal has or does («Oveve.», it flies) and puts out the light of every window whose animal it is not true of, until one is left (3.º grado unit 6) | Ahendu |
+| Maravichu · *Adivinanzas* | hears a riddle clue after clue and taps its answer among six pictures, as soon as the child knows it; then the light opens, and the thing does what the riddle said (3.º grado unit 6) | Ahendu |
+| Ejapo peteĩ maravichu · *Hacé una adivinanza* | hides an animal and tells Mborevi'i something true of it, clue after clue, until he guesses who it is or gives up (3.º grado unit 6) | Añe'ẽ |
+| Ejapo peteĩ ñe'ẽpoty · *Hacé una poesía* | makes a poem: who it is about, and two of its four lines, each done on the stage as it is chosen; hears it whole, then says it over the same pictures (3.º grado unit 6) | Añe'ẽ |
+| Mbyja guasu · *La estrella grande* | answers up to five questions drawn from the whole unit; from a grade's second unit on, one of them (two from the third) is about a word of its earlier units (in the alphabet units, up to two are about a letter; in 2.º grado's unit 6, among the questions a rhyme and a question about a line of another night's text; in 3.º grado's unit 1, what a task needs and what comes after a step of the recipe; in its unit 2, who, where, when or what in each of its tales; in its unit 3, the letter that a word lacks; in its unit 4, what comes next in a morning and when something is done; in its unit 5, about its second legend, and about its first or, instead, why an animal does what it does; in its unit 6, whom a clue means, a riddle, and a line of its poem) | Ahendu, Amoñe'ẽ |
 
 ## How the nights are put together
 
@@ -286,6 +290,39 @@ night. Each unit ends with its big star, a quiz.
   che jarýi.»: so my grandmother told me). A tale's end card says what to do with it at home («Cuando veas un mate,
   contá esta leyenda.»). Nobody asks whether a legend is true: «ndaje», *dicen que*, stands in each. God is named once,
   on the page before the last of the first, as those who tell it do, and never in a game or a question.
+- **Riddles and poems** (3.º grado's unit 6, «Ñe'ẽpoty ha maravichu», the last of the grade). Three nights, in which a
+  child first listens and then does it: finds who is meant, guesses and then sets a riddle, hears and then makes a poem.
+  The first: «Mávapa?» (`project/Who.dc.html`) teaches what a description is made of. A house has an animal at each of
+  its six windows, and one of them is meant. What is heard is true of some and not of others («Ndovevéi.», it does not
+  fly), and the child puts out the light of every one that it is not true of, in any order; it yawns, says what is true
+  of itself, and its blind falls. Two or three sentences, and one light is left. The one mistake there is, is to send to
+  sleep somebody who may still be it. Nothing says how many lights must go: a child who waited, or counted, would be
+  told. Three animals at a play, chosen so that no order of putting them out finds much more than one in five
+  (`C.whoPlan`). What an animal has is said as Guarani says it, by the part alone («Ipepo.», it has wings; «Ndaipepói.»,
+  it has none), and each sentence has a sign that shows the part or the deed and none of the six animals. The second:
+  eight riddles, told as their sources tell them (`docs/g3-unit6-check.json` says where), five at a play, in «Maravichu»
+  (`project/Riddle.dc.html`). Six pictures lie face down until the first clue has been said. The answer counts at any
+  moment, so that a child who knows it at once is right to say so; a picture that no clue so far rules out is no mistake
+  («¡Ya vamos a ver!») and brings the next clue; one that a clue rules out is turned down, and that clue comes back. The
+  dark window shows, when it is asked for or after a miss, what the clue says, word for word: a lady who comes into a
+  bedroom. Once the riddle is solved the window opens and tells it again with what it meant: the chipa that goes into
+  the oven pale and comes out golden. How many clues there are is not told either: a child who knew it, and had heard
+  the answers before, would find two riddles in three without listening. Of twenty deals the game keeps the one in which
+  the habits of a child who does not listen, the picture seen most, or least, or not yet, or always an animal, find the
+  fewest answers (`C.riddlePlan`). Then the child sets one, in a game of its own (`project/Mine.dc.html`): an animal
+  runs behind a bush, and the child tells Mborevi'i something true of it, chosen among two or three sentences that are
+  read aloud. Something false is no mistake: the animal looks out, says «Nahániri!» and what is true. He guesses wrong
+  at least once, or gives up («Ndaikuaái.») and falls over laughing: a riddle found at once is no riddle, and a child
+  who has set one wants to win. At the end the riddle is written on a paper with its answer under a flap, one that has a
+  single answer among the six, to be asked at home. The third: a poem of four lines, ours, each a comparison made the
+  way Guarani makes it, with the ending that means «like» («Yvytúicha oñani», it runs like the wind). It does not say
+  whom it speaks of; once all four lines have been heard a dark window asks, «Mávapa?», and a tap opens it: the great
+  rhea of the sky. The child says it with Mborevi'i, the last word of a line hidden, and then makes another
+  (`project/Verse.dc.html`): who it is about, and two lines, each chosen among three. Every line is done as it is
+  chosen, by whoever the poem is about beside whoever does it like that, the tortoise beside the toad that swells. The
+  two last lines are given, and end alike; where the child's two do so too, that is shown, and never asked for.
+  Twenty-seven poems can be made. The family's page of the unit has the eight riddles with their answers apart, to be
+  asked at the table, and some lines of a poem of 1870, «Che luséro Aguai'y», with the name of who wrote it.
 - **For a child who does not read yet** every line of a talk in the speaking game has its picture, their own above it
   and Mborevi'i's in his speech bubble (`pic` on the line, in `project/tp-grades.js`); the first time in a game that it
   is their turn he says so («Ndeháma!», as the microphone bounces); and a tap on a big picture says its word, line or
@@ -395,14 +432,16 @@ night. Each unit ends with its big star, a quiz.
 - **«Palabras para practicar»**, a link of that screen: the words of the nights played, the unit and the night last
   played first (by when their words were last asked), each thing with what it is used for, and the nights' dialogues
   whole («Entre los dos»), each line with whose it is («Vos, de maestra o maestro», «La niña o el niño»), so that the
-  two can say them at home. All have their meaning and a button that plays the clip (a word still waiting for approval
-  says «sin voz todavía», and so does each of a grade whose voice file failed, under a note that says why); then come
-  four tips on saying them (the y, the nasal mark on a vowel or on the g, the puso, the j and the h). «Ver sus
-  palabras», beside each unit of the list that is written, opens the same screen on that unit alone, played or not, all
-  its nights from the first, and says how many of its words have no voice yet: for who prepares a class, or tonight at
-  home. Under the unit's title stand the points of the MEC's program it covers («Del programa del MEC: …», `mec` in
-  `project/tp-grades.js`), where they are on record in [MEC.md](../MEC.md). On a computer «Imprimir» puts the list on
-  paper, whole and in two columns, without the buttons.
+  two can say them at home. A unit's riddles are there too, each whole and with its number, to be asked at the table,
+  their answers apart at the unit's end («Las respuestas», by the same numbers); and after 3.º grado's unit 6, to be
+  read aloud, four lines of a poem of 1870 with the name of who wrote it, which has no voice. All have their meaning and
+  a button that plays the clip (a word still waiting for approval says «sin voz todavía», and so does each of a grade
+  whose voice file failed, under a note that says why); then come four tips on saying them (the y, the nasal mark on a
+  vowel or on the g, the puso, the j and the h). «Ver sus palabras», beside each unit of the list that is written, opens
+  the same screen on that unit alone, played or not, all its nights from the first, and says how many of its words have
+  no voice yet: for who prepares a class, or tonight at home. Under the unit's title stand the points of the MEC's
+  program it covers («Del programa del MEC: …», `mec` in `project/tp-grades.js`), where they are on record in
+  [MEC.md](../MEC.md). On a computer «Imprimir» puts the list on paper, whole and in two columns, without the buttons.
 - **A unit opened by a grown-up.** A tap on a unit of their list that is written opens it on the path, lit or not and
   whatever its turn: the one the class is on this week, say. All its nights and its big star are then open, in any
   order, and what is played there counts as always. It stays open, night after night and the next time the app opens
@@ -418,16 +457,17 @@ night. Each unit ends with its big star, a quiz.
 - **With the voice off** the path shows «Voz apagada», a second handle of the same press-and-hold (a ring of its own
   fills around it; a tap says to hold it), which opens the grown-ups' screen at the voice's switch, and tonight's words
   show no speaker. In the night's first game, the listening games (Pick with its place, task and rhyme games, «Mborevi'i
-  he'i», the catch, ¿sí o no?, the pairs, the fireflies, the day, the reasons and the rhea of stars), the stories (the
-  sky's, the tales with their questions, the child's own), the big star and the letter game played by ear, the listen
-  buttons' speaker is crossed out: a tap shows the word written, for a grown-up to say (a story's page, the house's
-  order, the sentence of the day, what an animal does in «Mba'érepa?», the question of the rhea of stars and those of
-  the tale's map and of the child's own story are written already, for a grown-up to read aloud, or for a child who
-  can). The speaking, building and order games, and the letter game for a child who reads, hide theirs: the speaking
-  game's line is written, the order game writes each page as its card goes in, and a word written before it is built or
-  answered would give the answer away. Where nothing can be kept (below), the same handle on the path says «No se guarda
-  lo jugado» and opens that screen at «Lo jugado»; when both are so it says both things, and opens it at the voice's
-  switch.
+  he'i», the catch, ¿sí o no?, the pairs, the fireflies, the day, the reasons, the rhea of stars, who it is and the
+  riddles), the stories (the sky's, the tales with their questions, the child's own), the riddle and the poem a child
+  makes, the big star and the letter game played by ear, the listen buttons' speaker is crossed out: a tap shows the
+  word written, for a grown-up to say (a story's page, the house's order, the sentence of the day, what an animal does
+  in «Mba'érepa?», the question of the rhea of stars, what is said of whoever is meant, a riddle's clues, the sentences
+  to tell Mborevi'i, and the questions of the tale's map and of the child's own story and poem are written already, for
+  a grown-up to read aloud, or for a child who can). The speaking, building and order games, and the letter game for a
+  child who reads, hide theirs: the speaking game's line is written, the order game writes each page as its card goes
+  in, and a word written before it is built or answered would give the answer away. Where nothing can be kept (below),
+  the same handle on the path says «No se guarda lo jugado» and opens that screen at «Lo jugado»; when both are so it
+  says both things, and opens it at the voice's switch.
 - **Several children on one phone.** Sisters, brothers and cousins can each have a path of their own, so that their
   nights and stars do not mix. A child is an animal picked for them, one of nine the app has had from its first version
   on (`C.PLAYERS` in `project/tp-course.js`): no name, nothing to type or to read. A grown-up adds them in «Para

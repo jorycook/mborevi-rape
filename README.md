@@ -29,9 +29,9 @@ picture and its voice; the other two change from night to night. Three nights ma
 star, a quiz of up to five questions. A wrong answer costs nothing: Mborevi'i says the word again, and after two misses
 the right picture glows. From a grade's second night on, a night opens with a few words of the nights before.
 
-![Ten of the games: the floating stars, the pairs, the syllables, the song, the house at night, a tale of the child's own, the fireflies and their jars, the hours of the day, why an animal does something, and the great rhea of stars](docs/screens/games.png)
+![Ten of the games: the floating stars, the syllables, the song, the house at night, a tale of the child's own, the fireflies and their jars, the hours of the day, the great rhea of stars, the windows of «Mávapa?», where who cannot be meant goes to sleep, and a riddle with what it meant](docs/screens/games.png)
 
-The 26 games, the ability each one trains and how a night is put together are in [docs/games.md](docs/games.md).
+The 30 games, the ability each one trains and how a night is put together are in [docs/games.md](docs/games.md).
 
 ## What is written
 
@@ -40,10 +40,10 @@ The 26 games, the ability each one trains and how a night is put together are in
 | Preescolar | 6 | All written, all played by ear |
 | 1.º grado | 8 | All written |
 | 2.º grado | 6 | All written |
-| 3.º grado | 6 | Five written: «Mba'éichapa ojeporu?», how to use things; «Mombe'u», tales; «Pundiekõi ha g̃», the double letters; «Ára ha ára», a child's day; and «Mombe'upy», legends; the last is outlined |
+| 3.º grado | 6 | All written |
 | 4.º–9.º grado | 5–6 each | Outlined: titles, what the MEC's program asks and what the app will do with it |
 
-Mborevi'i's voice is synthetic: 450 clips, each checked by speech recognition. Five more wait for a person who approves
+Mborevi'i's voice is synthetic: 508 clips, each checked by speech recognition. Six more wait for a person who approves
 them ([docs/voice.md](docs/voice.md)).
 
 **Who has checked the Guarani: programs, not people.** It was drafted and checked by artificial intelligence working
@@ -111,6 +111,11 @@ node tests/all.js
   Galeano Olivera (the legends of the yerba mate and of the stars, the Moon's children); and Germano Bruno Afonso, who
   wrote down what Guarani people of Brazil tell of the great rhea in the sky. Their texts are not in the repository: the
   records quote single sentences.
+- **Riddles and poems:** the eight riddles of 3.º grado's unit 6 are quoted as they are told. Five of them were told in
+  Paraguay before 1911 (Robert Lehmann-Nitsche, «Adivinanzas rioplatenses», Buenos Aires, 1911); for the others
+  [MEC.md](MEC.md) says where each was read, and that the moon's was found only where Domingo Aguilera tells it. The
+  poem that the child says there is the app's own; the four lines for the family, the refrain of «Che luséro Aguai'y»,
+  are by Juan Manuel Ávalos (1870).
 - **React** 18.3.1 by Meta is included in `runtime/vendor/` under the MIT licence, which is in `LICENSE-react.txt` next
   to it. The runtime that plays the boards (`runtime/dc.js`) is this project's own code.
 - **Fonts** (`runtime/fonts/`), all under the SIL Open Font License 1.1, whose texts are next to them: Andika by SIL

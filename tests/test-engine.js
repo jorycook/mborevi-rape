@@ -556,17 +556,18 @@ nights.forEach((s) => {
 }
 
 /* ---------- the games of the songs, rhymes and tongue twisters (2.º grado unit 6), of the instructions, the tales, the
-   letters of two, the day and the legends (3.º grado units 1 to 5): each has its screen and its ability (the rhyme game
+   letters of two, the day, the legends and the riddles (3.º grado): each has its screen and its ability (the rhyme game
    and what a task needs, modes of Pick, listen, as do the house at night, the recipe in order, a mode of Order, who,
-   where and when, the fireflies, the day, the rhea in the sky and why; the tongue twister and the song, modes of Say,
-   speak, and so does the story a child makes, which is told aloud: nobody writes in it; the sentence, a mode of Build,
-   writes; a tale is read), its screen's back button leads to tonight's games, and a record keeps them as it keeps every
-   game it knows ---------- */
+   where and when, the fireflies, the day, the rhea in the sky, why, who it is and the riddles; the tongue twister and
+   the song, modes of Say, speak, and so do the story, the riddle and the poem a child makes, which are told aloud:
+   nobody writes in them; the sentence, a mode of Build, writes; a tale is read), its screen's back button leads to
+   tonight's games, and a record keeps them as it keeps every game it knows ---------- */
 {
   const want = { rhyme: ['Pick', 'ahendu'], twister: ['Say', "añe'ẽ"], song: ['Say', "añe'ẽ"],
     use: ['Pick', 'ahendu'], house: ['House', 'ahendu'], steps: ['Order', 'ahendu'], sentence: ['Build', 'ahai'],
     tale: ['Story', "amoñe'ẽ"], wh: ['Map', 'ahendu'], make: ['Make', "añe'ẽ"], jars: ['Jars', 'ahendu'],
-    day: ['Day', 'ahendu'], stars: ['Stars', 'ahendu'], why: ['Why', 'ahendu'] };
+    day: ['Day', 'ahendu'], stars: ['Stars', 'ahendu'], why: ['Why', 'ahendu'],
+    who: ['Who', 'ahendu'], riddle: ['Riddle', 'ahendu'], mine: ['Mine', "añe'ẽ"], verse: ['Verse', "añe'ẽ"] };
   Object.keys(want).forEach((k) => {
     const G = C.GAMES[k] || {};
     if (G.screen !== want[k][0] || G.skill !== want[k][1] || !G.gn || !G.es) problems.push('GAMES.' + k + ' is ' + JSON.stringify(G) + ', not a game of ' + want[k][0] + ' that trains ' + want[k][1]);
@@ -595,12 +596,14 @@ nights.forEach((s) => {
   kept('g3', 3, [{ meet: 1, jars: 1 }, { meet: 1, letters: 1, say: 1 }, { jars: 1, ear: 1 }], 6, 'letters of two');
   kept('g3', 4, [{ meet: 1, steps: 1 }, { day: 1, sentence: 1, eye: 1 }, { meet: 1, sentence: 1, say: 1 }], 7, 'day');
   kept('g3', 5, [{ meet: 1, why: 1 }, { tale: 1, wh: 1, ear: 1 }, { meet: 1, stars: 1, say: 1 }], 7, 'legends');
+  kept('g3', 6, [{ meet: 1, who: 1 }, { riddle: 1, mine: 1, eye: 1 }, { meet: 1, say: 1, verse: 1 }], 7, 'riddles');
 }
 
 /* ---------- a phone loads the voice file of the grade in play only (tpCourse.view asks for it): every clip a written
    night of a grade can ask for that the voice index lists (the index is the same for every grade) is in that grade's
    own file, project/tp-sound-<grade>.js: its words, the other words and the sentences its games deal (the letters', the
-   jars', the day's, those to build, the rhea's questions, what is done and why), its say lines, its text's lines, the
+   jars', the day's, those to build, the rhea's questions, what is done and why, what is said of an animal, the riddles,
+   the child's own poem, what a game says of its own: C.LINES), its say lines, its text's lines, the
    words of its rhymes and of its rhyme bank, its big star's questions about a line, its story's pages, what a game says
    as its last scene ends. Else a word the games count as heard (a listening game is dealt it) would never sound on that
    phone. Mborevi'i's own lines are in the shared file, tp-sound-ui.js ---------- */
@@ -617,6 +620,10 @@ nights.forEach((s) => {
       const n = s.data, t = n.text || {};
       (n.words || []).forEach((w) => ask(W(w.gn), s.id + ', a word'));
       [].concat(n.more || [], (n.jars || {}).more || [], n.day || [], n.sentences || [], n.stars || [], ...(n.whys || []).map((x) => [x, x.said])).forEach((w) => ask(W(w.gn), s.id + ', in one of its games'));
+      /* (whoever is meant, what is said of each, the riddles, the child's own, the poem's, and the games' own lines) */
+      const who = C.whoOf(s) || { list: [], says: [] }, mine = C.mineOf(s), verse = C.verseOf(s), played = new Set([].concat(...['L1', 'L2', 'BI'].map((t) => C.gamesFor(s, t))));
+      [].concat(who.list, who.says, mine ? mine.list.map((w) => C.mineAsk(w)).concat(mine.list, mine.says) : [], ...C.riddlesOf(s).map((r) => r.lines.concat(r.word)),
+        verse ? Object.values(verse.ask).concat(verse.who, verse.a, verse.b, verse.end) : [], ...Object.keys(C.LINES).filter((g) => played.has(g)).map((g) => Object.values(C.LINES[g]))).forEach((x) => ask(x.key, s.id + ', in one of its games'));
       Object.keys(C.GAME_END).forEach((k) => { if (['L1', 'L2', 'BI'].some((t) => C.gamesFor(s, t).includes(k))) [C.GAME_END[k].first, C.GAME_END[k]].filter(Boolean).forEach((x) => ask(W(x.gn), s.id + ', the end of a game')); });
       (n.say || []).forEach((l) => ask(W(l.gn), s.id + ', a line to say'));
       (t.lines || []).forEach((l) => ask(W(l.gn), s.id + ', a line of its text'));
@@ -967,14 +974,16 @@ C.sessions('g2').filter((s) => s.kind === 'night' && s.ready).forEach((s) => {
   const sample = (x) => { window.__tpSample = x; const v = C.sampleOf(); delete window.__tpSample; return v; };
   [{ id: 'g2u06n1', game: 'twister', track: 'L1' }, { id: 'g2u06n2', game: 'rhyme', track: 'L2' }, { id: 'g2u06n3', game: 'catch', track: 'L1' },
     { id: 'g3u01n1', game: 'house', track: 'L2' }, { id: 'g3u01n3', game: 'order', track: 'L2' }, { id: 'g3u03n2', game: 'jars', track: 'L2' },
-    { id: 'g3u04n1', game: 'day', track: 'BI' }, { id: 'g3u05n1', game: 'stars', track: 'L2' }, { id: 'g3u05n2', game: 'why', track: 'L1' }].forEach((x) => {
+    { id: 'g3u04n1', game: 'day', track: 'BI' }, { id: 'g3u05n1', game: 'stars', track: 'L2' }, { id: 'g3u05n2', game: 'why', track: 'L1' },
+    { id: 'g3u06n1', game: 'riddle', track: 'L2' }, { id: 'g3u06n2', game: 'verse', track: 'L1' }, { id: 'g3u06n3', game: 'who', track: 'BI' }].forEach((x) => {
     if (sample(x)) problems.push('tpCourse.sampleOf opens ' + x.game + ' on ' + x.id + ' (' + x.track + '), a night that does not play it there');
   });
   [{ id: 'g2u06n2', game: 'twister', track: 'L1' }, { id: 'g2u06n3', game: 'catch', track: 'L2' }, { id: 'g2u06n3', game: 'pairs', track: 'L1' },
     { id: 'g3u01n1', game: 'use', track: 'BI' }, { id: 'g3u01n2', game: 'house', track: 'L1' }, { id: 'g3u01n3', game: 'sentence', track: 'L2' },
     { id: 'g3u03n1', game: 'jars', track: 'L1' }, { id: 'g3u03n2', game: 'letters', track: 'L2' }, { id: 'g3u04n1', game: 'steps', track: 'L2' },
     { id: 'g3u04n2', game: 'day', track: 'BI' }, { id: 'g3u05n1', game: 'why', track: 'BI' }, { id: 'g3u05n2', game: 'wh', track: 'L1' },
-    { id: 'g3u05n3', game: 'stars', track: 'L2' }].forEach((x) => {
+    { id: 'g3u05n3', game: 'stars', track: 'L2' }, { id: 'g3u06n1', game: 'who', track: 'BI' }, { id: 'g3u06n2', game: 'riddle', track: 'L1' },
+    { id: 'g3u06n2', game: 'mine', track: 'L2' }, { id: 'g3u06n3', game: 'verse', track: 'BI' }].forEach((x) => {
     const v = sample(x);
     if (!v || v.game !== x.game || v.step.id !== x.id) problems.push('tpCourse.sampleOf does not open ' + x.game + ' on ' + x.id + ' (' + x.track + ')');
   });
@@ -983,7 +992,9 @@ C.sessions('g2').filter((s) => s.kind === 'night' && s.ready).forEach((s) => {
     ['{"id":"g2u06n1","game":"rhyme","track":"L2"}', 'Pick', 0], ['{"id":"g2u06n1","track":"L2"}', 'Meet', 0], ['{"id":"g2u06c","track":"L2"}', 'Check', 0],
     ['{"id":"g3u01n2","game":"house","track":"L2"}', 'Order', 1], ['{"id":"g3u01n3","game":"steps","track":"L1"}', 'Order', 0], ['{"id":"g3u01n3","game":"sentence","track":"L2"}', 'Build', 0],
     ['{"id":"g3u03n2","game":"letters","track":"L2"}', 'Jars', 1], ['{"id":"g3u03n3","game":"jars","track":"BI"}', 'Jars', 0], ['{"id":"g3u04n2","game":"day","track":"L1"}', 'Day', 0],
-    ['{"id":"g3u05n1","game":"why","track":"L2"}', 'Stars', 1], ['{"id":"g3u05n1","game":"why","track":"L1"}', 'Why', 0], ['{"id":"g3u05n3","game":"stars","track":"BI"}', 'Stars', 0]];
+    ['{"id":"g3u05n1","game":"why","track":"L2"}', 'Stars', 1], ['{"id":"g3u05n1","game":"why","track":"L1"}', 'Why', 0], ['{"id":"g3u05n3","game":"stars","track":"BI"}', 'Stars', 0],
+    ['{"id":"g3u06n2","game":"mine","track":"L2"}', 'Riddle', 1], ['{"id":"g3u06n1","game":"who","track":"L1"}', 'Who', 0], ['{"id":"g3u06n2","game":"riddle","track":"L2"}', 'Riddle', 0],
+    ['{"id":"g3u06n2","game":"mine","track":"BI"}', 'Mine', 0], ['{"id":"g3u06n3","game":"verse","track":"L2"}', 'Verse', 0]];
   runs.forEach(([x, board, want]) => {
     const r = spawnSync(process.execPath, ['tests/runlogic.js', 'project/' + board + '.dc.html'], { env: Object.assign({}, process.env, { TP_SAMPLE: x }), encoding: 'utf8' });
     if (r.status !== want) problems.push('runlogic.js on ' + board + ' with TP_SAMPLE ' + x + ' exits ' + r.status + ', not ' + want + ': ' + String(r.stdout).trim().split('\n')[0]);

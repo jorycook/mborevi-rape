@@ -44,6 +44,11 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 @keyframes tp-lift{0%,100%{transform:none}20%,60%{transform:rotate(34deg) scaleY(1.12)}40%{transform:rotate(-4deg)}80%{transform:rotate(-3deg)}}
 @keyframes tp-wag{0%,100%{transform:none}20%,60%{transform:rotate(18deg)}40%{transform:rotate(-10deg)}80%{transform:rotate(-6deg)}}
 @keyframes tp-kick{0%,100%{transform:none}30%{transform:rotate(-34deg)}60%{transform:rotate(8deg)}}
+@keyframes tp-beat{0%,100%{transform:rotate(80deg) scaleY(1.15)}50%{transform:rotate(22deg)}}
+@keyframes tp-slide-a{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes tp-slide-b{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes tp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes tp-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </helmet>
@@ -74,19 +79,24 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </g>
 <sc-if value="{{ bird.on }}" hint-placeholder-val="{{ false }}">
 <g data-bird="" stroke="#2A1B3D" stroke-width="1.15" stroke-linejoin="round" style="animation: tp-fade 700ms both">
+<g style="transform-origin: 50px 60px; animation: {{ bird.body }}">
 <g style="transform-origin: 31px 57px; animation: tp-wag 1200ms ease-in-out 1500ms"><path d="M25.6 45.4C19.4 46.4 13.6 50 10.6 56.4C12.8 56.2 14.4 56.6 15.6 57.6C11.8 59.8 9.4 63.4 9.2 68.2C11.8 66.8 14 66.4 16 66.8C14.6 69.6 14.6 73 16.4 76.6C22.8 74.6 29 69.8 33 63.2Z" fill="#A8957C"/></g>
-<path d="M42 61C41.2 63.8 39.6 66 36.8 68L36.4 73.6L40.6 74L41.2 70.6C44.4 68.4 46.6 65.4 47.6 61.6Z" fill="#D8A58C"/><path d="M36.8 71.2C33.2 72.4 30.4 74.8 29 78.2C32.4 79.2 35.2 78.8 37.4 77.4C38.4 80 40.4 81.6 43.4 82.2C44 80 43.6 78 42.6 76.4C45.2 76.4 47.6 75.6 49.6 73.6C46.4 71.8 43.8 70.8 40.6 70.8Z" fill="#F2A65A"/>
-<g style="transform-origin: 53px 61px; animation: tp-kick 1200ms ease-in-out 500ms 2"><path d="M50.6 61C53 63.6 54.8 66 55.8 68.8L53.4 79.6L57 80.4L60 69.4C59 65.6 57.4 62.4 55.2 59.4Z" fill="#D8A58C"/><path d="M54 78.6C50.6 79.8 47.8 82 46.4 85.2C49.6 86.2 52.4 85.8 54.6 84.4C55.6 87 57.6 88.6 60.4 89.2C61 86.8 60.6 85 59.8 83.4C62.4 83.4 64.8 82.6 66.6 80.8C63.6 79 60 78 57 78.4Z" fill="#F2A65A"/></g>
+<g opacity="{{ bird.air }}" style="transition: opacity 300ms ease"><path d="M10 90a5.500 5.500 0 0 1 9-4.400a7 7 0 0 1 12.600 2.200a4.200 4.200 0 0 1-0.600 8.200H14.500a5.200 5.200 0 0 1-4.500-6ZM66 95a4.200 4.200 0 0 1 7-3.200a5.400 5.400 0 0 1 9.800 1.800a3.300 3.300 0 0 1-0.400 6.400H69.500a4 4 0 0 1-3.500-5Z" fill="#8F80DC" stroke="none" opacity=".75"/><g style="transform-origin: 58px 47px; transform: rotate(24deg)"><g style="transform-origin: 58px 47px; transform: rotate(76deg) scaleY(1.150); animation: {{ bird.beat }}"><path d="M55.6 44C49.4 39.4 38 39 29.4 44.6C31.4 45.8 31.8 47.4 31 49.4C33.4 49.8 34.6 51.2 34.2 53.6C36.6 53 38.6 54.2 38.8 56.8C45.6 59.4 54.6 56 57.6 50.4C58.4 48 57.6 45.6 55.6 44Z" fill="#CFC0A6"/></g></g></g>
+<g style="transform-origin: 44px 61px; transform: {{ bird.legs }}; transition: transform 500ms ease; animation: {{ bird.far }}"><path d="M42 61C41.2 63.8 39.6 66 36.8 68L36.4 73.6L40.6 74L41.2 70.6C44.4 68.4 46.6 65.4 47.6 61.6Z" fill="#D8A58C"/><path d="M36.8 71.2C33.2 72.4 30.4 74.8 29 78.2C32.4 79.2 35.2 78.8 37.4 77.4C38.4 80 40.4 81.6 43.4 82.2C44 80 43.6 78 42.6 76.4C45.2 76.4 47.6 75.6 49.6 73.6C46.4 71.8 43.8 70.8 40.6 70.8Z" fill="#F2A65A"/></g>
+<g style="transform-origin: 53px 61px; transform: {{ bird.legs }}; transition: transform 500ms ease; animation: {{ bird.near }}"><path d="M50.6 61C53 63.6 54.8 66 55.8 68.8L53.4 79.6L57 80.4L60 69.4C59 65.6 57.4 62.4 55.2 59.4Z" fill="#D8A58C"/><path d="M54 78.6C50.6 79.8 47.8 82 46.4 85.2C49.6 86.2 52.4 85.8 54.6 84.4C55.6 87 57.6 88.6 60.4 89.2C61 86.8 60.6 85 59.8 83.4C62.4 83.4 64.8 82.6 66.6 80.8C63.6 79 60 78 57 78.4Z" fill="#F2A65A"/></g>
 <path d="M22 55C21.6 45 30 37.4 41.6 36.6C50.4 36 58.6 38.4 64 43.6C67 47.6 66.6 54.6 62 59.4C60.8 62 57.8 63.4 55 62.4C53 65.2 49.2 66.2 46.2 64.4C43.4 67 38.8 67 36.2 64.4C33.2 66 29.4 65.2 27.6 62.4C24 61.4 22.2 58.6 22 55Z" fill="#BCA98F"/><path d="M53.4 41.6C59.4 41 63 37.2 65 31.6C67.2 25 70.8 18.8 77.4 13.8L84.4 20C78.6 24.2 75.4 29.4 73.2 35.8C70.6 44.2 66 50.4 58.6 53.2Z" fill="#D3C3A9"/><path d="M88 12.2C91.6 13 94.6 14.8 96.8 17.6C93.8 19.4 90.4 20.2 86.6 19.8Z" fill="#F2A65A"/><path d="M75.6 15C75.6 9.8 79.4 6.8 83.6 7.2C88.2 7.6 91 11.2 90.4 15.4C89.8 19.6 86 22.2 81.8 21.6C78 21 75.6 18.6 75.6 15Z" fill="#DCCDB4"/>
 <g stroke="none"><path d="M83.5 13a1.7 1.7 0 1 0 3.4 0a1.7 1.700 0 1 0 -3.4 0Z" fill="#2A1B3D"/><path d="M85.200 12.400a.6 .6 0 1 0 1.200 0a.6 .6 0 1 0 -1.200 0Z" fill="#FFFFFF"/><path d="M81 17.800a1.800 1.100 0 1 0 3.600 0a1.800 1.100 0 1 0 -3.600 0Z" fill="#FF8FAB" opacity=".85"/></g>
-<g style="transform-origin: 56px 47px; animation: tp-lift 1200ms ease-in-out 1500ms"><path d="M55.6 44C49.4 39.4 38 39 29.4 44.6C31.4 45.8 31.8 47.4 31 49.4C33.4 49.8 34.6 51.2 34.2 53.6C36.6 53 38.6 54.2 38.8 56.8C45.6 59.4 54.6 56 57.6 50.4C58.4 48 57.6 45.6 55.6 44Z" fill="#EADFCB"/><path d="M35 49.600C39 48.800 43 49.400 46 51M39.600 54C43.400 53 47.400 53.400 50 54.600" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".55"/></g>
-<path d="{{ bird.small }}" fill="#FFD34E" stroke="#3B2418" stroke-width="0.7"/>
+<path d="M82 10.200C82.200 14.600 83.600 16.400 86 16.200C88.200 16 89 13.800 88.400 10.600Z" fill="#DCCDB4" stroke="none" opacity="{{ bird.lid }}"/><path d="M82.800 13.200q2.400 2.400 4.800 0" fill="none" stroke-width="1.300" stroke-linecap="round" opacity="{{ bird.lid }}"/>
+<g style="transform-origin: 56px 47px; transform: {{ bird.raised }}; animation: {{ bird.wing }}"><path d="M55.6 44C49.4 39.4 38 39 29.4 44.6C31.4 45.8 31.8 47.4 31 49.4C33.4 49.8 34.6 51.2 34.2 53.6C36.6 53 38.6 54.2 38.8 56.8C45.6 59.4 54.6 56 57.6 50.4C58.4 48 57.6 45.6 55.6 44Z" fill="#EADFCB"/><path d="M35 49.600C39 48.800 43 49.400 46 51M39.600 54C43.400 53 47.400 53.400 50 54.600" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".55"/></g>
+<path d="{{ bird.small }}" fill="#FFD34E" stroke="{{ bird.ray }}" stroke-width="{{ bird.rayW }}" style="transition: stroke-width 400ms ease; animation: {{ bird.twinkle }}"/>
+</g>
 <path d="{{ bird.cross }}" fill="#CDEBFF" stroke-width="0.7"/>
+<g fill="none" stroke="#E4DDFF" stroke-width="1.500" stroke-linecap="round" opacity="{{ bird.lid }}" style="transition: opacity 400ms ease"><path d="M64 13h4.600l-4.600 5h4.600"/><path d="M57.500 5.500h3.400l-3.400 3.700h3.400"/></g>
 </g>
 </sc-if>
 </svg>
 <div aria-hidden="true" style="position: absolute; left: {{ fresh.left }}; top: {{ fresh.top }}; width: 40px; height: 40px; border-radius: 20px; border: 4px solid #FFD34E; box-sizing: border-box; opacity: {{ ring.o }}; animation: {{ ring.anim }}"></div>
-<div aria-hidden="true" style="position: absolute; left: {{ fresh.left }}; top: {{ fresh.top }}; width: 40px; height: 40px; transform: {{ fresh.t }}; transition: transform 760ms cubic-bezier(.2,.9,.3,1.15)">
+<div aria-hidden="true" style="position: absolute; left: {{ fresh.left }}; top: {{ fresh.top }}; width: 40px; height: 40px; opacity: {{ fresh.o }}; transform: {{ fresh.t }}; transition: transform 760ms cubic-bezier(.2,.9,.3,1.15)">
 <svg viewBox="0 0 40 40" width="40" height="40" style="display: block"><path d="{{ fresh.star }}" fill="#FFD34E" stroke="#3B2418" stroke-width="2.2" stroke-linejoin="round"/><path d="M13.5 19q2.4-3.4 4.8 0M21.7 19q2.4-3.4 4.8 0M17.2 23.6q2.8 2.8 5.6 0" fill="none" stroke="#3B2418" stroke-width="1.8" stroke-linecap="round"/></svg>
 </div>
 <sc-for list="{{ sparks }}" as="k" hint-placeholder-count="8">
@@ -96,9 +106,17 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-for>
 </div>
 
-<div style="position: relative; margin-top: 6px; box-sizing: border-box; width: 100%; padding: 12px 14px; border-radius: 22px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; display: flex; flex-direction: column; gap: 3px; flex-shrink: 0">
+<div style="position: relative; margin-top: 6px; box-sizing: border-box; width: 100%; padding: 12px 14px; border-radius: 22px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; display: flex; flex-direction: column; gap: 3px; flex-shrink: 0; min-height: {{ verse.high }}">
+<sc-if value="{{ verse.off }}" hint-placeholder-val="{{ true }}">
 <div style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">{{ countLine }}</div>
 <div style="font-size: 14px; font-weight: 700; line-height: 1.4">{{ fig.note }}</div>
+</sc-if>
+<sc-if value="{{ verse.on }}" hint-placeholder-val="{{ false }}">
+<div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; animation: {{ verse.anim }}">
+<div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 24px; line-height: 1.2">{{ verse.gn }}</div>
+<div style="font-size: 15px; font-weight: 700; line-height: 1.3; color: #5C4E86">{{ verse.es }}</div>
+</div>
+</sc-if>
 </div>
 
 <div style="flex-grow: 1"></div>
@@ -128,7 +146,10 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    promise of a grade that cannot be played yet). The rhea of 3.º grado wakes then, as in the game of the stars (its
    shapes are that board's, Stars: PART; tests/test-shine.js holds them the same): it kicks, lifts its wing and wags its
    tail, its stars small on it and three of the Cross's by its head, and the line under the button says when the sky has
-   it whole. With reduced motion the star is in its place from the start, and the rhea awake. On its own: 1.º grado, unit
+   it whole. Then it does the unit's poem («Mávapa?»: it is of the rhea), a line at a time, each said and written on the
+   card under it: it runs, its stars shine, it shuts its eye, it beats its wings (where it is: the
+   four stars of the Cross hold its head, as unit 5 told). Nothing waits for it. With
+   reduced motion the star is in its place from the start, and the rhea awake. On its own: 1.º grado, unit
    1 just finished: Eichu's first star; or the step a test or a screenshot asks for (tpCourse.sampleOf). */
 const LAND_MS = 760;
 class Component extends DCLogic {
@@ -137,7 +158,7 @@ super(props);
 /* flown: the star has left the middle; landed: it is in its place (both at once with reduced motion, so the star
    never shows in the middle) */
 const still = this.still();
-this.state = { flown: still, landed: still };
+this.state = { flown: still, landed: still, row: -1, said: false, voiced: false };
 this.timers = [];
 }
 /* the cheer is said and the chime sounds in the app only (they come from the tap that lit the star); a board on its
@@ -154,9 +175,26 @@ this.timers.push(setTimeout(() => { this.setState({ landed: true }); chime(); th
 /* The button under the figure comes where the one that lit the star was: one tap too many would lead away before the
    star has landed, or as it does. It answers once the star is there, as an end card does (tpCourse.hasty): not in its
    first moment, nor yet to a finger that drums on it from before */
-lands() { const C = window.tpCourse; this.end = true; if (C.idle) C.idle(this, 'landed', () => {}); }
+lands() {
+const C = window.tpCourse;
+this.end = true;
+if (C.idle) C.idle(this, 'landed', () => {});
+this.timers.push(setTimeout(() => this.recite(), 2800));
+}
+/* the poem, a line after another (tpCourse.listenSeq): said when it has a clip, else written for as long as it takes to
+   read; in the app only, as every sound here */
+recite() {
+const C = window.tpCourse, lines = this.poem;
+if (!this.props.act || !lines || !lines.length || !C.listenSeq) return;
+C.listenSeq(this, lines.map((l, k) => ({ key: 'w:' + C.fold(l.gn), gn: C.norm(l.gn), es: l.es, k })), {
+gap: 700,
+readMs: (x) => Math.max(2600, 80 * C.chars(x.gn + x.es.replace(/ \([^)]*\)/g, '')).length),
+onItem: (j, how, x) => { if (how === 'end') this.setState({ said: false, voiced: false }); else this.setState({ row: x.k, said: true, voiced: how === 'playing' }); },
+onEnd: () => this.setState({ row: -1, said: false, voiced: false })
+});
+}
 early() { const C = window.tpCourse; return !this.state.landed || !!(C.hasty && C.hasty(this)); }
-componentWillUnmount() { this.timers.forEach((t) => clearTimeout(t)); }
+componentWillUnmount() { this.gone = true; if (this.seq && this.seq.stop) this.seq.stop(); this.timers.forEach((t) => clearTimeout(t)); }
 still() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
 view() {
 const C = window.tpCourse;
@@ -188,6 +226,11 @@ const over = all && !left;
 const landed = this.state.landed;
 /* the great rhea, whole, wakes as its last star lands */
 const wake = landed && all && meta.sky === 'nanduguasu';
+/* the poem of the rhea, once its night has been played (an engine kept from before the texts knows none) */
+const told = all && meta.sky === 'nanduguasu' && C.textOf ? C.sessions(g).filter((s) => { const t = C.textOf(s); return !!t && !!t.who && !!((app.done || {})[s.id]); }).pop() : null;
+this.poem = told ? C.textLines(told) : [];
+const row = this.state.row, line = this.poem[row] || null;
+const runs = !!line && row === 0, shines = !!line && row === 1, sleeps = !!line && row === 2, flies = !!line && row === 3;
 const before = C.figure(meta.sky, Math.max(0, lit - 1));
 const nu = lit - 1;
 let lit0 = '', fresh0 = '', dim = '';
@@ -210,7 +253,7 @@ const title = all ? fig.gn + ' omimbi!' : "Vy'apavẽ!";
 return {
 /* no star on the kicker, the title and the two lines under it (a title of over 20 letters takes two lines), nor on the
    line under the button: a dot by a letter would read as one more mark */
-field: C.starfield('shine-' + g, 390, 30, 760, 80, [[24, 50, 366, Array.from(title).length > 20 ? 196 : 160]].concat(soon || wake ? [[130, 748, 374, 812]] : [])),
+field: C.starfield('shine-' + g, 390, 30, 760, 80, [[24, 50, 366, Array.from(title).length > 20 ? 196 : 160]].concat(soon || wake ? [[130, 676, 374, 812]] : [])),
 /* the grade in Spanish, then its Guarani name, marked as Guarani */
 kicker: (meta.gn ? meta.label + ' · ' : meta.label).toUpperCase(),
 kickerGn: (meta.gn || '').toUpperCase(),
@@ -221,8 +264,19 @@ fig,
 bird: {
 on: wake, starsO: wake ? 0 : 1,
 small: wake ? sky.stars.slice(1).map((x) => C.starD(x[0], x[1], 4, 0.5)).join('') : 'M0 0',
-cross: wake ? [[73, 10], [74, 15], [77, 9]].map((x) => C.starD(x[0], x[1], 2.7, 0.5)).join('') : 'M0 0'
+cross: wake ? [[73, 10], [74, 15], [77, 9]].map((x) => C.starD(x[0], x[1], 2.7, 0.5)).join('') : 'M0 0',
+body: runs ? 'tp-bob 360ms ease-in-out infinite' : sleeps ? 'tp-breathe 1600ms ease-in-out infinite' : 'none',
+near: runs ? 'tp-legA 360ms ease-in-out infinite' : line ? 'none' : 'tp-kick 1200ms ease-in-out 500ms 2',
+far: runs ? 'tp-legB 360ms ease-in-out infinite' : 'none',
+legs: flies ? 'rotate(58deg)' : 'none',
+/* (with reduced motion the wings stand raised) */
+raised: flies ? 'rotate(76deg) scaleY(1.15)' : 'none', air: flies ? 1 : 0, beat: flies ? 'tp-beat 640ms ease-in-out infinite' : 'none',
+wing: flies ? 'tp-beat 640ms ease-in-out infinite' : line ? 'none' : 'tp-lift 1200ms ease-in-out 1500ms',
+lid: sleeps ? 1 : 0,
+ray: shines ? '#FFF6DD' : '#3B2418', rayW: shines ? 2.4 : 0.7, twinkle: shines ? 'tp-tw 700ms ease-in-out infinite' : 'none'
 },
+/* the card under the figure: how many stars and what the sky's rhea is; while the poem is said, its line */
+verse: { on: !!line, off: !line, gn: line ? C.norm(line.gn) : '', es: line ? line.es.replace(/ \([^)]*\)/g, '') : '', anim: 'tp-slide-' + (row % 2 ? 'b' : 'a') + ' 280ms cubic-bezier(.2,.8,.2,1)', high: this.poem.length ? '92px' : 'auto' },
 outlineO: wake ? 0.25 : fig.outlineO,
 outlineInk: all ? '#FFE7A3' : '#B9A6FF',
 dash: all ? 'none' : '2.5 2.5',
@@ -231,6 +285,8 @@ figAria: fig.gn + ': ' + lit + ' de ' + fig.count + ' estrellas encendidas' + (a
 fresh: {
 left: Math.round(cx - 20) + 'px', top: Math.round(cy - 20) + 'px', star: C.puffyD(20, 21, 17),
 /* from the middle of the figure (150, 150), big, to its place, where it stays a little larger than those lit before */
+/* (the bird's own star moves with it: the new one's face rests while it runs or flies) */
+o: runs || flies ? 0 : 1,
 t: wake ? 'scale(.8)' : this.state.flown ? 'scale(1.36)' : 'translate(' + Math.round(150 - cx) + 'px, ' + Math.round(150 - cy) + 'px) scale(2.6)'
 },
 lines: { dim: dim || 'M0 0', lit: lit0 || 'M0 0', fresh: fresh0 || 'M0 0' },

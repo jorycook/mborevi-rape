@@ -2,7 +2,7 @@
 
 This file covers what the app says about the teaching of Guarani in Paraguay, the MEC document and page behind each
 statement, and what the app does not cover yet. It was checked in November 2026 against the MEC documents listed below,
-and 2.º grado's unit 6, 3.º grado's first five units and the greetings in December 2026.
+and 2.º grado's unit 6, 3.º grado's six units and the greetings in December 2026.
 
 **Who checked it: programs, not people.** The drafts, readings and checks this file tells of were made by artificial
 intelligence working from those documents and from written Guarani: corpora, dictionaries, grammars. No Guarani speaker
@@ -139,18 +139,20 @@ On the Grownups page, `mec` appears under «Lo que pide el programa» and `can` 
 | 2.º grado, «Lo que pide el programa» | Priorización p. 23 (mother tongue), p. 26 (the 2.º grado scope), item 3 (p. 26), item 12 (p. 27), items 16–17 (p. 28). Planning guide week 12 («Abecedario», p. 61) |
 | 2.º grado, unit 4 («Pundie») and «aprende las letras k, ch, s, j y h, la tilde y la marca nasal» | Planning guide, 2.º grado weeks 16 and 19 (p. 62) and 20 (p. 63); Priorización items 19–20 (p. 28) |
 | 3.º grado, «Lo que pide el programa» | Priorización p. 23 (mother-tongue scope and item 4), p. 24 (item 9), p. 26 (L2 scope and item 3), item 6 and item 11 (p. 27) |
-| 3.º grado, the six units of its outline | Planning guide, 3.º grado: week E (p. 64), weeks 4, 6 and 7 (pp. 65–66), 11 and 12 (p. 67), 13 to 17 (p. 68), 19 (p. 69) and 22 (p. 70); Priorización items 3, 6, 7, 11, 13, 14 and 15 (pp. 26–27) and 16, 17, 19 and 20 (p. 28) |
+| 3.º grado, its six units | Planning guide, 3.º grado: week E (p. 64), weeks 4, 6, 7 and 9 (pp. 65–66), 11 and 12 (p. 67), 13 to 17 (p. 68), 18 and 19 (p. 69); Priorización items 1 to 3, 6 to 11 and 13 to 15 (pp. 26–27) and 16 to 20 (p. 28) |
 | 4.º–6.º grado, «Lo que pide el programa» | Priorización, the 2.º ciclo Guarani scope of each grade, p. 45 (written in Guarani) |
-| 3.º grado, «En la app»: «Sigue instrucciones para usar las cosas de la casa y cocinar un mbejú, escucha cuentos y cuenta el suyo, …» (what is still being written comes after «Pronto:») | Priorización item 3 (p. 26) and, for the recipe, item 9 of the mother-tongue table (p. 24); items 7 and 17 (pp. 27–28) |
+| 3.º grado, «En la app»: «Sigue instrucciones para usar las cosas de la casa y cocinar un mbejú, escucha cuentos y cuenta el suyo, …» | Priorización item 3 (p. 26) and, for the recipe, item 9 of the mother-tongue table (p. 24); items 7 and 17 (pp. 27–28) |
 | 3.º grado, «En la app»: «aprende las letras dobles y la g̃» (unit 3) | Planning guide, 3.º grado weeks 12 (p. 67, «Digramas.») and 19 (p. 69, «Digramas nasales.»); Priorización items 19–20 (p. 28); Programa 3.º grado p. 54 («Digramas en el caso del guaraní.») |
 | 3.º grado, «En la app»: «cuenta su día» (unit 4) | Priorización items 14 (p. 27), 13 and 15 (p. 27) and 16 (p. 28); planning guide, 3.º grado weeks 4 (p. 65) and 13 to 16 (p. 68) |
 | 3.º grado, «En la app»: «lee leyendas» (unit 5) | Priorización item 7 (p. 27); Programa 3.º grado p. 53 («Dramatiza escenas sencillas de fábulas, leyendas y cuentos.») and p. 56 (Segunda Lengua) |
+| 3.º grado, «En la app»: «lee poesías, adivinanzas y descripciones, y arma las suyas eligiendo frases» (unit 6) | Priorización items 7, 8 and 10 (p. 27) and, in part, 17 (p. 28: nothing is written by hand); Programa 3.º grado p. 57 (Segunda Lengua) |
 | Units of 2.º grado 5–6 and of 3.º grado 1 | Priorización item 3 (p. 26) and item 7 (p. 27); «kũjererã» is the document's own word (item 11, p. 46) |
 | 2.º grado unit 5 («Moõpa?»): its nights and the place game | Programa 2.º grado, Segunda Lengua, pp. 56–58; Priorización item 3 (p. 26); planning guide 1.º grado week E (p. 51), 2.º grado weeks 7 and 22 (pp. 59, 63) |
 | 2.º grado unit 6 («Purahéi ha kũjererã»): its poem, tongue twister and song, the rhyme game, the poem's hidden word, the beat, the song in turns with its greetings never chanted, and the big star's questions about the texts | Programa 2.º grado p. 53 (and its footnote on greetings), pp. 56–57, 63–64; Priorización items 7, 8 and 12 (p. 27); planning guide 2.º grado weeks C and D (pp. 57–58) and 7 (p. 59), 1.º grado week 7 (p. 52); Comunicación 2.º grado, guía didáctica, Unidad 1 (PDF pp. 35–36) |
 | 3.º grado unit 1 («Mba'éichapa ojeporu?»): the things of the house and their use, the light and the television, the recipe, the sentence built word by word | Planning guide 3.º grado week E (p. 64); Priorización items 3 (p. 26), 7 (p. 27), 17 and 20 (p. 28), and item 9 of the mother-tongue table (p. 24) |
 | 3.º grado unit 2 («Mombe'u»): the two tales, the guess before each ends, the race's pictures in order, who, where, when and what, the race as a dialogue, the story the child makes and tells | Planning guide 3.º grado weeks 6 and 11 (pp. 66–67); Priorización items 1, 2 (p. 26), 6, 7, 9, 11, 13 (p. 27) and 17 (p. 28) |
 | 3.º grado unit 5 («Mombe'upy»): its two legends with their guess, how somebody feels and why, the rhea of the sky and the talk about it | Priorización items 7, 9 and 11 (p. 27); Programa 3.º grado pp. 52, 54 and 56–57; planning guide 3.º grado week 9 (p. 66) |
+| 3.º grado unit 6 («Ñe'ẽpoty ha maravichu»): who it is, by what is true of each animal, the riddles told and the child's own, the poem that does not say whom it speaks of, and the child's own | Priorización items 7, 8 and 10 (p. 27), 17 and 18 (p. 28); Programa 3.º grado p. 57; planning guide 3.º grado weeks 7 (p. 66), 17 (p. 68) and 18 (p. 69) |
 
 The full check of the Priorización is in `docs/mec-check.json`. Three readers went through the document independently, a
 judge gave a verdict on each statement, and a fourth reader challenged each verdict but the two that say the document
@@ -180,9 +182,9 @@ does not cover the point: programs all of them, as said above.
 - **«En la app» of 2.º grado** says only what is written, and «Pronto:» for the units still being written, built from
   the units' nights so that it changes as they are written; «frases cortas» is gone until such phrases are in the app.
   The grade card of the setup and Grownups say which units can be played and which are being written, from the same
-  nights («Ya se juegan las unidades 1 a 5; la unidad 6 se está escribiendo.» for 3.º grado today; nothing for a
-  grade written in full, as Preescolar, 1.º and 2.º grado are: `C.writtenLine` is empty), and for a grade with nothing
-  written yet «Este grado todavía se está escribiendo: esto es lo que va a tener».
+  nights: which of its units can be played and which not yet, for a grade written in part, as 3.º grado was until its
+  sixth unit; nothing for a grade written in full, as Preescolar to 3.º grado are (`C.writtenLine` is empty); and for a
+  grade with nothing written yet «Este grado todavía se está escribiendo: esto es lo que va a tener».
 - **Vowels for L2.** L2 1.º grado now plays the letter game in the two vowel nights.
 - **«Lo que pide el programa» for Preescolar to 6.º grado** was rewritten from the documents. Dropped as unsupported:
   - «palabras que se escriben igual en castellano y en guaraní»
@@ -542,8 +544,8 @@ Preescolar and 1.º grado can: the grade card and the grown-ups' screen no longe
 (`C.writtenLine` is empty for it), «En la app» lists all six units with no «Pronto:» («…, sigue instrucciones para
 ubicar cosas e ir a un lugar, y aprende canciones, rimas y trabalenguas.»), the site's descriptions named it with them
 («Ya se juegan Preescolar, 1.º grado y 2.º grado.»), and Shine, at the grade's last star, opened the sky rather than
-promise 3.º grado, whose nights were still to be written. 3.º grado has its first units since (see «The 3.º grado
-outline»), so that star's button goes on to it, and the descriptions say «…2.º grado y parte de 3.º grado.».
+promise 3.º grado, whose nights were still to be written. 3.º grado has its nights since (see «The 3.º grado outline»),
+so that star's button goes on to it, and the descriptions name it too.
 
 **How the Guarani was checked.** Every Guarani string of the unit (its nights' titles, the three texts with their
 syllables and the alternate tongue twister, the big star's questions, the rhyme bank, and the words of its games and
@@ -900,11 +902,10 @@ it, string for string. The checks changed, among others:
   is nd;
 - the syllables under «andai»: where its last vowels part is a question for a teacher, so the card shows none.
 
-**Kept for unit 6**, which has the riddles: that of the beetle, «Omburea, ha ndaha'éi tóro…», and of the cart, «Inambi
-rehe oguatáva», with the belief about the donkey, «Chavurro hasẽramo, okýta». The first is in «Maravichu maravichu ha
-kũjererã», gathered by Feliciano Acosta, Domingo Adolfo Aguilera and Carlos Villagra Marsal, as is the moon's, which the
-mouse tells here; the second in David Galeano Olivera's list of riddles; the third in the Guarani Wikipedia. The record
-has them among its drafts.
+**Kept for unit 6**, which has the riddles, and played there since: that of the beetle, «Omburea, ha ndaha'éi tóro…»,
+and of the cart, «Inambi rehe oguatáva» (see «Added: poems, riddles and what an animal is like, in 3.º grado», which
+also says where they and the moon's, which the mouse tells here, were found). The belief about the donkey, «Chavurro
+hasẽramo, okýta», which the Guarani Wikipedia tells, is in no unit yet. The record has them among its drafts.
 
 **Still open, for a Guarani teacher.** No Guarani speaker has read this unit or listened to its clips yet. First:
 
@@ -1078,6 +1079,110 @@ changed, among others:
 - «Oguapy», for a big bird that lies down to rest, or «opytu'u», or «oñeno»?
 - Is the rhea whose head the Southern Cross holds told in Paraguay too? 1.º grado teaches the Cross as «Ñandu Pysã».
 
+## Added: poems, riddles and what an animal is like, in 3.º grado
+
+Unit 6 of 3.º grado, «Ñe'ẽpoty ha maravichu» (Poesías y adivinanzas: quién es y cómo es), the grade's last, answers five
+items of the Priorización 2021's Guarani table for 3.º grado (pp. 27–28), the fourth of them in part:
+
+- **Item 7:** «Comprende la información contenida en textos breves escuchados o leídos: trabalenguas, chistes, rimas,
+  poesías, canciones, cuentos, descripciones, fábulas, leyendas, diálogos e instrucciones, noticias breves.»
+- **Item 8:** «Responde preguntas breves sobre el contenido y el tema del texto.»
+- **Item 10:** «Comprende el significado de vocablos que se refieren a su contexto inmediato (mi cuerpo, mi familia, mi
+  casa, mi escuela y mi país) y vocablos contenidos en poemas breves, canciones descripciones y adivinanzas.»
+- **Item 17:** «Redacta esquelas, tarjetas, adivinanzas, poemas, acrósticos, diálogos, descripciones (personas,
+  personajes de textos, paisajes, animales, plantas, objetos y situaciones) y narraciones breves, teniendo en cuenta la
+  estructura de cada tipo de texto.» The child makes a riddle and a poem of their own, but out of sentences the app
+  gives: nothing is written by hand.
+- **Item 18:** «Utiliza vocablos adecuados a la situación comunicativa.»
+
+The program of 3.º grado, in the second language, has the rest (p. 57): «Reproduce adivinanzas, rimas, poesías y
+canciones.»; «Describe oralmente personas, animales, objetos, plantas y lugares.», of which the unit has the animals;
+and «Reconoce recursos utilizados en un texto como: imágenes, personificación, comparación, metáfora y repetición.»:
+here comparisons, by ear and by picture, and never by that name. In the planning guide they are weeks 7 («Rimas y
+poesías.», p. 66), 17 («Identificación de las características del objeto.», p. 68) and 18 («Adjetivos.», p. 69).
+
+| Night | Cards | What the child does |
+| --- | --- | --- |
+| Mávapa? · ¿Quién es? | Oveve · Ndovevéi · Ipepo · Ndaipepói · Hetyma puku · Hetyma mbyky | six animals look out of the lit windows of a house: hears what is true of the one that is hiding («Ndaipepói.», it has no wings) and sends to bed those it cannot be, until one is left («Mávapa?»); then builds such sentences from their words, or, in the homes where Spanish is spoken, gives Mborevi'i the clues and he guesses |
+| Maravichu · Adivinanzas | maravichu · ndaha'éi · hesa · okaru · tuicha · michĩ | hears a riddle, clue by clue, and taps what it is among six pictures, five of the unit's eight riddles in an evening («Maravichu»); then makes one of their own: hides an animal and tells Mborevi'i something true of it, two or three times, chosen among sentences read aloud; he guesses after each, and finds it or gives up («Ejapo peteĩ maravichu») |
+| Ñe'ẽpoty · Una poesía | yvytu · oñani · omimbi · oke · oveve | says a poem of four lines in turns with Mborevi'i, which does not say whom it speaks of: «Mávapa?»; then makes one like it, choosing who, and two of the things it does («Ejapo peteĩ ñe'ẽpoty») |
+
+**One thread through the three nights.** The rhea has wings and does not fly, and that is what the first evening ends
+with. The poem of the third speaks of somebody who runs, shines, sleeps and flies: it is the other rhea, the one of
+stars that the unit before told of. At the big star, the grade's last, all of her lights up, and she does what each line
+says.
+
+**Whose riddles they are.** Nobody's: they are told, and the app quotes them, line by line. Five of the eight were told
+in Paraguay before 1911, for Robert Lehmann-Nitsche has them in «Adivinanzas rioplatenses» (Buenos Aires, 1911): the
+scissors (no. 176), the cart (no. 185), the chipa (no. 365), the peanut (no. 159), which laughed there when it was
+pressed and bursts today, and, in other words, the beetle (no. 622). The scissors, the cart, the chipa, the peanut and
+the sun are also in the list that David Galeano Olivera published in 2011. The beetle's three lines are the words of
+today's printings, joined, for no page was found with the three. The kite's are so on one page of the web, and in other
+words in the Guarani Wikipedia. The moon's, «Ñu hovy mbytépe, kesu pehẽngue», was found only where Domingo Aguilera
+tells it, and in a copy of it; he says of riddles that many are folklore and others are not, so the app calls none of
+them old. A riddle is thrown, «eity», and whoever guesses it throws the next: so says the grown-ups' card. Left out were
+those that name people by their colour, or tell of a coffin, of drink or of a body. The other old one of the cart,
+«Osunu mombyry, tape guasu poty» (it thunders far away, the flower of the big road, no. 482), has to be explained today,
+and stays for whoever tells it at home.
+
+**Whose poem it is.** Ours. Its comparisons are in print, each by itself, but for one: «yvytúicha oñani», «mbyjáicha
+omimbi» and «guyráicha oveve»; of «mitãicha oke» only «ake mitãicha», I slept like a child, was found. Those the child
+chooses from are in print too, and one of them is a saying («Ñandu guasúicha oguata sambo sambo»). For the family there
+is a poem of somebody else's: the refrain of «Che luséro Aguai'y», which Juan Manuel Ávalos wrote in 1870, with his
+name, in the spelling of today. It is written on the page of the unit's words, to be read aloud, and has no clip. The
+rest of that poem courts a lady, and goes on to cannon and blood; the app says that these four lines are its refrain.
+(The law keeps an author's rights for seventy years after their death: Ley 1328/98, art. 47.)
+
+**For a class with one phone.** Six drawings on the board. Somebody thinks of one and gives clues («Ndaipepói.»); those
+that it cannot be are covered. Whoever guesses gives the next ones. The comparisons are for animals and things, not for
+a classmate: that is why, in the app, only a tortoise, a mouse and Mborevi'i puff up like the toad.
+
+**What it does not do.** Of the texts the ministry names, jokes, news and acrostics are in no unit yet. The unit
+describes no person: nobody's skin or body is a clue. It names no figure of speech and defines no adjective, as the
+guide's week 18 does («Definición del concepto de adjetivos.»). It asks nobody to look at the sun, whose riddle says
+only when it gets up and when it sleeps.
+
+**The grade, written in full.** With unit 6, 3.º grado can be played from its first night to its last star, as the
+grades before it can. The grade card and the grown-ups' screen no longer say that a unit is being written, and «En la
+app» ends with what this one does: «lee poesías, adivinanzas y descripciones, y arma las suyas eligiendo frases». 4.º
+grado has no night yet, and the app promises none: at the last star the path keeps the way back to the nights played and
+the sky opens for whoever wants to go on, and «Para grandes» says that the grade is played through, with the unit's last
+proposal for the house.
+
+**How the Guarani was checked.** Three searches of written sources (how an animal is described, riddles, poems), each
+gone over by another program; one list of 68 strings; three checks of every string by readers who had written none (the
+form; the text read back with no Spanish beside it; whether it is said so): 204 verdicts; a settling, 12 changes and 17
+suggestions turned down, each with its reason; a fifth reader over the whole, with no Spanish beside it; two more over
+the 17 strings that came into the unit after the list was made; and two over the one chosen after that, whom the poem
+speaks of. The record is `docs/g3-unit6-check.json`, and `tests/test-g3-unit6.js` holds the app to it, string for
+string. The checks changed, among others:
+
+- the question with which one guesses: «Mbói?», the bare name, is an echo in a voice that cannot ask by its tone: «Mbói
+  piko?»;
+- the tortoise's feet: «Ipy.», alone, sounds like «ypy» and tells nothing: «Ipy irundy.», four feet, or «Ipy mokõi.»;
+- the cart's riddle, two old ones that had been joined into one that nobody tells;
+- the child's line of the tortoise, «karumbéicha oguata»: no animal is compared with itself: «ñandu guasúicha oguata».
+
+**Still open, for a Guarani teacher.** No Guarani speaker has read this unit or listened to its clips yet. First:
+
+- After another sentence, is «Ipepo.» alone heard as «it has wings», and «Huguái.» as «it has a tail»? Or does one wait
+  for «Ipepóva.», «Oguereko ipepo.»? Also: «Tuicha.» and «Michĩ.» of an animal, or «Ituicha.» and «Imichĩ.»?
+- Of a tortoise, «Ipy irundy.» or «Hetyma irundy.»? Of a bird, «Ipy mokõi.» or «Hetyma mokõi.»?
+- Does the rhea have a «huguái»? Does the snake? The game says neither yes nor no.
+- To guess: «Panambi piko?», «Panambípa?», or the name alone with the voice going up? And can «Guasu piko?», of the
+  deer, be heard as «is it big?»?
+- Do children still know «Inambi rehe oguatáva», and do they see the wheels as the cart's ears?
+- «Oveve, ha ndaha'éi guyra», as today's printings have it, or «Oveve, péro ndaguyrái», as in 1911? And does the beetle
+  «omburea» or «okororõ»?
+- Is «Ñu hovy mbytépe, kesu pehẽngue» told, or is it one writer's?
+- Can «kuñataĩ sa'yju», the chipa before it is baked, hurt a pale child in a class?
+- To a child who makes up a riddle: «Ejapo peteĩ maravichu», as here, or «Eity ne maravichu»?
+- Do the four lines sound like a poem? Is «mitãicha oke» said of somebody who sleeps soundly? And is «ñe'ẽpoty» the word
+  a class of eight-year-olds uses for a poem of four lines?
+- For the rhea of stars, «Ñandu Guasu yvagapegua!», or just her name? The whole phrase was found in no text, only how it
+  is built, and «yvagapegua» is read most in church texts, of birds and stars there too.
+- Are «ñandu guasúicha oguata» and «kururúicha ovu» only funny, or do they mock somebody?
+
 ## Added: the grade in 1.º grado
 
 1.º grado's personal data now has the grade (Priorización item 5, p. 26: «Comprende el significado de preguntas acerca
@@ -1167,10 +1272,11 @@ sources: «Mba'épa ojehu?» as the usual «¿Qué pasó?»; a verb + «raẽ» 
 
 ## The 3.º grado outline
 
-3.º grado's first five units are written (see «Added: instructions in 3.º grado», «Added: tales in 3.º grado», «Added:
-the double letters in 3.º grado», «Added: a child's day in 3.º grado» and «Added: legends in 3.º grado»); the last is
-not yet. The titles follow its planning guide, and were checked like the lessons (`docs/strings6-check.json`; units 3, 4
-and 5 got another name as they were written, which their own records tell):
+3.º grado's six units are written (see «Added: instructions in 3.º grado», «Added: tales in 3.º grado», «Added: the
+double letters in 3.º grado», «Added: a child's day in 3.º grado», «Added: legends in 3.º grado» and «Added: poems,
+riddles and what an animal is like, in 3.º grado»). The titles follow its planning guide, and were checked like the
+lessons (`docs/strings6-check.json`; units 3, 4 and 5 got another name as they were written, and unit 6 another Spanish
+one, which their own records tell):
 
 | Unit | Title | Source |
 | --- | --- | --- |
@@ -1179,7 +1285,7 @@ and 5 got another name as they were written, which their own records tell):
 | 3 | Pundiekõi ha g̃ · Las letras mb, nd, ng, nt, rr y g̃ | «Digramas», week 12 (p. 67); «Digramas nasales», week 19 (p. 69); items 19 and 20 (p. 28) |
 | 4 | Ára ha ára · Cada día: lo que hago y lo que quiero | weeks 4 and 13 to 16 (pp. 65, 68); items 13 to 16 (pp. 27–28) |
 | 5 | Mombe'upy · Leyendas, también las del cielo guaraní | week 9 (p. 66); items 7, 9 and 11 (p. 27) |
-| 6 | Ñe'ẽpoty ha maravichu · Poesías, adivinanzas y descripciones | weeks 7, 17 and 22 (pp. 66, 68, 70); item 17 (p. 28) |
+| 6 | Ñe'ẽpoty ha maravichu · Poesías y adivinanzas: quién es y cómo es | weeks 7, 17 and 18 (pp. 66, 68, 69); items 7, 8, 10, 17 and 18 (pp. 27–28) |
 
 Still open, for a Guarani teacher: «Mba'éichapa ojeporu?» must read as «¿Cómo se usa?», not as the greeting; «Mombe'u»
 or the MEC's «mombe'urã».
@@ -1214,8 +1320,12 @@ or the MEC's «mombe'urã».
   says what they think of something yet: which legend the child liked best, and why, is a question for the grown-ups of
   unit 5.
 - **Writing short texts:** cards, riddles, dialogues (item 17, p. 28). The app builds words from their syllables and, in
-  3.º grado's units 1 and 4, sentences from their words; in its unit 2 the child makes a story of their own, but chooses
-  and tells it: no child writes a text in the app.
+  3.º grado's units 1, 4 and 6, sentences from their words; the child makes a story of their own in its unit 2, and a
+  riddle and a poem in its unit 6, but chooses the sentences and tells them: no child writes a text in the app, and
+  acrostics are in no unit.
+- **Jokes and news** (item 7, p. 27: «trabalenguas, chistes, rimas…», «noticias breves»): in no unit yet.
+- **Describing people** (item 17, p. 28; item 12, p. 27: «presenta a los demás mencionando sus características, gustos y
+  aficiones»). 3.º grado's unit 6 describes animals; 1.º grado's unit 3 says «Kóva ha'e che sy.», and no more of her.
 - **2.º grado:**
   - introducing classmates and family (item 12): unit 6's song greets, but nobody is introduced
   - capital letters (item 20, p. 28; planning guide week 20, p. 63): the tilde and the nasal mark of the same item are

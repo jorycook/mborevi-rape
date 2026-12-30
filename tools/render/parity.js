@@ -1,9 +1,9 @@
 // Renders every board twice, with the design canvas's runtime (project/X.dc.html, which loads project/support.js; only
 // present locally) and with this repo's runtime (runtime/board.html?b=X.dc.html), and writes both screenshots plus a
 // pixel diff report (tools/render/parity_diff.py). Usage: node tools/render/parity.js [Board.dc.html ...]
-// Then, for the boards named (all when none is), the new screens of 2.º grado's unit 6, of 3.º grado's units 1 to 5 and
+// Then, for the boards named (all when none is), the new screens of 2.º grado's unit 6, of 3.º grado's units 1 to 6 and
 // of the words a night opens with: each board showing that step (window.__tpSample: tpCourse.sampleOf, with that
-// grade's voice file), after the same taps on both runtimes (U6, G3, G3B, G3C and G3D below).
+// grade's voice file), after the same taps on both runtimes (U6, G3, G3B, G3C, G3D and G3E below).
 // Needs a server on 8766 at the repository root: python3 -m http.server 8766 (or BASE=http://127.0.0.1:<port>/)
 // Exits with code 1 when a board throws on this repo's runtime (the report keeps each error).
 const { chromium } = require('playwright');
@@ -94,18 +94,34 @@ const G3D = [
   ['Stars.dc.html', { id: 'g3u05n3', game: 'stars', track: 'BI', voice: false }, ['stars-off']],
   ['Check.dc.html', { id: 'g3u05c', track: 'L2' }, ['legends-1', 'answer', 'legends-2', 'answer', 'legends-3', 'answer', 'legends-4', 'answer', 'legends-5']]
 ];
+/* 3.º grado's sixth unit: the poem's card and its dark window, who lives at each window, a riddle guessed, a riddle and a
+   poem of the child's own, and the big star. (What a step is told by the name a board gives what is tapped,
+   data-tap, or by a button's place, is written with a # before it) */
+const G3E = [
+  ['Meet.dc.html', { id: 'g3u06n1', track: 'L2' }, ['wings-1', 'next', 'wings-2']],
+  ['Meet.dc.html', { id: 'g3u06n3', track: 'L2' }, ['card', 'verses', 'hear', '#button[aria-label$="Abrir la ventana"]', 'verses-who']],
+  ['Who.dc.html', { id: 'g3u06n1', game: 'who', track: 'L2' }, ['who-1', '#[data-tap="guasu"]', '#[data-tap="karumbe"]', 'who-2']],
+  ['Who.dc.html', { id: 'g3u06n1', game: 'who', track: 'L1', voice: false }, ['who-off']],
+  ['Riddle.dc.html', { id: 'g3u06n2', game: 'riddle', track: 'L2' }, ['riddle-1', '#[data-tap="more"]', 'riddle-2', '#[data-tap="jasy"]', 'riddle-3']],
+  ['Riddle.dc.html', { id: 'g3u06n2', game: 'riddle', track: 'BI', voice: false }, ['riddle-off']],
+  ['Mine.dc.html', { id: 'g3u06n2', game: 'mine', track: 'L2' }, ['mine-1', '#button[aria-label^="karumbe: "]', 'mine-2']],
+  ['Verse.dc.html', { id: 'g3u06n3', game: 'verse', track: 'L2' }, ['verse-1', 'choose', 'verse-2', 'choose', 'verse-3', 'choose', 'verse-4']],
+  ['Verse.dc.html', { id: 'g3u06n3', game: 'verse', track: 'L1', voice: false }, ['verse-off']],
+  ['Check.dc.html', { id: 'g3u06c', track: 'L2' }, ['riddles-1', 'answer', 'riddles-2', 'answer', 'riddles-3', 'answer', 'riddles-4', 'answer', 'riddles-5']]
+];
 /* where a round or a question is: the label of the dots in the header («Ronda 2 de 4», «Pregunta 3 de 5», «Cuento 1 de
    2, pregunta 2 de 4», «Parte 1 de 3: inventar, pregunta 2 de 4», «Luciérnaga 2 de 8», «Oración 2 de 6», «Palabra 2 de
    8») */
 const AT = "[...document.querySelectorAll('[role=img][aria-label]')].map((e) => e.getAttribute('aria-label')).filter((x) => /^(Ronda|Pregunta|Cuento|Parte|Luciérnaga|Oración|Palabra) \\d/.test(x)).join('|')";
 /* the steps that do something (any other name is a screenshot) */
-const ACTS = ['next', 'turn', 'card', 'say', 'answer', 'hear', 'obey', 'choose', 'then', 'look'];
+const ACTS = ['next', 'turn', 'card', 'say', 'answer', 'hear', 'obey', 'choose', 'then', 'look'], TAPS = /^#/;
 async function act(p, step, errors) {
   /* what can be tapped: not a button turned off (aria-disabled) */
   const enabled = (sel) => p.locator(sel.split(', ').map((x) => x + ':not([aria-disabled="true"])').join(', '));
   const tap = async (sel) => { await enabled(sel).first().click({ timeout: 3000 }); await p.waitForTimeout(700); };
   try {
-    if (step === 'next') await upei(p, 700);
+    if (TAPS.test(step)) { await tap(step.slice(1)); await p.waitForTimeout(900); }
+    else if (step === 'next') await upei(p, 700);
     else if (step === 'turn') await tap('a:has-text("Upéi"), button:has-text("Upéi"), a:has-text("Ndeháma!")');
     else if (step === 'choose') await tap('button[aria-pressed]');
     else if (step === 'then') {
@@ -169,7 +185,7 @@ async function act(p, step, errors) {
       await p.evaluate(() => document.fonts.ready);
       await p.waitForTimeout(1600);
       for (const step of steps || ['']) {
-        if (ACTS.includes(step)) { await act(p, step, errors); continue; }
+        if (ACTS.includes(step) || TAPS.test(step)) { await act(p, step, errors); continue; }
         const file = OUT + name.replace('.dc.html', '') + (step ? '.' + step : '') + '.' + kind + '.png';
         await p.screenshot({ path: file });
         (shots[step] = shots[step] || {})[kind] = { file, errors };
@@ -184,7 +200,7 @@ async function act(p, step, errors) {
     if (only.length && !only.includes(name)) continue;
     await both(name, canvas.boards[name]);
   }
-  for (const [name, sample, steps] of U6.concat(G3, G3B, G3C, G3D)) {
+  for (const [name, sample, steps] of U6.concat(G3, G3B, G3C, G3D, G3E)) {
     if (only.length && !only.includes(name)) continue;
     await both(name, canvas.boards[name], sample, steps);
   }

@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Adivinanzas</title>
+<script src="./support.js"></script>
+<script src="./tp-sound.js"></script>
+<script src="./tp-course.js"></script>
+<script src="./tp-grades.js"></script>
+<script src="./tp-pics.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&amp;family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:#2A1B3D;text-decoration:none}a:hover{color:#2A1B3D}
+button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([aria-disabled='true']),a:active:not([aria-disabled='true']){transform:translateY(2px) scale(.98)}
+/* the title, where the App moves the focus on a new screen: the keyboard's ring goes round it and the line under it */
+@supports selector(:has(*)){[data-ring="head"]>h1:focus-visible{outline:none}[data-ring="head"]:has(>h1:focus-visible){outline:2px solid currentColor;outline-offset:3px;border-radius:10px;z-index:2;pointer-events:none}}
+@keyframes tp-legA{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
+@keyframes tp-legB{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+@keyframes tp-blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.12)}}
+@keyframes tp-talk-a{0%{opacity:1}50%{opacity:0}100%{opacity:0}}
+@keyframes tp-talk-b{0%{opacity:0}50%{opacity:1}100%{opacity:1}}
+@keyframes tp-hop-a{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}38%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}76%{transform:scale(1.06,.9)}88%{transform:scale(.98,1.03)}100%{transform:none}}
+@keyframes tp-hop-b{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}38%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}76%{transform:scale(1.06,.9)}88%{transform:scale(.98,1.03)}100%{transform:none}}
+@keyframes tp-hop2-a{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}22%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}44%{transform:scale(1.05,.92)}50%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}68%{transform:translateY(-9%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}86%{transform:scale(1.04,.94)}100%{transform:none}}
+@keyframes tp-hop2-b{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}22%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}44%{transform:scale(1.05,.92)}50%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}68%{transform:translateY(-9%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}86%{transform:scale(1.04,.94)}100%{transform:none}}
+@keyframes tp-recoil-a{0%,100%{transform:none}30%{transform:translateX(-4%) rotate(-5deg)}}
+@keyframes tp-recoil-b{0%,100%{transform:none}30%{transform:translateX(-4%) rotate(-5deg)}}
+@keyframes tp-perk-a{0%,100%{transform:none}40%{transform:translateY(-3%)}}
+@keyframes tp-perk-b{0%,100%{transform:none}40%{transform:translateY(-3%)}}
+@keyframes tp-tw{0%,100%{opacity:1;animation-timing-function:steps(10)}50%{opacity:.35;animation-timing-function:steps(10)}}
+@keyframes tp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes tp-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+@keyframes tp-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes tp-pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes tp-fade{from{opacity:0}to{opacity:1}}
+@keyframes tp-shake-a{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes tp-shake-b{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes tp-yes{0%{transform:scale(1)}35%{transform:scale(1.1)}65%{transform:scale(.97)}100%{transform:scale(1)}}
+@keyframes tp-dot{0%{transform:scale(1.7)}100%{transform:none}}
+@keyframes tp-glow{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes tp-ring-mic{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.3);opacity:0}}
+@keyframes tp-wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
+@keyframes tp-nudge-a{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
+@keyframes tp-nudge-b{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
+@keyframes tp-turn-a{0%{transform:scaleX(.08)}100%{transform:scaleX(1)}}
+@keyframes tp-turn-b{0%{transform:scaleX(.08)}100%{transform:scaleX(1)}}
+@keyframes tp-iris{from{clip-path:circle(84px at 66px -84px)}to{clip-path:circle(520px at 66px -84px)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-need="660" style="width: 390px; height: var(--list-h, 844px); position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #110A38 0%, #1E1460 55%, #33207E 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
+
+<svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0" aria-hidden="true">
+<path d="{{ field.dim }}" fill="#FFF6DD" opacity="0.45"/>
+<path d="{{ field.dots }}" fill="#FFF6DD" style="animation: tp-tw 3.6s ease-in-out infinite"/>
+</svg>
+
+<div style="position: relative; display: flex; align-items: center; gap: 10px; min-height: 44px; flex-shrink: 0">
+<a href="Tonight.dc.html" onClick="{{ close }}" aria-label="Cerrar el juego" style="width: 64px; height: 64px; margin: -10px -10px -10px -16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+<div data-ring="head" style="flex-grow: 1; display: flex; flex-direction: column; min-width: 0">
+<h1 lang="gn" style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.05">{{ titleGn }}</h1>
+<div style="font-size: 12px; font-weight: 700; color: #CFC6FF">{{ titleEs }}</div>
+</div>
+<div role="img" aria-label="{{ dotsAria }}" style="display: flex; gap: 5px; flex-shrink: 0">
+<sc-for list="{{ dots }}" as="d" hint-placeholder-count="6">
+<div style="width: 12px; height: 12px; border-radius: 6px; background: {{ d.bg }}; border: 2px solid #FFF7EC; box-sizing: border-box; animation: {{ d.anim }}"></div>
+</sc-for>
+</div>
+</div>
+
+<sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}">
+<div style="position: relative; margin-top: 14px; box-sizing: border-box; min-height: 132px; padding: 7px 10px 7px 9px; border-radius: 38px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; align-items: center; gap: 13px; flex-shrink: 0">
+<div style="position: relative; width: 112px; height: 112px; flex-shrink: 0">
+<sc-if value="{{ wave.on }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -5px; border-radius: 34px; border: 4px solid #FFD34E; opacity: 0.6; pointer-events: none; animation: tp-ring-mic 1.4s ease-out infinite"></div></sc-if>
+<button type="button" data-tap="window" onClick="{{ listen }}" aria-label="{{ listenAria }}" style="position: relative; display: block; width: 112px; height: 112px; padding: 0; border: none; background: none; animation: {{ earAnim }}">
+<div style="position: absolute; inset: 0; box-sizing: border-box; border-radius: 30px; border: 3px solid #3B2418; overflow: hidden; background: {{ dark.bg }}">
+<sc-if value="{{ dark.eyes }}" hint-placeholder-val="{{ true }}">
+<svg viewBox="0 0 100 100" width="106" height="106" aria-hidden="true" style="display: block">
+<g style="transform-box: fill-box; transform-origin: 50% 50%; animation: tp-blink 4s infinite">
+<path d="M25.500 45a11.500 11.500 0 1 0 23 0a11.500 11.500 0 1 0 -23 0ZM51.500 45a11.500 11.500 0 1 0 23 0a11.500 11.500 0 1 0 -23 0Z" fill="#FFF7EC"/>
+<g transform="{{ dark.look }}">
+<path d="M30.600 45a6.400 6.400 0 1 0 12.800 0a6.400 6.400 0 1 0 -12.800 0ZM56.600 45a6.400 6.400 0 1 0 12.800 0a6.400 6.400 0 1 0 -12.800 0Z" fill="#2A1B3D"/>
+<path d="M37 42a2.200 2.200 0 1 0 4.400 0a2.200 2.200 0 1 0 -4.400 0ZM63 42a2.200 2.200 0 1 0 4.400 0a2.200 2.200 0 1 0 -4.400 0Z" fill="#FFFFFF"/>
+</g>
+</g>
+<path d="M18 61a6 4 0 1 0 12 0a6 4 0 1 0 -12 0ZM70 61a6 4 0 1 0 12 0a6 4 0 1 0 -12 0Z" fill="#FF9EC2"/>
+<path d="M42 62q8 8.500 16 0" fill="none" stroke="#FFF7EC" stroke-width="4" stroke-linecap="round"/>
+</svg>
+</sc-if>
+<sc-if value="{{ dark.on }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="-2 -2 104 104" width="106" height="106" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" style="display: block; animation: {{ dark.anim }}">
+<path d="{{ dark.l0.d }}" fill="{{ dark.l0.fill }}" stroke="{{ dark.l0.ink }}" stroke-width="{{ dark.l0.w }}" opacity="{{ dark.l0.o }}"/>
+<path d="{{ dark.l1.d }}" fill="{{ dark.l1.fill }}" stroke="{{ dark.l1.ink }}" stroke-width="{{ dark.l1.w }}" opacity="{{ dark.l1.o }}"/>
+<path d="{{ dark.l2.d }}" fill="{{ dark.l2.fill }}" stroke="{{ dark.l2.ink }}" stroke-width="{{ dark.l2.w }}" opacity="{{ dark.l2.o }}"/>
+<path d="{{ dark.l3.d }}" fill="{{ dark.l3.fill }}" stroke="{{ dark.l3.ink }}" stroke-width="{{ dark.l3.w }}" opacity="{{ dark.l3.o }}"/>
+<path d="{{ dark.l4.d }}" fill="{{ dark.l4.fill }}" stroke="{{ dark.l4.ink }}" stroke-width="{{ dark.l4.w }}" opacity="{{ dark.l4.o }}"/>
+<path d="{{ dark.l5.d }}" fill="{{ dark.l5.fill }}" stroke="{{ dark.l5.ink }}" stroke-width="{{ dark.l5.w }}" opacity="{{ dark.l5.o }}"/>
+<path d="{{ dark.l6.d }}" fill="{{ dark.l6.fill }}" stroke="{{ dark.l6.ink }}" stroke-width="{{ dark.l6.w }}" opacity="{{ dark.l6.o }}"/>
+<path d="{{ dark.l7.d }}" fill="{{ dark.l7.fill }}" stroke="{{ dark.l7.ink }}" stroke-width="{{ dark.l7.w }}" opacity="{{ dark.l7.o }}"/>
+<path d="{{ dark.l8.d }}" fill="{{ dark.l8.fill }}" stroke="{{ dark.l8.ink }}" stroke-width="{{ dark.l8.w }}" opacity="{{ dark.l8.o }}"/>
+<path d="{{ dark.l9.d }}" fill="{{ dark.l9.fill }}" stroke="{{ dark.l9.ink }}" stroke-width="{{ dark.l9.w }}" opacity="{{ dark.l9.o }}"/>
+<path d="{{ dark.l10.d }}" fill="{{ dark.l10.fill }}" stroke="{{ dark.l10.ink }}" stroke-width="{{ dark.l10.w }}" opacity="{{ dark.l10.o }}"/>
+<path d="{{ dark.l11.d }}" fill="{{ dark.l11.fill }}" stroke="{{ dark.l11.ink }}" stroke-width="{{ dark.l11.w }}" opacity="{{ dark.l11.o }}"/>
+<path d="{{ dark.l12.d }}" fill="{{ dark.l12.fill }}" stroke="{{ dark.l12.ink }}" stroke-width="{{ dark.l12.w }}" opacity="{{ dark.l12.o }}"/>
+<path d="{{ dark.l13.d }}" fill="{{ dark.l13.fill }}" stroke="{{ dark.l13.ink }}" stroke-width="{{ dark.l13.w }}" opacity="{{ dark.l13.o }}"/>
+<path d="{{ dark.l14.d }}" fill="{{ dark.l14.fill }}" stroke="{{ dark.l14.ink }}" stroke-width="{{ dark.l14.w }}" opacity="{{ dark.l14.o }}"/>
+<path d="{{ dark.l15.d }}" fill="{{ dark.l15.fill }}" stroke="{{ dark.l15.ink }}" stroke-width="{{ dark.l15.w }}" opacity="{{ dark.l15.o }}"/>
+<path d="{{ dark.l16.d }}" fill="{{ dark.l16.fill }}" stroke="{{ dark.l16.ink }}" stroke-width="{{ dark.l16.w }}" opacity="{{ dark.l16.o }}"/>
+<path d="{{ dark.l17.d }}" fill="{{ dark.l17.fill }}" stroke="{{ dark.l17.ink }}" stroke-width="{{ dark.l17.w }}" opacity="{{ dark.l17.o }}"/>
+<path d="{{ dark.l18.d }}" fill="{{ dark.l18.fill }}" stroke="{{ dark.l18.ink }}" stroke-width="{{ dark.l18.w }}" opacity="{{ dark.l18.o }}"/>
+<path d="{{ dark.l19.d }}" fill="{{ dark.l19.fill }}" stroke="{{ dark.l19.ink }}" stroke-width="{{ dark.l19.w }}" opacity="{{ dark.l19.o }}"/>
+<path d="{{ dark.l20.d }}" fill="{{ dark.l20.fill }}" stroke="{{ dark.l20.ink }}" stroke-width="{{ dark.l20.w }}" opacity="{{ dark.l20.o }}"/>
+<path d="{{ dark.l21.d }}" fill="{{ dark.l21.fill }}" stroke="{{ dark.l21.ink }}" stroke-width="{{ dark.l21.w }}" opacity="{{ dark.l21.o }}"/>
+</svg>
+</sc-if>
+<sc-if value="{{ stage.on }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="-6 -6 112 112" width="106" height="106" aria-hidden="true" style="display: block; animation: tp-pop 420ms ease-out">
+<path d="{{ stage.pic.f0.d }}" fill="{{ stage.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ stage.pic.rule }}"/>
+<path d="{{ stage.pic.f1.d }}" fill="{{ stage.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ stage.pic.f2.d }}" fill="{{ stage.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ stage.pic.f3.d }}" fill="{{ stage.pic.f3.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ stage.pic.f4.d }}" fill="{{ stage.pic.f4.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ stage.pic.f5.d }}" fill="{{ stage.pic.f5.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ stage.pic.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ stage.pic.white }}" fill="#FFFFFF"/>
+<path d="{{ stage.pic.ink }}" fill="#2A1B3D"/>
+<path d="{{ stage.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ stage.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</sc-if>
+</div>
+<div style="position: absolute; left: -6px; top: -6px; width: 38px; height: 38px; box-sizing: border-box; border-radius: 19px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; justify-content: center">
+<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/><path d="M16.5 9.500l5 5M21.500 9.500l-5 5" opacity="{{ wave.mute }}"/></svg>
+</div>
+</button>
+</div>
+<div style="position: relative; z-index: 0; flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<div lang="gn" style="font-family: {{ order.font }}; font-weight: 700; font-size: {{ order.size }}; line-height: 1.2">{{ order.a }}<span style="position: relative; z-index: -1; border-radius: 7px; background: {{ order.bg }}">{{ order.b }}</span>{{ order.c }}</div>
+<div style="font-size: {{ order.small }}; font-weight: 700; line-height: 1.28; color: #5C4E86">{{ order.es }}</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ guessing }}" hint-placeholder-val="{{ true }}">
+<div style="position: relative; margin-top: {{ air }}; min-height: 64px; display: flex; gap: 8px; flex-shrink: 0">
+<sc-for list="{{ keys }}" as="k" hint-placeholder-count="1">
+<button type="button" data-tap="{{ k.key }}" onClick="{{ k.hear }}" aria-label="{{ k.aria }}" style="position: relative; width: 64px; height: 64px; padding: 0; box-sizing: border-box; border-radius: 22px; border: 3px solid #3B2418; box-shadow: 0 4px 0 #3B2418; background: {{ k.bg }}; color: #2A1B3D; display: flex; align-items: center; justify-content: center; flex-shrink: 0; animation: {{ k.anim }}">
+<sc-if value="{{ k.drawn }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="-2 -2 104 104" width="50" height="50" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" style="display: block; border-radius: 14px; background: #241A66">
+<path d="{{ k.look.l0.d }}" fill="{{ k.look.l0.fill }}" stroke="{{ k.look.l0.ink }}" stroke-width="{{ k.look.l0.w }}" opacity="{{ k.look.l0.o }}"/>
+<path d="{{ k.look.l1.d }}" fill="{{ k.look.l1.fill }}" stroke="{{ k.look.l1.ink }}" stroke-width="{{ k.look.l1.w }}" opacity="{{ k.look.l1.o }}"/>
+<path d="{{ k.look.l2.d }}" fill="{{ k.look.l2.fill }}" stroke="{{ k.look.l2.ink }}" stroke-width="{{ k.look.l2.w }}" opacity="{{ k.look.l2.o }}"/>
+<path d="{{ k.look.l3.d }}" fill="{{ k.look.l3.fill }}" stroke="{{ k.look.l3.ink }}" stroke-width="{{ k.look.l3.w }}" opacity="{{ k.look.l3.o }}"/>
+<path d="{{ k.look.l4.d }}" fill="{{ k.look.l4.fill }}" stroke="{{ k.look.l4.ink }}" stroke-width="{{ k.look.l4.w }}" opacity="{{ k.look.l4.o }}"/>
+<path d="{{ k.look.l5.d }}" fill="{{ k.look.l5.fill }}" stroke="{{ k.look.l5.ink }}" stroke-width="{{ k.look.l5.w }}" opacity="{{ k.look.l5.o }}"/>
+<path d="{{ k.look.l6.d }}" fill="{{ k.look.l6.fill }}" stroke="{{ k.look.l6.ink }}" stroke-width="{{ k.look.l6.w }}" opacity="{{ k.look.l6.o }}"/>
+<path d="{{ k.look.l7.d }}" fill="{{ k.look.l7.fill }}" stroke="{{ k.look.l7.ink }}" stroke-width="{{ k.look.l7.w }}" opacity="{{ k.look.l7.o }}"/>
+<path d="{{ k.look.l8.d }}" fill="{{ k.look.l8.fill }}" stroke="{{ k.look.l8.ink }}" stroke-width="{{ k.look.l8.w }}" opacity="{{ k.look.l8.o }}"/>
+<path d="{{ k.look.l9.d }}" fill="{{ k.look.l9.fill }}" stroke="{{ k.look.l9.ink }}" stroke-width="{{ k.look.l9.w }}" opacity="{{ k.look.l9.o }}"/>
+<path d="{{ k.look.l10.d }}" fill="{{ k.look.l10.fill }}" stroke="{{ k.look.l10.ink }}" stroke-width="{{ k.look.l10.w }}" opacity="{{ k.look.l10.o }}"/>
+<path d="{{ k.look.l11.d }}" fill="{{ k.look.l11.fill }}" stroke="{{ k.look.l11.ink }}" stroke-width="{{ k.look.l11.w }}" opacity="{{ k.look.l11.o }}"/>
+<path d="{{ k.look.l12.d }}" fill="{{ k.look.l12.fill }}" stroke="{{ k.look.l12.ink }}" stroke-width="{{ k.look.l12.w }}" opacity="{{ k.look.l12.o }}"/>
+<path d="{{ k.look.l13.d }}" fill="{{ k.look.l13.fill }}" stroke="{{ k.look.l13.ink }}" stroke-width="{{ k.look.l13.w }}" opacity="{{ k.look.l13.o }}"/>
+<path d="{{ k.look.l14.d }}" fill="{{ k.look.l14.fill }}" stroke="{{ k.look.l14.ink }}" stroke-width="{{ k.look.l14.w }}" opacity="{{ k.look.l14.o }}"/>
+<path d="{{ k.look.l15.d }}" fill="{{ k.look.l15.fill }}" stroke="{{ k.look.l15.ink }}" stroke-width="{{ k.look.l15.w }}" opacity="{{ k.look.l15.o }}"/>
+<path d="{{ k.look.l16.d }}" fill="{{ k.look.l16.fill }}" stroke="{{ k.look.l16.ink }}" stroke-width="{{ k.look.l16.w }}" opacity="{{ k.look.l16.o }}"/>
+<path d="{{ k.look.l17.d }}" fill="{{ k.look.l17.fill }}" stroke="{{ k.look.l17.ink }}" stroke-width="{{ k.look.l17.w }}" opacity="{{ k.look.l17.o }}"/>
+<path d="{{ k.look.l18.d }}" fill="{{ k.look.l18.fill }}" stroke="{{ k.look.l18.ink }}" stroke-width="{{ k.look.l18.w }}" opacity="{{ k.look.l18.o }}"/>
+<path d="{{ k.look.l19.d }}" fill="{{ k.look.l19.fill }}" stroke="{{ k.look.l19.ink }}" stroke-width="{{ k.look.l19.w }}" opacity="{{ k.look.l19.o }}"/>
+<path d="{{ k.look.l20.d }}" fill="{{ k.look.l20.fill }}" stroke="{{ k.look.l20.ink }}" stroke-width="{{ k.look.l20.w }}" opacity="{{ k.look.l20.o }}"/>
+<path d="{{ k.look.l21.d }}" fill="{{ k.look.l21.fill }}" stroke="{{ k.look.l21.ink }}" stroke-width="{{ k.look.l21.w }}" opacity="{{ k.look.l21.o }}"/>
+</svg>
+<span style="position: absolute; left: -7px; top: -7px; width: 26px; height: 26px; box-sizing: border-box; border-radius: 13px; border: 3px solid #3B2418; background: {{ k.bg }}; display: flex; align-items: center; justify-content: center; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: calc(16px / var(--letters, 1)); line-height: 1">{{ k.n }}</span>
+</sc-if>
+<sc-if value="{{ k.bare }}" hint-placeholder-val="{{ true }}">
+<span style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: calc(24px / var(--letters, 1)); line-height: 1">{{ k.n }}</span>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ k.arc }}"/><path d="M16.5 9.500l5 5M21.500 9.500l-5 5" opacity="{{ k.mute }}"/></svg>
+</sc-if>
+</button>
+</sc-for>
+<sc-if value="{{ more.on }}" hint-placeholder-val="{{ true }}">
+<button type="button" data-tap="more" onClick="{{ more.tap }}" aria-disabled="{{ more.off }}" style="flex-grow: 1; min-width: 0; min-height: 64px; padding: 0 6px; box-sizing: border-box; border-radius: 26px; background: {{ more.bg }}; border: 3px solid {{ more.edge }}; box-shadow: {{ more.shade }}; color: {{ more.ink }}; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 0 10px; animation: {{ more.anim }}">
+<span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: {{ more.size }}; line-height: 1.1">{{ more.gn }}</span>
+<span style="font-size: 14.5px; font-weight: 800; line-height: 1.15; color: {{ more.small }}">{{ more.es }}</span>
+</button>
+</sc-if>
+</div>
+
+<div style="position: relative; margin-top: {{ air }}; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; flex-shrink: 0">
+<sc-for list="{{ options }}" as="o" hint-placeholder-count="6">
+<button type="button" data-tap="{{ o.key }}" onClick="{{ o.pick }}" aria-label="{{ o.aria }}" aria-disabled="{{ o.off }}" style="position: relative; height: clamp(92px, calc((var(--list-h, 844px) - 500px) / 2), 128px); padding: 0; box-sizing: border-box; border-radius: 26px; border: {{ o.edge }}; background: {{ o.back }}; box-shadow: {{ o.shade }}; display: flex; align-items: center; justify-content: center; animation: {{ o.anim }}">
+<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="{{ star }}" fill="{{ o.starFill }}" stroke="{{ o.starInk }}" stroke-width="1.6" stroke-linejoin="round"/></svg>
+<div aria-hidden="true" style="position: absolute; inset: -3px; box-sizing: border-box; border-radius: 26px; border: 3px solid #3B2418; background: {{ o.bg }}; display: flex; align-items: center; justify-content: center; transform: {{ o.turn }}; animation: {{ o.turning }}">
+<svg viewBox="0 0 100 100" style="width: 100%; height: 88%">
+<path d="{{ o.pic.f0.d }}" fill="{{ o.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ o.pic.rule }}"/>
+<path d="{{ o.pic.f1.d }}" fill="{{ o.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ o.pic.f2.d }}" fill="{{ o.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ o.pic.f3.d }}" fill="{{ o.pic.f3.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ o.pic.f4.d }}" fill="{{ o.pic.f4.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ o.pic.f5.d }}" fill="{{ o.pic.f5.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ o.pic.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ o.pic.white }}" fill="#FFFFFF"/>
+<path d="{{ o.pic.ink }}" fill="#2A1B3D"/>
+<path d="{{ o.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ o.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</div>
+<sc-if value="{{ o.hint }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -9px; border-radius: 32px; border: 5px solid #FFD34E; pointer-events: none; animation: tp-glow 1.2s ease-in-out infinite"></div></sc-if>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; margin-top: 14px; box-sizing: border-box; min-height: 108px; padding: 8px 14px; border-radius: 30px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; align-items: center; gap: 12px; flex-shrink: 0; animation: tp-pop 420ms ease-out">
+<svg viewBox="0 0 64 64" width="76" height="76" aria-hidden="true" style="flex-shrink: 0"><path d="{{ bigStar }}" fill="#FFD34E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/><path d="M22 31q3.6-5 7.2 0M34.8 31q3.6-5 7.2 0M27 38q5 5 10 0" fill="none" stroke="#3B2418" stroke-width="2.8" stroke-linecap="round"/></svg>
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 26px; line-height: 1">Iporãite!</div>
+<sc-if value="{{ fresh }}" hint-placeholder-val="{{ true }}"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 16px; line-height: 1.2">Rehupyty peteĩ mbyja.</div></sc-if>
+<div style="font-size: 13.5px; font-weight: 700; line-height: 1.3; color: #5C4E86">{{ doneLine }}</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ home.on }}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; z-index: 0; margin-top: {{ air }}; box-sizing: border-box; min-height: 176px; padding: 9px 16px 11px; border-radius: 30px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; flex-direction: column; justify-content: center; gap: 3px; flex-shrink: 0">
+<sc-if value="{{ home.ask }}" hint-placeholder-val="{{ true }}">
+<div style="font-size: 17px; font-weight: 800; line-height: 1.2; text-align: center">¿Cuál tirás en casa?</div>
+</sc-if>
+<sc-for list="{{ home.lines }}" as="l" hint-placeholder-count="1">
+<div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 17px; line-height: 1.24"><span style="position: relative; z-index: -1; background: {{ l.bg }}">{{ l.gn }}</span></div>
+</sc-for>
+<div style="font-size: 13.5px; font-weight: 700; line-height: 1.3; color: #5C4E86">{{ home.es }}</div>
+<sc-if value="{{ home.ask }}" hint-placeholder-val="{{ true }}">
+<div style="margin-top: 6px; font-size: 14.5px; font-weight: 700; line-height: 1.3; text-align: center">{{ home.hint }}</div>
+</sc-if>
+<sc-if value="{{ home.told }}" hint-placeholder-val="{{ false }}">
+<div style="font-size: 14px; font-weight: 700; line-height: 1.24; text-align: right"><span lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-size: 17px">{{ home.gn }}</span> · {{ home.is }}</div>
+</sc-if>
+</div>
+<div style="position: relative; margin-top: 14px; display: flex; justify-content: space-between; flex-shrink: 0">
+<sc-for list="{{ home.list }}" as="a" hint-placeholder-count="5">
+<button type="button" data-tap="{{ a.key }}" onClick="{{ a.tell }}" aria-label="{{ a.aria }}" aria-pressed="{{ a.on }}" style="position: relative; width: 66px; height: 66px; padding: 0; box-sizing: border-box; border-radius: 22px; border: 3px solid #3B2418; box-shadow: 0 4px 0 #3B2418; background: {{ a.bg }}; display: flex; align-items: center; justify-content: center">
+<svg viewBox="0 0 100 100" width="54" height="54" aria-hidden="true">
+<path d="{{ a.pic.f0.d }}" fill="{{ a.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="4" stroke-linejoin="round" fill-rule="{{ a.pic.rule }}"/>
+<path d="{{ a.pic.f1.d }}" fill="{{ a.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="4" stroke-linejoin="round"/>
+<path d="{{ a.pic.f2.d }}" fill="{{ a.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="4" stroke-linejoin="round"/>
+<path d="{{ a.pic.f3.d }}" fill="{{ a.pic.f3.fill }}" stroke="#2A1B3D" stroke-width="4" stroke-linejoin="round"/>
+<path d="{{ a.pic.f4.d }}" fill="{{ a.pic.f4.fill }}" stroke="#2A1B3D" stroke-width="4" stroke-linejoin="round"/>
+<path d="{{ a.pic.f5.d }}" fill="{{ a.pic.f5.fill }}" stroke="#2A1B3D" stroke-width="4" stroke-linejoin="round"/>
+<path d="{{ a.pic.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ a.pic.white }}" fill="#FFFFFF"/>
+<path d="{{ a.pic.ink }}" fill="#2A1B3D"/>
+<path d="{{ a.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ a.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ stage.on }}" hint-placeholder-val="{{ false }}">
+<div style="align-self: center; margin-top: {{ stage.air }}; width: {{ stage.wide }}; height: {{ stage.high }}; overflow: hidden; flex-shrink: 0">
+<div role="img" aria-label="{{ stage.aria }}" style="position: relative; height: calc(100% - 5px); box-sizing: border-box; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; border-radius: 34px; overflow: hidden; background: {{ stage.ground }}; animation: {{ stage.anim }}">
+<svg viewBox="-32.200 -7 164.400 108" preserveAspectRatio="xMidYMax slice" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%">
+<path d="{{ stage.back.l0.d }}" fill="{{ stage.back.l0.fill }}" stroke="{{ stage.back.l0.ink }}" stroke-width="{{ stage.back.l0.w }}" opacity="{{ stage.back.l0.o }}"/>
+<path d="{{ stage.back.l1.d }}" fill="{{ stage.back.l1.fill }}" stroke="{{ stage.back.l1.ink }}" stroke-width="{{ stage.back.l1.w }}" opacity="{{ stage.back.l1.o }}"/>
+<path d="{{ stage.back.l2.d }}" fill="{{ stage.back.l2.fill }}" stroke="{{ stage.back.l2.ink }}" stroke-width="{{ stage.back.l2.w }}" opacity="{{ stage.back.l2.o }}"/>
+<path d="{{ stage.back.l3.d }}" fill="{{ stage.back.l3.fill }}" stroke="{{ stage.back.l3.ink }}" stroke-width="{{ stage.back.l3.w }}" opacity="{{ stage.back.l3.o }}"/>
+<path d="{{ stage.back.l4.d }}" fill="{{ stage.back.l4.fill }}" stroke="{{ stage.back.l4.ink }}" stroke-width="{{ stage.back.l4.w }}" opacity="{{ stage.back.l4.o }}"/>
+<path d="{{ stage.back.l5.d }}" fill="{{ stage.back.l5.fill }}" stroke="{{ stage.back.l5.ink }}" stroke-width="{{ stage.back.l5.w }}" opacity="{{ stage.back.l5.o }}"/>
+<path d="{{ stage.back.l6.d }}" fill="{{ stage.back.l6.fill }}" stroke="{{ stage.back.l6.ink }}" stroke-width="{{ stage.back.l6.w }}" opacity="{{ stage.back.l6.o }}"/>
+<path d="{{ stage.back.l7.d }}" fill="{{ stage.back.l7.fill }}" stroke="{{ stage.back.l7.ink }}" stroke-width="{{ stage.back.l7.w }}" opacity="{{ stage.back.l7.o }}"/>
+<path d="{{ stage.back.l8.d }}" fill="{{ stage.back.l8.fill }}" stroke="{{ stage.back.l8.ink }}" stroke-width="{{ stage.back.l8.w }}" opacity="{{ stage.back.l8.o }}"/>
+<path d="{{ stage.back.l9.d }}" fill="{{ stage.back.l9.fill }}" stroke="{{ stage.back.l9.ink }}" stroke-width="{{ stage.back.l9.w }}" opacity="{{ stage.back.l9.o }}"/>
+</svg>
+<svg viewBox="-32.200 -7 164.400 108" preserveAspectRatio="xMidYMax slice" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; opacity: {{ stage.o0 }}; transition: opacity 240ms ease; animation: {{ stage.a0 }}">
+<path d="{{ stage.m0.l0.d }}" fill="{{ stage.m0.l0.fill }}" stroke="{{ stage.m0.l0.ink }}" stroke-width="{{ stage.m0.l0.w }}" opacity="{{ stage.m0.l0.o }}"/>
+<path d="{{ stage.m0.l1.d }}" fill="{{ stage.m0.l1.fill }}" stroke="{{ stage.m0.l1.ink }}" stroke-width="{{ stage.m0.l1.w }}" opacity="{{ stage.m0.l1.o }}"/>
+<path d="{{ stage.m0.l2.d }}" fill="{{ stage.m0.l2.fill }}" stroke="{{ stage.m0.l2.ink }}" stroke-width="{{ stage.m0.l2.w }}" opacity="{{ stage.m0.l2.o }}"/>
+<path d="{{ stage.m0.l3.d }}" fill="{{ stage.m0.l3.fill }}" stroke="{{ stage.m0.l3.ink }}" stroke-width="{{ stage.m0.l3.w }}" opacity="{{ stage.m0.l3.o }}"/>
+<path d="{{ stage.m0.l4.d }}" fill="{{ stage.m0.l4.fill }}" stroke="{{ stage.m0.l4.ink }}" stroke-width="{{ stage.m0.l4.w }}" opacity="{{ stage.m0.l4.o }}"/>
+<path d="{{ stage.m0.l5.d }}" fill="{{ stage.m0.l5.fill }}" stroke="{{ stage.m0.l5.ink }}" stroke-width="{{ stage.m0.l5.w }}" opacity="{{ stage.m0.l5.o }}"/>
+<path d="{{ stage.m0.l6.d }}" fill="{{ stage.m0.l6.fill }}" stroke="{{ stage.m0.l6.ink }}" stroke-width="{{ stage.m0.l6.w }}" opacity="{{ stage.m0.l6.o }}"/>
+<path d="{{ stage.m0.l7.d }}" fill="{{ stage.m0.l7.fill }}" stroke="{{ stage.m0.l7.ink }}" stroke-width="{{ stage.m0.l7.w }}" opacity="{{ stage.m0.l7.o }}"/>
+<path d="{{ stage.m0.l8.d }}" fill="{{ stage.m0.l8.fill }}" stroke="{{ stage.m0.l8.ink }}" stroke-width="{{ stage.m0.l8.w }}" opacity="{{ stage.m0.l8.o }}"/>
+<path d="{{ stage.m0.l9.d }}" fill="{{ stage.m0.l9.fill }}" stroke="{{ stage.m0.l9.ink }}" stroke-width="{{ stage.m0.l9.w }}" opacity="{{ stage.m0.l9.o }}"/>
+<path d="{{ stage.m0.l10.d }}" fill="{{ stage.m0.l10.fill }}" stroke="{{ stage.m0.l10.ink }}" stroke-width="{{ stage.m0.l10.w }}" opacity="{{ stage.m0.l10.o }}"/>
+<path d="{{ stage.m0.l11.d }}" fill="{{ stage.m0.l11.fill }}" stroke="{{ stage.m0.l11.ink }}" stroke-width="{{ stage.m0.l11.w }}" opacity="{{ stage.m0.l11.o }}"/>
+<path d="{{ stage.m0.l12.d }}" fill="{{ stage.m0.l12.fill }}" stroke="{{ stage.m0.l12.ink }}" stroke-width="{{ stage.m0.l12.w }}" opacity="{{ stage.m0.l12.o }}"/>
+<path d="{{ stage.m0.l13.d }}" fill="{{ stage.m0.l13.fill }}" stroke="{{ stage.m0.l13.ink }}" stroke-width="{{ stage.m0.l13.w }}" opacity="{{ stage.m0.l13.o }}"/>
+<path d="{{ stage.m0.l14.d }}" fill="{{ stage.m0.l14.fill }}" stroke="{{ stage.m0.l14.ink }}" stroke-width="{{ stage.m0.l14.w }}" opacity="{{ stage.m0.l14.o }}"/>
+<path d="{{ stage.m0.l15.d }}" fill="{{ stage.m0.l15.fill }}" stroke="{{ stage.m0.l15.ink }}" stroke-width="{{ stage.m0.l15.w }}" opacity="{{ stage.m0.l15.o }}"/>
+<path d="{{ stage.m0.l16.d }}" fill="{{ stage.m0.l16.fill }}" stroke="{{ stage.m0.l16.ink }}" stroke-width="{{ stage.m0.l16.w }}" opacity="{{ stage.m0.l16.o }}"/>
+<path d="{{ stage.m0.l17.d }}" fill="{{ stage.m0.l17.fill }}" stroke="{{ stage.m0.l17.ink }}" stroke-width="{{ stage.m0.l17.w }}" opacity="{{ stage.m0.l17.o }}"/>
+<path d="{{ stage.m0.l18.d }}" fill="{{ stage.m0.l18.fill }}" stroke="{{ stage.m0.l18.ink }}" stroke-width="{{ stage.m0.l18.w }}" opacity="{{ stage.m0.l18.o }}"/>
+<path d="{{ stage.m0.l19.d }}" fill="{{ stage.m0.l19.fill }}" stroke="{{ stage.m0.l19.ink }}" stroke-width="{{ stage.m0.l19.w }}" opacity="{{ stage.m0.l19.o }}"/>
+</svg>
+<svg viewBox="-32.200 -7 164.400 108" preserveAspectRatio="xMidYMax slice" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; opacity: {{ stage.o1 }}; transition: opacity 240ms ease; animation: {{ stage.a1 }}">
+<path d="{{ stage.m1.l0.d }}" fill="{{ stage.m1.l0.fill }}" stroke="{{ stage.m1.l0.ink }}" stroke-width="{{ stage.m1.l0.w }}" opacity="{{ stage.m1.l0.o }}"/>
+<path d="{{ stage.m1.l1.d }}" fill="{{ stage.m1.l1.fill }}" stroke="{{ stage.m1.l1.ink }}" stroke-width="{{ stage.m1.l1.w }}" opacity="{{ stage.m1.l1.o }}"/>
+<path d="{{ stage.m1.l2.d }}" fill="{{ stage.m1.l2.fill }}" stroke="{{ stage.m1.l2.ink }}" stroke-width="{{ stage.m1.l2.w }}" opacity="{{ stage.m1.l2.o }}"/>
+<path d="{{ stage.m1.l3.d }}" fill="{{ stage.m1.l3.fill }}" stroke="{{ stage.m1.l3.ink }}" stroke-width="{{ stage.m1.l3.w }}" opacity="{{ stage.m1.l3.o }}"/>
+<path d="{{ stage.m1.l4.d }}" fill="{{ stage.m1.l4.fill }}" stroke="{{ stage.m1.l4.ink }}" stroke-width="{{ stage.m1.l4.w }}" opacity="{{ stage.m1.l4.o }}"/>
+<path d="{{ stage.m1.l5.d }}" fill="{{ stage.m1.l5.fill }}" stroke="{{ stage.m1.l5.ink }}" stroke-width="{{ stage.m1.l5.w }}" opacity="{{ stage.m1.l5.o }}"/>
+<path d="{{ stage.m1.l6.d }}" fill="{{ stage.m1.l6.fill }}" stroke="{{ stage.m1.l6.ink }}" stroke-width="{{ stage.m1.l6.w }}" opacity="{{ stage.m1.l6.o }}"/>
+<path d="{{ stage.m1.l7.d }}" fill="{{ stage.m1.l7.fill }}" stroke="{{ stage.m1.l7.ink }}" stroke-width="{{ stage.m1.l7.w }}" opacity="{{ stage.m1.l7.o }}"/>
+<path d="{{ stage.m1.l8.d }}" fill="{{ stage.m1.l8.fill }}" stroke="{{ stage.m1.l8.ink }}" stroke-width="{{ stage.m1.l8.w }}" opacity="{{ stage.m1.l8.o }}"/>
+<path d="{{ stage.m1.l9.d }}" fill="{{ stage.m1.l9.fill }}" stroke="{{ stage.m1.l9.ink }}" stroke-width="{{ stage.m1.l9.w }}" opacity="{{ stage.m1.l9.o }}"/>
+<path d="{{ stage.m1.l10.d }}" fill="{{ stage.m1.l10.fill }}" stroke="{{ stage.m1.l10.ink }}" stroke-width="{{ stage.m1.l10.w }}" opacity="{{ stage.m1.l10.o }}"/>
+<path d="{{ stage.m1.l11.d }}" fill="{{ stage.m1.l11.fill }}" stroke="{{ stage.m1.l11.ink }}" stroke-width="{{ stage.m1.l11.w }}" opacity="{{ stage.m1.l11.o }}"/>
+<path d="{{ stage.m1.l12.d }}" fill="{{ stage.m1.l12.fill }}" stroke="{{ stage.m1.l12.ink }}" stroke-width="{{ stage.m1.l12.w }}" opacity="{{ stage.m1.l12.o }}"/>
+<path d="{{ stage.m1.l13.d }}" fill="{{ stage.m1.l13.fill }}" stroke="{{ stage.m1.l13.ink }}" stroke-width="{{ stage.m1.l13.w }}" opacity="{{ stage.m1.l13.o }}"/>
+<path d="{{ stage.m1.l14.d }}" fill="{{ stage.m1.l14.fill }}" stroke="{{ stage.m1.l14.ink }}" stroke-width="{{ stage.m1.l14.w }}" opacity="{{ stage.m1.l14.o }}"/>
+<path d="{{ stage.m1.l15.d }}" fill="{{ stage.m1.l15.fill }}" stroke="{{ stage.m1.l15.ink }}" stroke-width="{{ stage.m1.l15.w }}" opacity="{{ stage.m1.l15.o }}"/>
+<path d="{{ stage.m1.l16.d }}" fill="{{ stage.m1.l16.fill }}" stroke="{{ stage.m1.l16.ink }}" stroke-width="{{ stage.m1.l16.w }}" opacity="{{ stage.m1.l16.o }}"/>
+<path d="{{ stage.m1.l17.d }}" fill="{{ stage.m1.l17.fill }}" stroke="{{ stage.m1.l17.ink }}" stroke-width="{{ stage.m1.l17.w }}" opacity="{{ stage.m1.l17.o }}"/>
+<path d="{{ stage.m1.l18.d }}" fill="{{ stage.m1.l18.fill }}" stroke="{{ stage.m1.l18.ink }}" stroke-width="{{ stage.m1.l18.w }}" opacity="{{ stage.m1.l18.o }}"/>
+<path d="{{ stage.m1.l19.d }}" fill="{{ stage.m1.l19.fill }}" stroke="{{ stage.m1.l19.ink }}" stroke-width="{{ stage.m1.l19.w }}" opacity="{{ stage.m1.l19.o }}"/>
+</svg>
+<svg viewBox="-32.200 -7 164.400 108" preserveAspectRatio="xMidYMax slice" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; opacity: {{ stage.o2 }}; transition: opacity 240ms ease; animation: {{ stage.a2 }}">
+<path d="{{ stage.m2.l0.d }}" fill="{{ stage.m2.l0.fill }}" stroke="{{ stage.m2.l0.ink }}" stroke-width="{{ stage.m2.l0.w }}" opacity="{{ stage.m2.l0.o }}"/>
+<path d="{{ stage.m2.l1.d }}" fill="{{ stage.m2.l1.fill }}" stroke="{{ stage.m2.l1.ink }}" stroke-width="{{ stage.m2.l1.w }}" opacity="{{ stage.m2.l1.o }}"/>
+<path d="{{ stage.m2.l2.d }}" fill="{{ stage.m2.l2.fill }}" stroke="{{ stage.m2.l2.ink }}" stroke-width="{{ stage.m2.l2.w }}" opacity="{{ stage.m2.l2.o }}"/>
+<path d="{{ stage.m2.l3.d }}" fill="{{ stage.m2.l3.fill }}" stroke="{{ stage.m2.l3.ink }}" stroke-width="{{ stage.m2.l3.w }}" opacity="{{ stage.m2.l3.o }}"/>
+<path d="{{ stage.m2.l4.d }}" fill="{{ stage.m2.l4.fill }}" stroke="{{ stage.m2.l4.ink }}" stroke-width="{{ stage.m2.l4.w }}" opacity="{{ stage.m2.l4.o }}"/>
+<path d="{{ stage.m2.l5.d }}" fill="{{ stage.m2.l5.fill }}" stroke="{{ stage.m2.l5.ink }}" stroke-width="{{ stage.m2.l5.w }}" opacity="{{ stage.m2.l5.o }}"/>
+<path d="{{ stage.m2.l6.d }}" fill="{{ stage.m2.l6.fill }}" stroke="{{ stage.m2.l6.ink }}" stroke-width="{{ stage.m2.l6.w }}" opacity="{{ stage.m2.l6.o }}"/>
+<path d="{{ stage.m2.l7.d }}" fill="{{ stage.m2.l7.fill }}" stroke="{{ stage.m2.l7.ink }}" stroke-width="{{ stage.m2.l7.w }}" opacity="{{ stage.m2.l7.o }}"/>
+<path d="{{ stage.m2.l8.d }}" fill="{{ stage.m2.l8.fill }}" stroke="{{ stage.m2.l8.ink }}" stroke-width="{{ stage.m2.l8.w }}" opacity="{{ stage.m2.l8.o }}"/>
+<path d="{{ stage.m2.l9.d }}" fill="{{ stage.m2.l9.fill }}" stroke="{{ stage.m2.l9.ink }}" stroke-width="{{ stage.m2.l9.w }}" opacity="{{ stage.m2.l9.o }}"/>
+<path d="{{ stage.m2.l10.d }}" fill="{{ stage.m2.l10.fill }}" stroke="{{ stage.m2.l10.ink }}" stroke-width="{{ stage.m2.l10.w }}" opacity="{{ stage.m2.l10.o }}"/>
+<path d="{{ stage.m2.l11.d }}" fill="{{ stage.m2.l11.fill }}" stroke="{{ stage.m2.l11.ink }}" stroke-width="{{ stage.m2.l11.w }}" opacity="{{ stage.m2.l11.o }}"/>
+<path d="{{ stage.m2.l12.d }}" fill="{{ stage.m2.l12.fill }}" stroke="{{ stage.m2.l12.ink }}" stroke-width="{{ stage.m2.l12.w }}" opacity="{{ stage.m2.l12.o }}"/>
+<path d="{{ stage.m2.l13.d }}" fill="{{ stage.m2.l13.fill }}" stroke="{{ stage.m2.l13.ink }}" stroke-width="{{ stage.m2.l13.w }}" opacity="{{ stage.m2.l13.o }}"/>
+<path d="{{ stage.m2.l14.d }}" fill="{{ stage.m2.l14.fill }}" stroke="{{ stage.m2.l14.ink }}" stroke-width="{{ stage.m2.l14.w }}" opacity="{{ stage.m2.l14.o }}"/>
+<path d="{{ stage.m2.l15.d }}" fill="{{ stage.m2.l15.fill }}" stroke="{{ stage.m2.l15.ink }}" stroke-width="{{ stage.m2.l15.w }}" opacity="{{ stage.m2.l15.o }}"/>
+<path d="{{ stage.m2.l16.d }}" fill="{{ stage.m2.l16.fill }}" stroke="{{ stage.m2.l16.ink }}" stroke-width="{{ stage.m2.l16.w }}" opacity="{{ stage.m2.l16.o }}"/>
+<path d="{{ stage.m2.l17.d }}" fill="{{ stage.m2.l17.fill }}" stroke="{{ stage.m2.l17.ink }}" stroke-width="{{ stage.m2.l17.w }}" opacity="{{ stage.m2.l17.o }}"/>
+<path d="{{ stage.m2.l18.d }}" fill="{{ stage.m2.l18.fill }}" stroke="{{ stage.m2.l18.ink }}" stroke-width="{{ stage.m2.l18.w }}" opacity="{{ stage.m2.l18.o }}"/>
+<path d="{{ stage.m2.l19.d }}" fill="{{ stage.m2.l19.fill }}" stroke="{{ stage.m2.l19.ink }}" stroke-width="{{ stage.m2.l19.w }}" opacity="{{ stage.m2.l19.o }}"/>
+</svg>
+<sc-if value="{{ stage.plain }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 100 100" aria-hidden="true" style="position: absolute; left: 0; top: 4%; width: 100%; height: 92%">
+<path d="{{ stage.pic.f0.d }}" fill="{{ stage.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ stage.pic.rule }}"/>
+<path d="{{ stage.pic.f1.d }}" fill="{{ stage.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ stage.pic.f2.d }}" fill="{{ stage.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ stage.pic.f3.d }}" fill="{{ stage.pic.f3.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ stage.pic.f4.d }}" fill="{{ stage.pic.f4.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ stage.pic.f5.d }}" fill="{{ stage.pic.f5.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ stage.pic.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ stage.pic.white }}" fill="#FFFFFF"/>
+<path d="{{ stage.pic.ink }}" fill="#2A1B3D"/>
+<path d="{{ stage.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ stage.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<div style="flex-grow: 1"></div>
+<div style="position: relative; display: flex; align-items: flex-end; gap: 10px; flex-shrink: 0">
+<sc-if value="{{ here }}" hint-placeholder-val="{{ true }}">
+<div style="flex-shrink: 0; animation: tp-bob 2.6s ease-in-out infinite">
+<dc-import name="Mborevi" pose="{{ pose }}" talk="{{ talk }}" size="96" hint-size="96px,78px"></dc-import>
+</div>
+</sc-if>
+<sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}">
+<div style="flex-grow: 1; min-width: 0; margin-bottom: 10px; display: flex; flex-direction: column">
+<div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 24px; line-height: 1.1; color: {{ say.ink }}">{{ say.gn }}</div>
+<div style="font-size: 14px; font-weight: 700; line-height: 1.3; color: #CFC6FF">{{ say.es }}</div>
+<sc-if value="{{ stage.on }}" hint-placeholder-val="{{ false }}">
+<button type="button" data-tap="next" onClick="{{ next.tap }}" style="margin-top: 8px; min-height: 64px; padding: 0 8px; box-sizing: border-box; border-radius: 32px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; color: #2A1B3D; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 0 10px; animation: {{ next.anim }}">
+<span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px; line-height: 1.15">{{ next.gn }}</span>
+<span style="font-size: 15px; font-weight: 800; line-height: 1.15; color: #5C4E86">{{ next.es }}</span>
+</button>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
+<a href="Tonight.dc.html" onClick="{{ done }}" ref="{{ doneRef }}" style="flex-grow: 1; height: 64px; margin-bottom: 6px; border-radius: 32px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D">
+<span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px">Jaha!</span>
+<span style="font-size: 15px; font-weight: 800; color: #5C4E86">¡Vamos!</span>
+</a>
+</sc-if>
+</div>
+
+<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"><span lang="gn">{{ praise }}</span>{{ announce }}<span lang="gn">{{ readGn }}</span></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
+/* Riddle (3.º grado unit 6, «Maravichu»): riddles as they are told at home, one clue after another, and six pictures.
+   Each begins with its old words («Maravichu, maravichu, mba'émotepa?»), then comes its first clue, and the six
+   pictures, face down until then, turn up. The child may answer at any moment, or ask for another clue («Ha upéi?»); a
+   clue given stays as a small key that says it again. Five riddles a play (tpCourse.riddlePlan): on the first evening
+   the lesson's own, in their order.
+   - In the app the clue is said and written at the same moment; whoever has Guarani at home (L1) reads it first, and
+     hears it 2.5 s later. Where it has no clip, or with the voice off (the speaker is then crossed out), it is
+     written, with its drawing, and nothing waits for a voice.
+   - The dark window is the clue's speaker, with two eyes in it. Help comes in steps: the clue again, then what it says
+     drawn in the window, as somebody who has not seen the answer would think of it, then its Spanish, then a ring on
+     the right picture. A step is taken by touching the window again, by a miss, and by a child who does nothing.
+   - The right picture is right at any time: the window opens into a stage, and the riddle is told again, whole, while
+     the thing does there what each clue said; its name comes last. «Upéi» is there from the start.
+   - A picture that may still be, by the clues given so far, is no mistake: «Jahecháta!» (we shall see), and the next
+     clue comes by itself. One that cannot be is turned face down, «Eha'ã jey» (try again), and the clue that rules it
+     out is said again, whichever it was.
+   - After the last clue the yellow key says «Ndaikuaái» (I do not know): the riddle again with its drawings and its
+     Spanish; then two pictures that cannot be it are turned down; then the right one has the ring. Until then nothing
+     tells how many clues there are: that would tell when to wait for another.
+   At the end a star (a game played again keeps the one it had), and the five answers: a touch on one says its riddle
+   whole and writes it in both languages, to be told at home. «Jaha!» takes the focus. The close button, and the phone's
+   Back, go back to tonight's games, keeping the star once the game is over. With reduced motion everything changes at
+   once, and each stage ends on its last moment as well.
+   On its own (silent, the same riddles every time, its cards turned up): 3.º grado, unit 6, night 2; or the step a test
+   or a screenshot asks for (tpCourse.sampleOf). */
+/* what each riddle says and what it means, drawn: written here by tools/art/pics.js from tools/art/riddles.js. A
+   drawing is a list of layers: [path, fill, colour of its line, width, opacity]; dark: one drawing for each clue; back
+   and stage: the place, and the three moments in which it comes true */
+const LOOKS = {"jetapa":{"dark":[[["M40 84H60V94H40Z","#C9CDE0","#2A1B3D",2.8],["M12 106C12 93 24 90 50 90C76 90 88 93 88 106Z","#FF7A59","#2A1B3D",2.8],["M24.1 30L20.8 17.9","none","#2A1B3D",4],["M15.4 15A4.4 4.4 2 1 0 24.6 15.3A4.4 4.4 2 1 0 15.4 15Z","#FFD34E","#2A1B3D",2.8],["M7 44.1L17.2 44.5L16.5 62.9L6.4 62.5ZM83.4 46.8L93.5 47.2L92.8 65.5L82.7 65.2Z","#C9CDE0","#2A1B3D",2.8],["M20.5 29L81.1 31.1Q87.6 31.3 87.4 37.7L85.9 79.1Q85.7 85.5 79.2 85.3L18.6 83.2Q12.1 83 12.4 76.5L13.8 35.2Q14 28.7 20.5 29Z","#6EC6FF","#2A1B3D",2.8],["M17.8 34.8A1.9 1.9 2 1 0 21.8 35A1.9 1.9 2 1 0 17.8 34.8ZM79.4 37A1.9 1.9 2 1 0 83.4 37.1A1.9 1.9 2 1 0 79.4 37ZM16.3 77.1A1.9 1.9 2 1 0 20.3 77.3A1.9 1.9 2 1 0 16.3 77.1ZM77.9 79.3A1.9 1.9 2 1 0 81.9 79.4A1.9 1.9 2 1 0 77.9 79.3Z","#2F7FB8","none",0],["M19.7 50.6A12.2 12.2 2 1 0 45.5 51.5A12.2 12.2 2 1 0 19.7 50.6ZM54.6 51.8A12.2 12.2 2 1 0 80.4 52.7A12.2 12.2 2 1 0 54.6 51.8Z","#FFF7EC","#2A1B3D",2.8],["M23.4 50.7A8.7 8.7 2 1 0 41.8 51.3A8.7 8.7 2 1 0 23.4 50.7ZM58.3 51.9A8.7 8.7 2 1 0 76.7 52.6A8.7 8.7 2 1 0 58.3 51.9Z","#241A66","#2A1B3D",2.2],["M31.9 69.9L66.9 71.1L66.6 79.8L31.6 78.6Z","#FFF7EC","#2A1B3D",2.2],["M40.7 70.2L40.4 78.9M49.4 70.5L49.1 79.2M58.1 70.8L57.8 79.5","none","#2A1B3D",2],["M27.6 53.1C27.4 40.2 33.4 27.6 43.8 20.6C49.5 13.4 58.9 8.2 70 8.6C80.1 8.9 86.3 14.7 86 23C85.7 31.2 81 36.1 76 34.6C73.3 40 72.6 46.4 72.3 54.7A4.8 4.8 2 0 1 62.7 54.4C63.1 45.2 62.4 39.6 59.4 34.9C48.8 34.5 37.6 41.5 37.2 53.5A4.8 4.8 2 0 1 27.6 53.1Z","#E2A877","#2A1B3D",2.8],["M54.2 10.8L84.4 15.5L93 -19.1L49.8 -20.7Z","#FFB547","#2A1B3D",2.8]],[["M-4 91H104V106H-4Z","#E9BF86","#2A1B3D",2.8],["M27 70Q8 74 12 81T23 85M60 68C70 71 78 86 86 84Q90 80 83 60","none","#2A1B3D",12.8],["M24 60C21 70 22 82 28 90H60C66 82 67 70 64 60Z","#6EC6FF","#2A1B3D",2.8],["M27 70Q8 74 12 81T23 85M60 68C70 71 78 86 86 84Q90 80 83 60","none","#6EC6FF",7.2],["M8 34.1C8 15.1 22 6.1 44 6.1C66 6.1 80 15.1 80 34.1C80 53.2 66 63.2 44 63.2C22 63.2 8 53.2 8 34.1Z","#6EC6FF","#2A1B3D",2.8],["M16.5 24A11.4 11.4 0 1 0 40.5 24A11.4 11.4 0 1 0 16.5 24ZM47.5 24A11.4 11.4 0 1 0 71.5 24A11.4 11.4 0 1 0 47.5 24Z","#FFF7EC","#2A1B3D",2.8],["M22 24A6.2 6.2 0 1 0 35 24A6.2 6.2 0 1 0 22 24ZM53 24A6.2 6.2 0 1 0 66 24A6.2 6.2 0 1 0 53 24Z","#241A66","#2A1B3D",2.2],["M28.8 21.5a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0ZM59.8 21.5a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0Z","#FFFFFF","none",0],["M25 37C32 39 56 39 63 37C64 51 56 58 44 58C32 58 24 51 25 37Z","#7A2E3B","#2A1B3D",2.8],["M34 55C38 49 50 49 54 55C50 59 38 59 34 55ZM11 43a4 2.6 0 1 0 8 0a4 2.6 0 1 0 -8 0ZM69 43a4 2.6 0 1 0 8 0a4 2.6 0 1 0 -8 0Z","#FF8FAB","none",0],["M52 41C58 41 60 44 61 46L95 58L93 63L59 51C57 53 54 54 50 53C43 52 41 49 41 46C42 42 47 41 52 41Z","#C9CDE0","#2A1B3D",2.8],["M43 46C44 38 58 39 59 47C55 50 47 50 43 46Z","#FFD34E","none",0],["M76.4 59a6.6 6.6 0 1 0 13.2 0a6.6 6.6 0 1 0 -13.2 0Z","#6EC6FF","#2A1B3D",2.8],["M28 80C30 71 38 75 44 71C51 68 57 73 61 80Z","#FFD34E","#2A1B3D",2.8],["M21 79H67C66 90 58 95 44 95C30 95 22 90 21 79Z","#FF7A59","#2A1B3D",2.8],["M15.6 82.6a6.4 6.4 0 1 0 12.8 0a6.4 6.4 0 1 0 -12.8 0Z","#6EC6FF","#2A1B3D",2.8],["M80.2 56.5l2.6 4.4M84 55.7l2.6 4.4M22.5 80.4h5M22.5 84.4h5","none","#2A1B3D",1.7]]],"back":[["M-50 -20H150V120H-50Z","#86CDBF","none",0],["M-50 -3H150M-50 97H150","none","#5FA99C",1.6]],"stage":[[["M-26 17H17V77H-26Z","#FFFFFF","#2A1B3D",1.7],["M-23 47h3m5 0h3m5 0h3m5 0h3m5 0h3","none","#FF5C8A",2.2],["M73.7 52.6L98.3 39.1A13.1 13.1 -6 1 0 94.4 31.5L69.1 44.7ZM99.5 30.4A7.9 7.9 -6 1 1 115.2 28.8A7.9 7.9 -6 1 1 99.5 30.4Z","#FF5C8A","#2A1B3D",1.7],["M31.8 50.1C27.7 51.4 28.2 56 32 57C43.9 59.4 62.2 58.4 77.4 53.1L80.4 46.3L76.4 43.1Z","#C9CDE0","#2A1B3D",1.7],["M73.7 41.4L98.3 54.9A13.1 13.1 6 1 1 94.4 62.5L69.1 49.3ZM99.5 63.6A7.9 7.9 6 1 0 115.2 65.2A7.9 7.9 6 1 0 99.5 63.6Z","#FF5C8A","#2A1B3D",1.7],["M31.8 43.9C27.7 42.6 28.2 38 32 37C43.9 34.6 62.2 35.6 77.4 40.9L80.4 47.7L76.4 50.9Z","#E4E7F4","#2A1B3D",1.7],["M71.4 47a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0Z","#2A1B3D","none",0]],[["M47.2 47.6L70.4 31.6A13.1 13.1 -12 1 0 65.7 24.5L41.9 40.3ZM70.6 22.9A7.9 7.9 -12 1 1 86.1 19.6A7.9 7.9 -12 1 1 70.6 22.9Z","#FF5C8A","#2A1B3D",1.7],["M5.3 49.4C1.5 51.2 2.4 55.7 6.3 56.3C18.3 57.5 36.5 54.6 51 47.7L53.3 40.7L48.9 37.8Z","#C9CDE0","#2A1B3D",1.7],["M-26 12H17V72H-26Z","#FFFFFF","#2A1B3D",1.7],["M-23 42h3m5 0h3m5 0h3m5 0h3m5 0h3","none","#FF5C8A",2.2],["M47.2 36.4L70.4 52.4A13.1 13.1 12 1 1 65.7 59.5L41.9 43.7ZM70.6 61.1A7.9 7.9 12 1 0 86.1 64.4A7.9 7.9 12 1 0 70.6 61.1Z","#FF5C8A","#2A1B3D",1.7],["M5.3 34.6C1.5 32.8 2.4 28.3 6.3 27.7C18.3 26.5 36.5 29.4 51 36.3L53.3 43.3L48.9 46.2Z","#E4E7F4","#2A1B3D",1.7],["M44.4 42a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0Z","#2A1B3D","none",0],["M117.3 34C112.3 20 105.3 13.7 93.3 14.7L74.3 15.8A5.5 5.5 0 0 0 74.3 26.6L88.3 26.2C99.3 26.2 99.3 57.8 88.3 57.8L74.3 57.4A5.5 5.5 0 0 0 74.3 68.2L97.3 68.8C91.8 69.3 91.8 77.3 97.8 77.3C92.8 77.8 93.3 85.3 99.3 85.3C95.8 85.8 96.3 92.3 103.3 92.3C111.3 92.3 116.3 80 117.3 68Z","#E2A877","#2A1B3D",1.7],["M97.3 68.8h8M97.8 77.3h7M99.3 85.3h6","none","#2A1B3D",1.5],["M115.3 27H150V75H115.3C117.3 60 117.3 42 115.3 27Z","#5AB8FF","#2A1B3D",1.7],["M122.3 27C124.3 42 124.3 60 122.3 75","none","#2A1B3D",1.5],["M78.3 8.2A13.06 13.06 0 0 0 78.3 34.3M78.3 29.1A7.91 7.91 0 0 1 78.3 13.3M78.3 49.7A13.06 13.06 0 0 0 78.3 75.8M78.3 70.7A7.91 7.91 0 0 1 78.3 54.9","#FF5C8A","#2A1B3D",1.7]],[["M-25 2L18 -1L20 27L-23 30ZM-23 54L20 57L18 85L-25 82Z","#FFFFFF","#2A1B3D",1.7],["M-20 26l3 -.2m5 -.35l3 -.2m5 -.35l3 -.2m5 -.35l3 -.2m5 -.35l3 -.2M-20 58l3 .2m5 .35l3 .2m5 .35l3 .2m5 .35l3 .2m5 .35l3 .2","none","#FF5C8A",2.2],["M25.1 47.5L51 36.5A13.1 13.1 -0.4 1 0 47.8 28.6L21.4 39.3ZM53 28A7.9 7.9 -0.4 1 1 68.8 27.9A7.9 7.9 -0.4 1 1 53 28Z","#FF5C8A","#2A1B3D",1.7],["M-16.3 40.9C-20.5 41.9 -20.4 46.5 -16.7 47.8C-5.2 51.4 13.2 52.2 28.8 48.4L32.4 42L28.7 38.3Z","#C9CDE0","#2A1B3D",1.7],["M25.1 36.5L51 47.5A13.1 13.1 0.4 1 1 47.8 55.4L21.4 44.7ZM53 56A7.9 7.9 0.4 1 0 68.8 56.1A7.9 7.9 0.4 1 0 53 56Z","#FF5C8A","#2A1B3D",1.7],["M-16.3 43.1C-20.5 42.1 -20.4 37.5 -16.7 36.2C-5.2 32.6 13.2 31.8 28.8 35.6L32.4 42L28.7 45.7Z","#E4E7F4","#2A1B3D",1.7],["M23.4 42a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0Z","#2A1B3D","none",0],["M99.9 34C94.9 20 87.9 20.5 75.9 21.5L56.9 22.6A5.5 5.5 0 0 0 56.9 33.4L70.9 33C81.9 33 81.9 51 70.9 51L56.9 50.6A5.5 5.5 0 0 0 56.9 61.4L79.9 62C74.4 62.5 74.4 70.5 80.4 70.5C75.4 71 75.9 78.5 81.9 78.5C78.4 79 78.9 85.5 85.9 85.5C93.9 85.5 98.9 80 99.9 68Z","#E2A877","#2A1B3D",1.7],["M79.9 62h8M80.4 70.5h7M81.9 78.5h6","none","#2A1B3D",1.5],["M97.9 27H150V75H97.9C99.9 60 99.9 42 97.9 27Z","#5AB8FF","#2A1B3D",1.7],["M104.9 27C106.9 42 106.9 60 104.9 75","none","#2A1B3D",1.5],["M60.9 14.9A13.06 13.06 0 0 0 60.9 41M60.9 35.9A7.91 7.91 0 0 1 60.9 20M60.9 43A13.06 13.06 0 0 0 60.9 69.1M60.9 64A7.91 7.91 0 0 1 60.9 48.1","#FF5C8A","#2A1B3D",1.7]]]},"manduvi":{"dark":[[["M34 46C24 42 17 36 13 25M66 46C76 42 82 37 85 28","none","#2A1B3D",11.8],["M7 23.5a6 6 0 1 0 12 0a6 6 0 1 0 -12 0ZM79 26.5a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z","#A6DB6B","#2A1B3D",2.8],["M34 46C24 42 17 36 13 25M66 46C76 42 82 37 85 28","none","#A6DB6B",6.2],["M30 46L22 40.5M70 46L78 40.5","none","#2A1B3D",15],["M28.5 92a10 5.4 0 1 0 20 0a10 5.4 0 1 0 -20 0ZM51.5 92a10 5.4 0 1 0 20 0a10 5.4 0 1 0 -20 0Z","#A6DB6B","#2A1B3D",2.8],["M50 9C38 9 33 18 35 28C36 35 25 43 24 57C23 77 34 88 50 88C66 88 77 77 76 57C75 43 64 35 65 28C67 18 62 9 50 9Z","#A6DB6B","#2A1B3D",2.9],["M26.5 72Q50 84 73.5 72C73 80 70 86 66 89H53L50 86L47 89H34C30 86 27 80 26.5 72Z","#E8605A","#2A1B3D",2.8],["M30.2 39.9C27.5 44.5 24.5 50 24 57C23.9 60 24 63 24.7 66Q50 77 75.3 66C76 63 76.1 60 76 57C75.5 50 72.5 44.5 69.8 39.9Q50 50 30.2 39.9Z","#5AB8FF","#2A1B3D",2.8],["M30 46L22 40.5M70 46L78 40.5","none","#5AB8FF",9.4],["M38.5 24q3.8 -5.5 7.6 0M53.9 24q3.8 -5.5 7.6 0","none","#2A1B3D",2.8],["M41.5 30Q50 33 58.5 30Q58.5 40.5 50 40.5Q41.5 40.5 41.5 30Z","#7A2E3B","#2A1B3D",2.8],["M45.4 37.6a4.6 1.8 0 1 0 9.2 0a4.6 1.8 0 1 0 -9.2 0ZM37 28.6a2.2 1.6 0 1 0 4.4 0a2.2 1.6 0 1 0 -4.4 0ZM58.6 28.6a2.2 1.6 0 1 0 4.4 0a2.2 1.6 0 1 0 -4.4 0Z","#FF8FAB","none",0],["M50 45.5L39 42.5L42.5 51.5ZM50 45.5L61 42.5L57.5 51.5Z","#D3ECFF","#2A1B3D",2.2],["M46.7 51.5a3.3 3.3 0 1 0 6.7 0a3.3 3.3 0 1 0 -6.7 0ZM46.7 61a3.3 3.3 0 1 0 6.7 0a3.3 3.3 0 1 0 -6.7 0ZM46.7 70.5a3.3 3.3 0 1 0 6.7 0a3.3 3.3 0 1 0 -6.7 0Z","#FFF7EC","#2A1B3D",2.2],["M49.1 50.6h.1M49.1 52.4h.1M50.9 50.6h.1M50.9 52.4h.1M49.1 60.1h.1M49.1 61.9h.1M50.9 60.1h.1M50.9 61.9h.1M49.1 69.6h.1M49.1 71.4h.1M50.9 69.6h.1M50.9 71.4h.1","none","#2A1B3D",1.1],["M61 52q4.5 7.5 0 15","none","#2A1B3D",2.2],["M95.8 49L114 49L114 71.4L95.8 71.4Z","#FFB547","#2A1B3D",2.8],["M66.4 55.6L83.2 55.6C84.6 50.4 90.2 49 97.2 50.4L97.2 70C90.2 72.1 83.9 70 82.5 66.2C79.7 65.8 79 63.7 80 63.4L66.4 63.4A3.8 3.8 0 0 1 66.4 55.6Z","#E2A877","#2A1B3D",2.8],["M82.5 66.2L87.4 66.2M82.2 63.4L87 63.4M83.9 69L87.4 69","none","#2A1B3D",1.7],["M65 57.5L68.5 57.5L68.5 61.2L65 61.2Q63.6 59.4 65 57.5Z","#FCDCC4","none",0]],[["M50 22L74 5L77 22L98 32L88 43L99 59L89 64L95 80L77 79L74 98L50 88L26 98L23 79L5 80L11 64L1 59L12 43L2 32L23 22L26 5Z","#FFD34E","none",0],["M34 46C24 42 17 36 13 25M66 46C76 42 82 37 85 28","none","#2A1B3D",11.8],["M7 23.5a6 6 0 1 0 12 0a6 6 0 1 0 -12 0ZM79 26.5a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z","#A6DB6B","#2A1B3D",2.8],["M34 46C24 42 17 36 13 25M66 46C76 42 82 37 85 28","none","#A6DB6B",6.2],["M30 46L22 40.5M70 46L78 40.5","none","#2A1B3D",15],["M28.5 92a10 5.4 0 1 0 20 0a10 5.4 0 1 0 -20 0ZM51.5 92a10 5.4 0 1 0 20 0a10 5.4 0 1 0 -20 0Z","#A6DB6B","#2A1B3D",2.8],["M50 9C38 9 33 18 35 28C36 35 25 43 24 57C23 77 34 88 50 88C66 88 77 77 76 57C75 43 64 35 65 28C67 18 62 9 50 9Z","#A6DB6B","#2A1B3D",2.9],["M32 61a18 16 0 1 0 36 0a18 16 0 1 0 -36 0Z","#DDF5B5","none",0],["M26.5 72Q50 84 73.5 72C73 80 70 86 66 89H53L50 86L47 89H34C30 86 27 80 26.5 72Z","#E8605A","#2A1B3D",2.8],["M37 43Q33 42 30 40C23 46 13 53 6 63C5 67 5 70 6.5 73Q15 79 24 77C26 66 31 54 37 43ZM63 43Q67 42 70 40C77 46 87 53 94 63C95 67 95 70 93.5 73Q85 79 76 77C74 66 69 54 63 43Z","#5AB8FF","#2A1B3D",2.8],["M30 46L22 40.5M70 46L78 40.5","none","#5AB8FF",9.4],["M38.5 24q3.8 -5.5 7.6 0M53.9 24q3.8 -5.5 7.6 0","none","#2A1B3D",2.8],["M41.5 30Q50 33 58.5 30Q58.5 40.5 50 40.5Q41.5 40.5 41.5 30Z","#7A2E3B","#2A1B3D",2.8],["M45.4 37.6a4.6 1.8 0 1 0 9.2 0a4.6 1.8 0 1 0 -9.2 0ZM37 28.6a2.2 1.6 0 1 0 4.4 0a2.2 1.6 0 1 0 -4.4 0ZM58.6 28.6a2.2 1.6 0 1 0 4.4 0a2.2 1.6 0 1 0 -4.4 0Z","#FF8FAB","none",0],["M31.8 51C27.5 59 24.2 66 22.6 74M68.2 51C72.5 59 75.8 66 77.4 74","none","#D3ECFF",2.2],["M41 43.5L30.5 39.5L31.5 50ZM59 43.5L69.5 39.5L68.5 50Z","#D3ECFF","#2A1B3D",2.2],["M87.8 45a5.2 5.2 0 1 0 10.4 0a5.2 5.2 0 1 0 -10.4 0ZM1.3 46a5.2 5.2 0 1 0 10.4 0a5.2 5.2 0 1 0 -10.4 0ZM82.8 89a5.2 5.2 0 1 0 10.4 0a5.2 5.2 0 1 0 -10.4 0Z","#FFF7EC","#2A1B3D",2.2],["M91.6 43.6h.1M91.6 46.4h.1M94.4 43.6h.1M94.4 46.4h.1M5.1 44.6h.1M5.1 47.4h.1M7.9 44.6h.1M7.9 47.4h.1M86.6 87.6h.1M86.6 90.4h.1M89.4 87.6h.1M89.4 90.4h.1","none","#2A1B3D",1.7]]],"back":[["M-50 -20H150V120H-50Z","#FFEFCF","none",0],["M-50 74H150V120H-50Z","#86CDBF","#2A1B3D",1.7],["M-24 81H-12M44 96H57M108 86H122","none","#5FA99C",1.4]],"stage":[[["M10 87a40 5.4 0 1 0 80 0a40 5.4 0 1 0 -80 0Z","#5FA99C","none",0],["M91.2 64.1C90.3 50.4 80.2 43.6 69.8 46.5C61.5 48.7 57.4 51.1 49.8 48.9C33.3 41.6 7.1 46.6 8.8 69.9C10.4 93.1 37 94.5 52.3 84.9C59.5 81.7 63.9 83.6 72.5 84.6C83.2 85.9 92.2 77.9 91.2 64.1Z","#F0CF93","#2A1B3D",1.7],["M85.5 58.1C72.4 53.7 60.2 61 49.4 58.5C34.2 53.2 19.6 57.4 13.6 63.2M86.4 70.8C74.1 77 60.9 71.5 50.6 75.5C36.2 82.8 21.2 80.7 14.5 75.9M78.5 49.1Q76.7 53.4 78 56.5M81.4 60.6Q80.1 64.9 82 69M79.1 73.5Q78.4 77.8 80.7 80.8M66.8 48.8Q65 53.2 66.3 57.4M69.6 59.3Q68 65.7 70.5 71.9M67.5 74.3Q66.7 78.6 69.2 82.7M56.9 59.1Q55.3 66.6 57.9 73.9M45.6 50.3Q43.3 54.7 44 57.9M42 59.1Q40 67.7 43.2 76M45.5 77.9Q45.2 82.2 48 84.1M33.3 48.5Q31.4 51.8 32.2 55.5M29.1 56.8Q26.7 68.6 30.7 80M34 80.9Q33.8 84.6 36 87.6M20.2 51Q18.3 54.3 19.1 57.5M17.7 60.8Q16.2 69.4 18.9 77.7M20.7 80.7Q20.6 83.9 22.7 86.4","none","#BD8D4E",1.5]],[["M-16 60C-16 42 -6 31 8 26L24 20.5C34 18 37 31 27 34L31 52H-12ZM116 60C116 42 106 31 92 26L76 20.5C66 18 63 31 73 34L69 52L112 52Z","#E2A877","#2A1B3D",1.7],["M83.8 47C83.8 33.7 74.6 26.6 64.4 28.6C56.2 30.2 52.2 32.2 45 29.7C29.7 21.5 4.2 24.6 4.2 47C4.2 69.4 29.7 72.5 45 64.3C52.2 61.8 56.2 63.8 64.4 65.4C74.6 67.4 83.8 60.3 83.8 47Z","#F0CF93","#2A1B3D",1.7],["M78.7 40.9C66.4 35.8 54.2 41.9 44 38.8C29.7 32.7 15.4 35.8 9.3 40.9M78.7 53.1C66.4 58.2 54.2 52.1 44 55.2C29.7 61.3 15.4 58.2 9.3 53.1M72.6 31.7Q70.5 35.8 71.5 38.8M74.6 42.9Q73.1 47 74.6 51.1M71.5 55.2Q70.5 59.2 72.6 62.3M61.3 30.7Q59.3 34.8 60.3 38.8M63.4 40.9Q61.3 47 63.4 53.1M60.3 55.2Q59.3 59.2 61.3 63.3M51.1 39.9Q49.1 47 51.1 54.1M40.9 30.7Q38.4 34.8 38.9 37.8M36.9 38.8Q34.3 47 36.9 55.2M38.9 57.2Q38.4 61.3 40.9 63.3M29.2 28.1Q27.2 31.2 27.7 34.8M24.6 35.8Q21.6 47 24.6 58.2M27.7 59.2Q27.3 62.8 29.2 65.9M16.5 29.7Q14.4 32.7 14.9 35.8M13.4 38.8Q11.4 47 13.4 55.2M14.9 58.2Q14.6 61.3 16.5 63.8","none","#BD8D4E",1.5],["M51.5 30.5l-3.5 6l5 5l-4.5 6l5 5.5l-4 6","none","#2A1B3D",1.7],["M50 17v-8M36 14l-4 -6M64 14l4 -6","none","#2A1B3D",2.2],["M-27 112C-29 90 -27 70 -19 58C-13 49 -5 45.5 4 46L35.5 42.5C46.5 42 47.5 57 37.5 59L18 64.5C11 71 8 86 8 112ZM127 112C129 90 127 70 119 58C113 49 105 45.5 96 46L64.5 42.5C53.5 42 52.5 57 62.5 59L82 64.5C89 71 92 86 92 112Z","#E2A877","#2A1B3D",1.7],["M34 45.5h4.5q5.5 5 0 9H34q-2.5 -4.5 0 -9ZM66 45.5L61.5 45.5Q56 50.5 61.5 54.5L66 54.5Q68.5 50 66 45.5Z","#FCDCC4","none",0],["M-40 91L12 94V120H-40ZM140 91L88 94L88 120L140 120Z","#5AB8FF","#2A1B3D",1.7]],[["M90.9 34.9L79.6 42.5L87.9 53.3L74.4 54.8L76.6 68.2L64 63.3L59.8 76.2L50.9 66L41.1 75.5L38 62.2L25 66.1L28.3 53L15 50.3L24.1 40.2L13.5 31.7L26.2 27L20.8 14.6L34.3 16.3L35.3 2.8L46.4 10.6L53.6 -1L59.8 11.1L71.5 4.2L71.4 17.8L85 17.2L78.6 29.1Z","#FFD34E","#2A1B3D",1.7],["M-26.2 83.5C-21.9 102 -0.4 99.7 10.6 90.1C16 86.6 19.7 87.5 26.7 87.2C35.5 87 41.7 79.3 39.2 68.5C37.8 62.6 29.7 61.8 21.5 64.6C15 67 11.8 68.6 5.8 69.1C-7.6 68.7 -28.3 74.3 -26.2 83.5ZM63.3 68.5C59.1 86.9 79.4 94.2 93.5 90.4C99.9 89.7 102.9 92.1 109.3 95C117.3 98.6 126.2 94.4 128.7 83.5C130 77.7 123.1 73.4 114.5 72.3C107.6 71.6 104.1 71.7 98.4 69.5C86.6 63.2 65.4 59.2 63.3 68.5Z","#F0CF93","#2A1B3D",1.7],["M-19 91.6C-9.7 97.4 2.4 92.8 9.8 86.3C15.8 81.8 29.2 82.7 36.3 75.3M-11.5 89.9L-12.6 96.3M-1.3 88L-0.8 94M8.2 83.5L10.2 88.4M18.2 80.8L18.5 86M27.6 79.5L30.4 84.2M66.2 78.8C72 88.1 85 89.3 94.4 86.7C101.8 85.3 113.5 92 123.1 88.4M73.8 80.6L69.9 85.9M83.7 83.3L81.5 89M94.3 83.5L93.9 88.8M104.4 85.4L102.4 90.3M113.4 88.4L114 93.8","none","#BD8D4E",1.4],["M-22.8 82.8C-24.4 76.1 -7 71.2 6.4 71.6C12.4 71.1 15.6 69.5 22.1 67.1C30.3 64.3 35 65.5 35.8 69.2C36.8 73.4 32.9 75.6 24.3 76.7C17.4 77.4 14 77.8 8.4 80.4C-3.4 86.7 -21.3 89.5 -22.8 82.8ZM66.7 69.2C68.2 62.5 86 65.7 97.8 72C103.5 74.2 107 74.1 113.9 74.8C122.5 75.9 126.2 79 125.3 82.8C124.4 87 119.9 87.3 111.7 84.5C105.2 82.1 101.9 80.9 95.8 80.8C82.4 81.3 65.1 75.9 66.7 69.2Z","#FFF0CF","#2A1B3D",1.3],["M-19.2 83.3A12 4 -13 1 0 4.3 77.8A12 4 -13 1 0 -19.2 83.3ZM14.2 75.1A9.5 3.1 -13 1 0 32.7 70.8A9.5 3.1 -13 1 0 14.2 75.1ZM69.7 71.3A12 4 13 1 0 93.2 76.7A12 4 13 1 0 69.7 71.3ZM103.3 78.6A9.5 3.1 13 1 0 121.8 82.8A9.5 3.1 13 1 0 103.3 78.6Z","#DDB578","none",0],["M31.5 14.9C36.8 13.5 46.4 20.2 49.1 30.9C51.5 40.5 47.5 47.1 40 49C32.5 50.9 25.9 46.9 23.5 37.3C20.8 26.6 26.1 16.2 31.5 14.9ZM70.9 19.7C76.3 20.9 82 31.1 79.7 41.8C77.6 51.5 71.1 55.7 63.6 54.1C56 52.5 51.8 46 53.9 36.3C56.1 25.6 65.5 18.6 70.9 19.7Z","#D67A55","#2A1B3D",1.7],["M27.3 32.3Q28.9 27.4 32.7 31M38 29.7Q39.6 24.7 43.3 28.3M59.5 33.6Q63.1 29.9 64.9 34.7M70.3 35.9Q73.9 32.1 75.6 37","none","#2A1B3D",1.7],["M31.9 36.9L41.5 34.5Q42.6 41.6 38.4 42.6Q34.2 43.6 31.9 36.9ZM61.6 39.7L71.3 41.7Q69.1 48.6 64.9 47.7Q60.7 46.8 61.6 39.7Z","#7A2E3B","#2A1B3D",1.3],["M25.5 39A2.9 1.9 -14 1 0 31 37.6A2.9 1.9 -14 1 0 25.5 39ZM42.6 34.8A2.9 1.9 -14 1 0 48.1 33.4A2.9 1.9 -14 1 0 42.6 34.8ZM54.9 38.8A2.9 1.9 12 1 0 60.5 40A2.9 1.9 12 1 0 54.9 38.8ZM72.1 42.5A2.9 1.9 12 1 0 77.7 43.7A2.9 1.9 12 1 0 72.1 42.5Z","#FF8FAB","none",0]]]},"chipa":{"dark":[[["M4 50a46 46 0 1 0 92 0a46 46 0 1 0 -92 0Z","#4B3C9A","none",0],["M39 72.4L39 94.4L45.6 94.4L45.6 72.4ZM54.4 72.4L54.4 94.4L61 94.4L61 72.4Z","#FFE88F","#2A1B3D",2.8],["M35.1 98.8C34.6 92.2 40.1 91.1 42.3 91.1C45.6 91.1 48.4 93.3 48.4 98.8ZM64.8 98.8C65.4 92.2 59.9 91.1 57.7 91.1C54.4 91.1 51.6 93.3 51.6 98.8Z","#5AB8FF","#2A1B3D",2.8],["M36.6 52.9L27.6 64.6A4.6 4.6 0 1 0 32.4 68.3L41.4 56.7ZM63.4 52.9L72.4 64.6A4.6 4.6 0 1 1 67.6 68.3L58.6 56.7Z","#FFE88F","#2A1B3D",2.8],["M33.1 53.7A5.6 5.3 0 1 0 44.9 53.7A5.6 5.3 0 1 0 33.1 53.7ZM55.1 53.7A5.6 5.3 0 1 0 66.9 53.7A5.6 5.3 0 1 0 55.1 53.7Z","#8E6BE0","#2A1B3D",2.8],["M41.2 49.3Q50 53.7 58.8 49.3L62.1 59.2L68.7 75.7Q50 81.2 31.3 75.7L37.9 59.2Z","#8E6BE0","#2A1B3D",2.9],["M35.7 33.9C25.8 31.7 18.1 38.3 19.2 49.3L26.9 49.3C25.8 42.7 29.1 40.5 36.8 41.6ZM64.3 33.9C74.2 31.7 81.9 38.3 80.8 49.3L73.1 49.3C74.2 42.7 70.9 40.5 63.2 41.6Z","#6B4527","#2A1B3D",2.8],["M33 35A16.2 15.2 0 1 0 67 35A16.2 15.2 0 1 0 33 35Z","#FFE88F","#2A1B3D",2.8],["M31.8 37.2C29.1 10.8 70.9 10.8 68.2 37.2C64.3 28.4 58.8 24 53.3 22.9C48.9 27.3 39 28.4 31.8 37.2Z","#6B4527","#2A1B3D",2.8],["M40.9 37.2A2.4 3 0 1 0 45.9 37.2A2.4 3 0 1 0 40.9 37.2ZM54.1 37.2A2.4 3 0 1 0 59.1 37.2A2.4 3 0 1 0 54.1 37.2Z","#2A1B3D","none",0],["M45 43.3Q50 47.6 55 43.3","none","#2A1B3D",2.5],["M43.2 35.9A1 1 0 1 0 45.4 35.9A1 1 0 1 0 43.2 35.9ZM56.4 35.9A1 1 0 1 0 58.6 35.9A1 1 0 1 0 56.4 35.9ZM62.6 18.6A2.6 2.6 0 1 1 66.2 21.1A2.6 2.6 0 1 1 64.8 25.4A2.6 2.6 0 1 1 60.5 25.4A2.6 2.6 0 1 1 59.1 21.1A2.6 2.6 0 1 1 62.6 18.6Z","#FFFFFF","none",0],["M60.1 22.3A2.4 2.4 0 1 0 65.2 22.3A2.4 2.4 0 1 0 60.1 22.3Z","#FFD34E","none",0],["M23 50.4L15.9 46.5L15.9 55.4ZM23 50.4L30.2 46.5L30.2 55.4ZM77 50.4L84.1 46.5L84.1 55.4ZM77 50.4L69.8 46.5L69.8 55.4Z","#5AB8FF","#2A1B3D",1.7]],[["M-4 -4H104V104H-4Z","#6A5BB0","none",0],["M-4 88H104V104H-4Z","#54459A","none",0],["M16 89V9H95V89ZM16 9L7.5 7V93L16 89Z","#A9713B","#2A1B3D",2.8],["M22 89V15H89V89Z","#E9E2FF","#2A1B3D",2.8],["M23.4 76H87.6V87.7H23.4Z","#EBC27E","none",0],["M8.8 58a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0Z","#2A1B3D","none",0],["M66 25H83V41H66Z","#FFFFFF","#2A1B3D",2],["M70.9 33a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0Z","#FFB547","none",0],["M69 74a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z","#5FC98B","#2A1B3D",2],["M31.2 66.3L31.2 83L36.5 83L36.5 66.3ZM43.5 66.3L44.4 78.6L49.7 78.6L48.8 66.3Z","#FFE88F","#2A1B3D",2.8],["M29.1 84.8A4.5 3.3 0 1 0 38.6 84.8A4.5 3.3 0 1 0 29.1 84.8ZM43.6 81.7A3.7 4.5 0 1 0 51.4 81.7A3.7 4.5 0 1 0 43.6 81.7Z","#5AB8FF","#2A1B3D",2.8],["M29.3 50.7L22 60.1A3.7 3.7 0 1 0 25.9 63.1L33.1 53.7ZM50.7 50.7L58 60.1A3.7 3.7 0 1 1 54.1 63.1L46.9 53.7ZM34.7 41.7L45.3 41.7L45.3 51.4L34.7 51.4Z","#FFE88F","#2A1B3D",2.8],["M26.4 51.4A4.5 4.2 0 1 0 36 51.4A4.5 4.2 0 1 0 26.4 51.4ZM44 51.4A4.5 4.2 0 1 0 53.6 51.4A4.5 4.2 0 1 0 44 51.4Z","#8E6BE0","#2A1B3D",2.8],["M33 47.8Q40 51.4 47 47.8L49.7 55.8L55 69Q40 73.4 25 69L30.3 55.8Z","#8E6BE0","#2A1B3D",2.9],["M28.6 35.5C20.6 33.8 14.5 39 15.4 47.8L21.5 47.8C20.6 42.6 23.3 40.8 29.4 41.7ZM51.4 35.5C59.4 33.8 65.5 39 64.6 47.8L58.5 47.8C59.4 42.6 56.7 40.8 50.6 41.7Z","#6B4527","#2A1B3D",2.8],["M25.5 34.6C24.2 16.2 55.8 16.2 54.5 34.6C54.1 40.8 50.6 44.3 46.6 43.4Q40 38.6 33.4 43.4C29.4 44.3 25.9 40.8 25.5 34.6Z","#6B4527","#2A1B3D",2.9],["M43.5 25Q48.8 26.3 50.1 31.1","none","#A5744A",2],["M40 57.5L33 53.6L33 61.5ZM40 57.5L47 53.6L47 61.5ZM40 57.5L35.6 67.2L39.1 67.2ZM40 57.5L44.4 67.2L40.9 67.2Z","#5AB8FF","#2A1B3D",1.7],["M29.9 23.3A2.1 2.1 0 1 1 32.7 25.3A2.1 2.1 0 1 1 31.6 28.7A2.1 2.1 0 1 1 28.1 28.7A2.1 2.1 0 1 1 27.1 25.3A2.1 2.1 0 1 1 29.9 23.3Z","#FFFFFF","none",0],["M27.9 26.3A1.9 1.9 0 1 0 31.9 26.3A1.9 1.9 0 1 0 27.9 26.3Z","#FFD34E","none",0],["M18.4 48.7L12.7 45.6L12.7 52.7ZM18.4 48.7L24.2 45.6L24.2 52.7ZM61.6 48.7L67.3 45.6L67.3 52.7ZM61.6 48.7L55.8 45.6L55.8 52.7Z","#5AB8FF","#2A1B3D",1.7]],[["M-4 -4H104V104H-4Z","#6A5BB0","none",0],["M-4 88H104V104H-4Z","#54459A","none",0],["M16 89V9H95V89ZM16 9L7.5 7V93L16 89Z","#A9713B","#2A1B3D",2.8],["M22 89V15H89V89Z","#E9E2FF","#2A1B3D",2.8],["M23.4 76H87.6V87.7H23.4Z","#EBC27E","none",0],["M66 25H83V41H66Z","#FFFFFF","#2A1B3D",2],["M70.9 33a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0Z","#FFB547","none",0],["M69 74a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z","#5FC98B","#2A1B3D",2],["M24.4 70.8L23.3 91L29.7 91L30.8 70.8ZM40.3 70.8L41.9 85.7L47.7 85.7L46.1 70.8Z","#FFE88F","#2A1B3D",2.8],["M19.7 93.6A6.5 5.1 0 1 0 33.3 93.6A6.5 5.1 0 1 0 19.7 93.6ZM39.3 87.8A5.4 4.2 0 1 0 50.8 87.8A5.4 4.2 0 1 0 39.3 87.8Z","#5AB8FF","#2A1B3D",2.8],["M22.1 52.1L13.4 63.3A4.5 4.5 0 1 0 18 66.9L26.7 55.7ZM47.9 52.1L56.6 63.3A4.5 4.5 0 1 1 52 66.9L43.3 55.7Z","#FFE88F","#2A1B3D",2.8],["M18.7 52.8A5.4 5.1 0 1 0 30.1 52.8A5.4 5.1 0 1 0 18.7 52.8ZM39.9 52.8A5.4 5.1 0 1 0 51.3 52.8A5.4 5.1 0 1 0 39.9 52.8Z","#8E6BE0","#2A1B3D",2.8],["M26.5 48.6Q35 52.8 43.5 48.6L46.7 58.1L53 74Q35 79.3 17 74L23.3 58.1Z","#8E6BE0","#2A1B3D",2.9],["M21.2 33.7C11.7 31.6 4.3 38 5.3 48.6L12.7 48.6C11.7 42.2 14.9 40.1 22.3 41.2ZM48.8 33.7C58.3 31.6 65.7 38 64.7 48.6L57.3 48.6C58.3 42.2 55.1 40.1 47.7 41.2Z","#6B4527","#2A1B3D",2.8],["M18.6 34.8A15.6 14.6 0 1 0 51.4 34.8A15.6 14.6 0 1 0 18.6 34.8Z","#F2705A","#2A1B3D",2.8],["M17.5 36.9C14.9 11.5 55.1 11.5 52.5 36.9C48.8 28.4 43.5 24.2 38.2 23.1C33.9 27.4 24.4 28.4 17.5 36.9Z","#6B4527","#2A1B3D",2.8],["M26.2 36.9A2.3 2.9 0 1 0 31.1 36.9A2.3 2.9 0 1 0 26.2 36.9ZM38.9 36.9A2.3 2.9 0 1 0 43.8 36.9A2.3 2.9 0 1 0 38.9 36.9Z","#2A1B3D","none",0],["M22.1 42.2A2.9 2 0 1 0 28 42.2A2.9 2 0 1 0 22.1 42.2ZM42 42.2A2.9 2 0 1 0 47.9 42.2A2.9 2 0 1 0 42 42.2Z","#DB4438","none",0],["M29.7 41.7Q35 43.3 40.3 41.7Q40.3 47.4 35 47.4Q29.7 47.4 29.7 41.7Z","#7A2E3B","#2A1B3D",2],["M28.4 35.6A1 1 0 1 0 30.5 35.6A1 1 0 1 0 28.4 35.6ZM41.1 35.6A1 1 0 1 0 43.3 35.6A1 1 0 1 0 41.1 35.6ZM47.2 19A2.5 2.5 0 1 1 50.6 21.4A2.5 2.5 0 1 1 49.3 25.6A2.5 2.5 0 1 1 45.1 25.6A2.5 2.5 0 1 1 43.8 21.4A2.5 2.5 0 1 1 47.2 19Z","#FFFFFF","none",0],["M44.8 22.6A2.3 2.3 0 1 0 49.6 22.6A2.3 2.3 0 1 0 44.8 22.6Z","#FFD34E","none",0],["M9 49.6L2.1 45.9L2.1 54.4ZM9 49.6L15.9 45.9L15.9 54.4ZM61 49.6L67.9 45.9L67.9 54.4ZM61 49.6L54.1 45.9L54.1 54.4Z","#5AB8FF","#2A1B3D",1.7]]],"back":[["M-40 -8H140V108H-40Z","#BFE6FF","none",0],["M-22 10c1-7 12-8 14-2c7-1 9 8 2 10H-23c-6-1-5-8 1-8ZM106 20c1-7 12-8 14-2c7-1 9 8 2 10H105c-6-1-5-8 1-8Z","#FFFFFF","none",0],["M-40 57H140V110H-40Z","#EFD09B","#2A1B3D",1.7],["M-2 62C-4 24 18 -2 50 -2C82 -2 104 24 102 62Z","#C9784A","#2A1B3D",1.7],["M17 20q5 3 10 1M68 8q6 3 11 1M88 36q5 2 9 0M5 41q4 2 8 0","none","#8F4A28",1.5],["M19 62V42C19 26 33 15 50 15C67 15 81 26 81 42V62Z","#6A2B1B","#2A1B3D",1.7],["M26 61C26 46 36 36 50 36C64 36 74 46 74 61Z","#9A4323","none",0],["M-10 61H110V72H-10Z","#A9583A","#2A1B3D",1.7],["M12 61V72M36 61V72M64 61V72M88 61V72","none","#7C3A26",1.5]],"stage":[[["M22 64H78C84 64 88 67 90 72L93 81C95 86 92 90 86 90H67C63 90 61 92 61 95L62 120H38L39 95C39 92 37 90 33 90H14C8 90 5 86 7 81L10 72C12 67 16 64 22 64Z","#C98A52","#2A1B3D",1.7],["M45.5 95v14M54.5 97v12","none","#9A6234",1.4],["M24.1 62.8L75.9 62.8L81.1 81.3L78.1 84.2L21.9 84.2L18.9 81.3Z","#6DB36B","#2A1B3D",1.7],["M23.7 71.7L25.9 71.7M21.9 77.6L27.8 77.6M76.3 71.7L74 71.7M78.1 77.6L72.2 77.6","none","#3F8A4A",1.4],["M24.8 65C24.8 54.6 35.2 49.5 50 49.5C64.8 49.5 75.2 54.6 75.2 65C75.2 75.4 64.8 80.5 50 80.5C35.2 80.5 24.8 75.4 24.8 65Z","#FBEBC4","#2A1B3D",1.7],["M40 62.4A10 3.7 0 1 0 60 62.4A10 3.7 0 1 0 40 62.4Z","#CDAE72","#2A1B3D",1.7],["M28.5 62Q30.8 60.9 32.2 62.4M33 56.5Q35.2 57.2 35.6 59.1M43.3 52.4Q44.5 53.9 43.7 55.8M56.7 52.4Q55.5 53.9 56.3 55.8M67 56.5Q64.8 57.2 64.4 59.1M71.5 62Q69.2 60.9 67.8 62.4M33 72Q34.8 70.2 37 70.5M43.3 75.7Q43.7 73.5 45.6 72.4M56.7 75.7Q56.3 73.5 54.4 72.4M67 72Q65.2 70.2 63 70.5","none","#DDBE82",1.8]],[["M19 62V42C19 26 33 15 50 15C67 15 81 26 81 42V62Z","#E0662E","#2A1B3D",1.7],["M23 61C23 42 34 30 50 30C66 30 77 42 77 61Z","#FFB04F","none",0],["M30.4 44.3L69.6 44.3L73.5 58.3L71.3 60.6L28.7 60.6L26.5 58.3Z","#6DB36B","#2A1B3D",1.7],["M30.1 51L31.8 51M28.7 55.5L33.2 55.5M69.9 51L68.2 51M71.3 55.5L66.8 55.5","none","#3F8A4A",1.4],["M31 46C31 38.2 38.8 34.2 50 34.2C61.2 34.2 69 38.2 69 46C69 53.8 61.2 57.8 50 57.8C38.8 57.8 31 53.8 31 46Z","#F7D48C","#2A1B3D",1.7],["M42.4 44A7.6 2.8 0 1 0 57.6 44A7.6 2.8 0 1 0 42.4 44Z","#B9772E","#2A1B3D",1.7],["M33.8 43.8Q35.4 42.9 36.6 44M37.1 39.6Q38.8 40.1 39.1 41.5M45 36.5Q45.8 37.6 45.2 39M55 36.5Q54.2 37.6 54.8 39M62.9 39.6Q61.2 40.1 60.9 41.5M66.2 43.8Q64.6 42.9 63.4 44M37.1 51.3Q38.5 49.9 40.2 50.2M45 54.1Q45.2 52.4 46.6 51.6M55 54.1Q54.8 52.4 53.4 51.6M62.9 51.3Q61.5 49.9 59.8 50.2","none","#DFA24C",1.8],["M38 32c-3-3 3-5 0-9M50 29c-3-3 3-5 0-9M62 32c-3-3 3-5 0-9","none","#FFE9B8",2]],[["M22 64H78C84 64 88 67 90 72L93 81C95 86 92 90 86 90H67C63 90 61 92 61 95L62 120H38L39 95C39 92 37 90 33 90H14C8 90 5 86 7 81L10 72C12 67 16 64 22 64Z","#C98A52","#2A1B3D",1.7],["M45.5 95v14M54.5 97v12","none","#9A6234",1.4],["M20.6 59.5L79.4 59.5L85.3 80.5L81.9 83.8L18.1 83.8L14.7 80.5Z","#6DB36B","#2A1B3D",1.7],["M20.2 69.6L22.7 69.6M18.1 76.3L24.8 76.3M79.8 69.6L77.3 69.6M81.9 76.3L75.2 76.3","none","#3F8A4A",1.4],["M21.4 62C21.4 50.2 33.2 44.4 50 44.4C66.8 44.4 78.6 50.2 78.6 62C78.6 73.8 66.8 79.6 50 79.6C33.2 79.6 21.4 73.8 21.4 62Z","#F0A848","#2A1B3D",1.7],["M38.2 57.4A11.8 4.2 0 1 0 61.8 57.4A11.8 4.2 0 1 0 38.2 57.4Z","#9A5520","#2A1B3D",1.7],["M25.6 58.6Q28.2 57.4 29.8 59.1M30.7 52.3Q33.2 53.2 33.6 55.3M42.4 47.7Q43.7 49.4 42.9 51.5M57.6 47.7Q56.3 49.4 57.1 51.5M69.3 52.3Q66.8 53.2 66.4 55.3M74.4 58.6Q71.8 57.4 70.2 59.1","none","#C67F2E",1.8],["M29 69.1A4.2 3 0 1 0 37.4 69.1A4.2 3 0 1 0 29 69.1ZM62.6 69.1A4.2 3 0 1 0 71 69.1A4.2 3 0 1 0 62.6 69.1Z","#F2604D","none",0],["M41.2 67.5L41.3 67.5M58.8 67.5L58.9 67.5","none","#2A1B3D",4.8],["M45.4 71.2Q50 75.4 54.6 71.2","none","#2A1B3D",1.7],["M35 36c-3-4 3-6 0-11M50 33c-3-4 3-6 0-11M65 36c-3-4 3-6 0-11","none","#FFFFFF",2]]]},"karréta":{"dark":[[["M-4 91Q24 88 50 90T104 89V104H-4Z","#3E7F63","none",0],["M36 94.5a14 2 0 1 0 28 0a14 2 0 1 0 -28 0Z","#2E6450","none",0],["M40 100.5l-2 -4.5M43 100.5l1 -5.5M66 99l-2 -4.5M69 99l1 -5.5M83 95l-2 -4M86 95l1 -4.5","none","#8FCB7E",2],["M47 26C46 14 38 5 27 6C12 7 7 22 7 40C7 56 10 68 13 80H23C25 70 27 56 26 42C25.5 32 27 22 32 22C36 22 38 26 40 31ZM53 26C54 14 62 5 73 6C88 7 93 22 93 38C93 50 90 60 87 69H77C75 61 73 52 74 42C74.5 32 73 22 68 22C64 22 62 26 60 31Z","#D8CBFF","#2A1B3D",2.8],["M37 14C26 9 14 18 14 38C14 52 16 64 18 74C20 64 21 54 20 41C19 27 26 17 37 14ZM63 14C74 9 86 18 86 37C86 48 84 57 82 64C80 56 79 50 80 41C81 27 74 17 63 14Z","#FF8FB4","none",0],["M11 77H25V84C31 84 35 87 35 91H11ZM75 66H89V73C95 73 98 76 98 80H75Z","#E8463F","#2A1B3D",2.8],["M43 65L33.5 60.5M57 65L66.5 60.5M45.5 72L44 77M54.5 72L56 77","none","#2A1B3D",8.6],["M36.4 79a5.4 3.8 0 1 0 10.8 0a5.4 3.8 0 1 0 -10.8 0ZM52.8 79a5.4 3.8 0 1 0 10.8 0a5.4 3.8 0 1 0 -10.8 0Z","#D8CBFF","#2A1B3D",2.8],["M38.5 67a11.5 10 0 1 0 23 0a11.5 10 0 1 0 -23 0Z","#D8CBFF","#2A1B3D",2.9],["M43 65L33.5 60.5M57 65L66.5 60.5M45.5 72L44 77M54.5 72L56 77","none","#D8CBFF",3.4],["M43.6 68a6.4 6 0 1 0 12.8 0a6.4 6 0 1 0 -12.8 0Z","#FFFFFF","none",0],["M50 21C63 21 71 28 71 40C71 52 62 59 50 59C38 59 29 52 29 40C29 28 37 21 50 21Z","#D8CBFF","#2A1B3D",2.9],["M37.6 37a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0 -6.8 0ZM55.6 37a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0 -6.8 0Z","#2A1B3D","none",0],["M41 35.7a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0ZM59 35.7a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0ZM40 49a10 6 0 1 0 20 0a10 6 0 1 0 -20 0Z","#FFFFFF","none",0],["M47 51H53V55H47ZM50 51V55","#FFFFFF","#2A1B3D",1.4],["M46.5 42.5H53.5L50 46.5Z","#FF6C9A","#2A1B3D",1.7],["M50 46.5V49M43.5 50q3.5 2.5 6.5 -1q3 3.5 6.5 1","none","#2A1B3D",2.2],["M32.3 45a3.2 2.2 0 1 0 6.4 0a3.2 2.2 0 1 0 -6.4 0ZM61.3 45a3.2 2.2 0 1 0 6.4 0a3.2 2.2 0 1 0 -6.4 0Z","#FF8FAB","none",0],["M71 71h-3.5M71 77h-3.5","none","#CFC6FF",2.4]]],"back":[["M-40 -8H140V108H-40Z","#BFE6FF","none",0],["M-33 58C-12 46 12 50 34 56C62 44 96 46 133 60V101H-33Z","#8FCB7E","none",0],["M-40 76H140V110H-40Z","#E3B27C","#2A1B3D",1.7],["M-24 95H-4M30 97H54M88 95H112","none","#B9824A",1.6]],"stage":[[["M-2.5 60a13.5 28 0 1 0 27 0a13.5 28 0 1 0 -27 0ZM75.5 60a13.5 28 0 1 0 27 0a13.5 28 0 1 0 -27 0ZM14 57H86V64H14Z","#A8683A","#2A1B3D",1.7],["M2.5 60a8.5 21 0 1 0 17 0a8.5 21 0 1 0 -17 0ZM80.5 60a8.5 21 0 1 0 17 0a8.5 21 0 1 0 -17 0Z","#E9BE7C","#2A1B3D",1.7],["M11 39V81M4 48L18 72M18 48L4 72M89 39V81M82 48L96 72M96 48L82 72","none","#2A1B3D",1.7],["M8 60a3 5 0 1 0 6 0a3 5 0 1 0 -6 0ZM86 60a3 5 0 1 0 6 0a3 5 0 1 0 -6 0Z","#2A1B3D","none",0],["M-1 26C-13 19 -19 26 -22 38C-16 31 -10 30 -2 33ZM1 12C-10 4 -19 8 -24 19C-17 14 -9 14 0 19Z","#6DB04E","#2A1B3D",1.7],["M1 26.2H101a3.4 3.4 0 0 1 0 6.8H1a3.4 3.4 0 0 1 0 -6.8ZM6 19H105a3.4 3.4 0 0 1 0 6.8H6a3.4 3.4 0 0 1 0 -6.8ZM2 11.8H99a3.4 3.4 0 0 1 0 6.8H2a3.4 3.4 0 0 1 0 -6.8ZM9 4.6H96a3.4 3.4 0 0 1 0 6.8H9a3.4 3.4 0 0 1 0 -6.8Z","#CBE07A","#2A1B3D",1.7],["M16 26.6v6M60 26.6v6M89 26.6v6M44 19.4v6M80 19.4v6M15 12.2v6M57 12.200v6M88 12.2v6M42 5v6M80 5v6","none","#2A1B3D",1.7],["M100.2 29.6a1.4 2 0 1 0 2.8 0a1.4 2 0 1 0 -2.8 0ZM104.2 22.4a1.4 2 0 1 0 2.8 0a1.4 2 0 1 0 -2.8 0ZM98.2 15.2a1.4 2 0 1 0 2.8 0a1.4 2 0 1 0 -2.8 0ZM95.2 8a1.4 2 0 1 0 2.8 0a1.4 2 0 1 0 -2.8 0Z","#FBFFE4","none",0],["M26 0h5v36h-5ZM69 0h5v36h-5Z","#B9773F","#2A1B3D",1.7],["M20 35H80V68Q80 71 77 71H23Q20 71 20 68Z","#E9BE7C","#2A1B3D",1.7],["M33.1 48a6.4 6.4 0 1 0 12.8 0a6.4 6.4 0 1 0 -12.8 0ZM54.1 48a6.4 6.4 0 1 0 12.8 0a6.4 6.4 0 1 0 -12.8 0Z","#FFF7EC","#2A1B3D",1.7],["M36.5 48.6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0ZM57.5 48.6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z","#2A1B3D","none",0],["M39.6 47.4a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0ZM60.6 47.4a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0Z","#FFFFFF","none",0],["M40.5 58h19q-1 8.5 -9.5 8.5t-9.5 -8.5Z","#7A2E3B","#2A1B3D",1.7],["M25.8 59a4.2 2.8 0 1 0 8.4 0a4.2 2.8 0 1 0 -8.4 0ZM65.8 59a4.2 2.8 0 1 0 8.4 0a4.2 2.8 0 1 0 -8.4 0Z","#FF8FAB","none",0]],[["M119.8 48C115.3 42 110.8 43.5 108.5 48.8C113 46.5 116 47.3 119.8 48C116 49.5 113 53.3 113.8 57.8C116 53.3 118.3 50.3 119.8 48C121.3 51 123.5 54 126.5 56.3C126.5 51.8 123.5 48.8 119.8 48C123.5 46.5 128 46.5 131 49.5C128.8 43.5 123.5 42 119.8 48ZM-16 3C-23 -2 -27 2 -29 11C-24 7 -21 6 -16 10ZM-16 14C-24 11 -28 17 -29 27C-25 20 -21 19 -16 21Z","#6DB04E","#2A1B3D",1.7],["M-20 3.5H31a3 3 0 0 1 0 6H-20a3 3 0 0 1 0 -6ZM-22 10H33a3 3 0 0 1 0 6H-22a3 3 0 0 1 0 -6ZM-20 16.5H31a3 3 0 0 1 0 6H-20a3 3 0 0 1 0 -6Z","#CBE07A","#2A1B3D",1.7],["M-15 25L31 25L31 50Q31 52 29 52L-13 52Q-15 52 -15 50Z","#E9BE7C","#2A1B3D",1.7],["M52.9 56.1C59.2 54 67.6 54.7 74.6 54.7C80.2 54.7 83.7 54 87.2 52.6C90 49.1 95.6 49.8 97.7 54.7C99.8 57.5 102.6 60.3 102.6 63.8C102.6 67.3 99.1 68.7 95.6 67.3C93.5 66.6 92.1 65.9 90.7 65.2C90 70.1 87.9 72.9 84.4 73.6L85.8 83.4L79.5 83.4L76.7 74.3C71.1 75.7 64.8 75.7 60.6 74.3L57.1 83.4L50.8 83.4L52.9 71.5C49.4 65.9 49.4 58.9 52.9 56.1Z","#B98458","#2A1B3D",1.7],["M-11 -1L-6.5 -1L-6.5 26L-11 26ZM5.8 -1L10.3 -1L10.3 26L5.8 26ZM22.5 -1L27 -1L27 26L22.5 26ZM26.7 50L73.7 56A2 2 0 0 0 74.3 52L27.3 46A2 2 0 0 0 26.7 50ZM118 76C119 62 119 56 119 49h2.500c-.5 7 .5 13 1.500 27Z","#B9773F","#2A1B3D",1.7],["M92.1 51.9C85.8 51.9 83 46.3 86.5 40.7C87.2 44.2 90 47 93.5 47.7ZM95.6 51.9C101.9 51.9 104.7 46.3 101.2 40.7C100.5 44.2 97.7 47 94.2 47.7Z","#FFFFFF","#2A1B3D",1.7],["M43.1 73.2L45.9 87.9L51.5 87.9L50.8 73.2ZM62 73.2L58.5 87.9L64.1 87.9L69 73.2Z","#CDB592","#2A1B3D",1.7],["M38.9 60.6C45.2 58.5 53.6 59.2 60.6 59.2C66.2 59.2 69.7 58.5 73.2 57.1C76 53.6 81.6 54.3 83.7 59.2C85.8 62 88.6 64.8 88.6 68.3C88.6 71.8 85.1 73.2 81.6 71.8C79.5 71.1 78.1 70.4 76.7 69.7C76 74.6 73.9 77.4 70.4 78.1L73.2 87.9L66.9 87.9L62.7 78.8C57.1 80.2 50.8 80.2 46.6 78.8L41 87.9L34.7 87.9L38.9 76C35.4 70.4 35.4 63.4 38.9 60.6Z","#F3E0BF","#2A1B3D",1.7],["M70.1 62.2L88.1 53.2A2.5 2.5 0 0 0 85.9 48.8L67.9 57.8A2.5 2.5 0 0 0 70.1 62.2Z","#B9773F","#2A1B3D",1.7],["M78.1 56.4C71.8 56.4 69 50.8 72.5 45.2C73.2 48.7 76 51.5 79.5 52.2ZM81.6 56.4C87.9 56.4 90.7 50.8 87.2 45.2C86.5 48.7 83.7 51.5 80.2 52.2Z","#FFFFFF","#2A1B3D",1.7],["M-11 69A19 19 0 1 0 27 69A19 19 0 1 0 -11 69Z","#A8683A","#2A1B3D",1.7],["M-5.6 69A13.6 13.6 0 1 0 21.6 69A13.6 13.6 0 1 0 -5.6 69Z","#E9BE7C","#2A1B3D",1.7],["M-5.3 66.7L21.3 71.3M3.4 56.3L12.6 81.7M16.7 58.7L-0.7 79.3M-1 3.5L-1 9.5M16 10L16 16M-2 16.5L-2 22.5M36.8 64.8Q32.6 69 34 76.7","none","#2A1B3D",1.7],["M-6.4 34.5a5.4 5.4 0 1 0 10.8 0a5.4 5.4 0 1 0 -10.8 0ZM11.6 34.5a5.4 5.4 0 1 0 10.8 0a5.4 5.4 0 1 0 -10.8 0Z","#FFF7EC","#2A1B3D",1.7],["M-3.2 34.9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0ZM14.8 34.9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0Z","#2A1B3D","none",0],["M-0.5 33.9a0.9 0.9 0 1 0 1.9 0a0.9 0.9 0 1 0 -1.9 0ZM17.5 33.9a0.9 0.9 0 1 0 1.9 0a0.9 0.9 0 1 0 -1.9 0ZM29.8 6.5a1.2 1.7 0 1 0 2.4 0a1.2 1.7 0 1 0 -2.4 0ZM31.8 13a1.2 1.7 0 1 0 2.4 0a1.2 1.7 0 1 0 -2.4 0ZM29.8 19.5a1.2 1.7 0 1 0 2.4 0a1.2 1.7 0 1 0 -2.4 0ZM90 13c1-7 12-8 14-2c7-1 9 8 2 10H89c-6-1-5-8 1-8Z","#FFFFFF","none",0],["M4.6 69a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0 -6.8 0ZM78.7 61.3A1.5 1.5 0 1 0 81.7 61.3A1.5 1.5 0 1 0 78.7 61.3ZM84.7 67.2A1.1 1.1 0 1 0 86.9 67.2A1.1 1.1 0 1 0 84.7 67.2ZM92.7 56.8A1.5 1.5 0 1 0 95.7 56.8A1.5 1.5 0 1 0 92.7 56.8ZM98.7 62.7A1.1 1.1 0 1 0 100.9 62.7A1.1 1.1 0 1 0 98.7 62.7Z","#2A1B3D","none",0],["M2 41.5L14 41.5Q13.4 47 8 47Q2.6 47 2 41.5Z","#7A2E3B","#2A1B3D",1.3],["M-11.9 42a3.4 2.3 0 1 0 6.8 0a3.4 2.3 0 1 0 -6.8 0ZM21.1 42a3.4 2.3 0 1 0 6.8 0a3.4 2.3 0 1 0 -6.8 0Z","#FF8FAB","none",0]],[["M-18.3 48C-22.8 42 -27.3 43.5 -29.5 48.8C-25 46.5 -22 47.3 -18.3 48C-22 49.5 -25 53.3 -24.3 57.8C-22 53.3 -19.8 50.3 -18.3 48C-16.8 51 -14.5 54 -11.5 56.3C-11.5 51.8 -14.5 48.8 -18.3 48C-14.5 46.5 -10 46.5 -7 49.5C-9.3 43.5 -14.5 42 -18.3 48ZM1 3C-6 -2 -10 2 -12 11C-7 7 -4 6 1 10ZM1 14C-7 11 -11 17 -12 27C-8 20 -4 19 1 21Z","#6DB04E","#2A1B3D",1.7],["M-3 3.5H48a3 3 0 0 1 0 6H-3a3 3 0 0 1 0 -6ZM-5 10H50a3 3 0 0 1 0 6H-5a3 3 0 0 1 0 -6ZM-3 16.5H48a3 3 0 0 1 0 6H-3a3 3 0 0 1 0 -6Z","#CBE07A","#2A1B3D",1.7],["M2 25L48 25L48 50Q48 52 46 52L4 52Q2 52 2 50Z","#E9BE7C","#2A1B3D",1.7],["M69.9 56.1C76.2 54 84.6 54.7 91.6 54.7C97.2 54.7 100.7 54 104.2 52.6C107 49.1 112.6 49.8 114.7 54.7C116.8 57.5 119.6 60.3 119.6 63.8C119.6 67.3 116.1 68.7 112.6 67.3C110.5 66.6 109.1 65.9 107.7 65.2C107 70.1 104.9 72.9 101.4 73.6L95.8 83.4L89.5 83.4L93.7 74.3C88.1 75.7 81.8 75.7 77.6 74.3L81.1 83.4L74.8 83.4L69.9 71.5C66.4 65.9 66.4 58.9 69.9 56.1Z","#B98458","#2A1B3D",1.7],["M6 -1L10.5 -1L10.5 26L6 26ZM22.8 -1L27.3 -1L27.3 26L22.8 26ZM39.5 -1L44 -1L44 26L39.5 26ZM43.7 50L90.7 56A2 2 0 0 0 91.3 52L44.3 46A2 2 0 0 0 43.7 50ZM-20 76C-19 62 -19 56 -19 49h2.500c-.5 7 .5 13 1.500 27Z","#B9773F","#2A1B3D",1.7],["M109.1 51.9C102.8 51.9 100 46.3 103.5 40.7C104.2 44.2 107 47 110.5 47.7ZM112.6 51.9C118.9 51.9 121.7 46.3 118.2 40.7C117.5 44.2 114.7 47 111.2 47.7Z","#FFFFFF","#2A1B3D",1.7],["M60.1 73.2L51 87.9L56.6 87.9L67.8 73.2ZM79 73.2L84.6 87.9L90.2 87.9L86 73.2Z","#CDB592","#2A1B3D",1.7],["M55.9 60.6C62.2 58.5 70.6 59.2 77.6 59.2C83.2 59.2 86.7 58.5 90.2 57.1C93 53.6 98.6 54.3 100.7 59.2C102.8 62 105.6 64.8 105.6 68.3C105.6 71.8 102.1 73.2 98.6 71.8C96.5 71.1 95.1 70.4 93.7 69.7C93 74.6 90.9 77.4 87.4 78.1L83.2 87.9L76.9 87.9L79.7 78.8C74.1 80.2 67.8 80.2 63.6 78.8L65 87.9L58.7 87.9L55.9 76C52.4 70.4 52.4 63.4 55.9 60.6Z","#F3E0BF","#2A1B3D",1.7],["M87.1 62.2L105.1 53.2A2.5 2.5 0 0 0 102.9 48.8L84.9 57.8A2.5 2.5 0 0 0 87.1 62.2Z","#B9773F","#2A1B3D",1.7],["M95.1 56.4C88.8 56.4 86 50.8 89.5 45.2C90.2 48.7 93 51.5 96.5 52.2ZM98.6 56.4C104.9 56.4 107.7 50.8 104.2 45.2C103.5 48.7 100.7 51.5 97.2 52.2Z","#FFFFFF","#2A1B3D",1.7],["M6 69A19 19 0 1 0 44 69A19 19 0 1 0 6 69Z","#A8683A","#2A1B3D",1.7],["M11.4 69A13.6 13.6 0 1 0 38.6 69A13.6 13.6 0 1 0 11.4 69Z","#E9BE7C","#2A1B3D",1.7],["M13.8 61.5L36.2 76.5M25.9 55.5L24.1 82.5M37.1 63.1L12.9 74.9M16 3.5L16 9.5M33 10L33 16M15 16.5L15 22.5M53.8 64.8Q49.6 69 51 76.7","none","#2A1B3D",1.7],["M10.6 34.5a5.4 5.4 0 1 0 10.8 0a5.4 5.4 0 1 0 -10.8 0ZM28.6 34.5a5.4 5.4 0 1 0 10.8 0a5.4 5.4 0 1 0 -10.8 0Z","#FFF7EC","#2A1B3D",1.7],["M13.8 34.9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0ZM31.8 34.9a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0Z","#2A1B3D","none",0],["M16.5 33.9a0.9 0.9 0 1 0 1.9 0a0.9 0.9 0 1 0 -1.9 0ZM34.5 33.9a0.9 0.9 0 1 0 1.9 0a0.9 0.9 0 1 0 -1.9 0ZM46.8 6.5a1.2 1.7 0 1 0 2.4 0a1.2 1.7 0 1 0 -2.4 0ZM48.8 13a1.2 1.7 0 1 0 2.4 0a1.2 1.7 0 1 0 -2.4 0ZM46.8 19.5a1.2 1.7 0 1 0 2.4 0a1.2 1.7 0 1 0 -2.4 0ZM90 13c1-7 12-8 14-2c7-1 9 8 2 10H89c-6-1-5-8 1-8Z","#FFFFFF","none",0],["M21.6 69a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0 -6.8 0ZM95.7 61.3A1.5 1.5 0 1 0 98.7 61.3A1.5 1.5 0 1 0 95.7 61.3ZM101.7 67.2A1.1 1.1 0 1 0 103.9 67.2A1.1 1.1 0 1 0 101.7 67.2ZM109.7 56.8A1.5 1.5 0 1 0 112.7 56.8A1.5 1.5 0 1 0 109.7 56.8ZM115.7 62.7A1.1 1.1 0 1 0 117.9 62.7A1.1 1.1 0 1 0 115.7 62.7Z","#2A1B3D","none",0],["M19 41.5L31 41.5Q30.4 47 25 47Q19.6 47 19 41.5Z","#7A2E3B","#2A1B3D",1.3],["M5.1 42a3.4 2.3 0 1 0 6.8 0a3.4 2.3 0 1 0 -6.8 0ZM38.1 42a3.4 2.3 0 1 0 6.8 0a3.4 2.3 0 1 0 -6.8 0Z","#FF8FAB","none",0]]]},"lembu":{"dark":[[["M6.4 94.3C1.6 95.1 0 89.5 4 87.1C4 82.3 8.8 80.7 11.2 83.1C12.8 79.1 20 78.3 21.6 83.1C25.6 81.5 29.6 84.7 28 88.7C32 90.3 30.4 95.9 25.6 94.3C24 96.7 18.4 96.7 16.8 95.1C14.4 97.5 8 97.5 6.4 94.3ZM77.5 12.7C74.3 13.3 73.2 9.5 75.9 7.9C75.9 4.6 79.1 3.6 80.8 5.2C81.8 2.5 86.7 1.9 87.8 5.2C90.5 4.1 93.2 6.3 92.1 9C94.8 10 93.7 13.8 90.5 12.7C89.4 14.4 85.6 14.4 84.5 13.3C82.9 14.9 78.6 14.9 77.5 12.7Z","#CFC6FF","none",0],["M36 50C22 50 4 42 3 25C2 11 18 8 26 19C32 28 35 40 36 50ZM56 50C70 50 88 42 89 25C90 11 74 8 66 19C60 28 57 40 56 50Z","#E4F4FF","#2A1B3D",2.8],["M31 43C26 34 20 26 13 21M61 43C66 34 72 26 79 21","none","#9CC4E8",1.7],["M41 54L39 65M51 54L53 65M31 46L23 53M61 46L69 53","none","#2A1B3D",9.4],["M32.1 67a5.4 4 0 1 0 10.8 0a5.4 4 0 1 0 -10.8 0ZM49.1 67a5.4 4 0 1 0 10.8 0a5.4 4 0 1 0 -10.8 0ZM18.1 53.5a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0ZM65.1 53.5a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0ZM46 14C57 14 64 23 64 35C64 49 57 58 46 58C35 58 28 49 28 35C28 23 35 14 46 14Z","#A992F0","#2A1B3D",2.8],["M41 54L39 65M51 54L53 65M31 46L23 53M61 46L69 53","none","#A992F0",3.8],["M36.5 48a9.5 7.5 0 1 0 19 0a9.5 7.5 0 1 0 -19 0Z","#CDBFFA","none",0],["M32 30a6.8 6.8 0 1 0 13.6 0a6.8 6.8 0 1 0 -13.6 0ZM46.4 30a6.8 6.8 0 1 0 13.6 0a6.8 6.8 0 1 0 -13.6 0Z","#FFF7EC","#2A1B3D",2.8],["M36.3 31a3.1 3.1 0 1 0 6.2 0a3.1 3.1 0 1 0 -6.2 0ZM50.7 31a3.1 3.1 0 1 0 6.2 0a3.1 3.1 0 1 0 -6.2 0Z","#2A1B3D","none",0],["M39.5 29.8a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0ZM53.9 29.8a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0Z","#FFFFFF","none",0],["M40 40q6 2 12 0q0 7 -6 7t-6 -7Z","#7A2E3B","#2A1B3D",2.2],["M30.7 40a2.8 1.9 0 1 0 5.6 0a2.8 1.9 0 1 0 -5.6 0ZM55.7 40a2.8 1.9 0 1 0 5.6 0a2.8 1.9 0 1 0 -5.6 0Z","#FF8FAB","none",0],["M8 61q3 6 9 8M84 61q-3 6 -9 8","none","#CFC6FF",2.6],["M65.3 87.1L73.1 82L72.2 92.3L65.3 91.4ZM54.1 83.7C52.4 77.7 49 74.2 43.8 72.5C43.8 78.5 46.4 82.8 49.8 85.4Z","#3FA7F5","#2A1B3D",2],["M44.7 84.6L35.2 89.7L45.5 93.6Z","#FFB547","#2A1B3D",2],["M42.1 88.9A12.3 7.7 0 1 0 67.9 88.9A12.3 7.7 0 1 0 42.1 88.9Z","#6EC6FF","#2A1B3D",2],["M52.4 89.7C50.7 81.1 56.7 72.5 67 69.1C67.9 74.2 67 77.7 65.3 81.1C65.3 84.6 63.6 88 60.2 91.4C56.7 93.2 53.3 92.3 52.4 89.7Z","#3FA7F5","#2A1B3D",2],["M45.6 86.7A1.5 1.5 0 1 0 48.9 86.7A1.5 1.5 0 1 0 45.6 86.7Z","#2A1B3D","none",0],["M78 87.5a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0 -15 0Z","#E8463F","#FFFFFF",2],["M82.7 84.7L88.3 90.3M88.3 84.7L82.7 90.3","none","#FFFFFF",2.7]],[["M22 56V70M34 56V70M14 43Q0 49 13 57M42 43Q56 49 43 57","none","#2A1B3D",9.4],["M14 73a6 4 0 1 0 12 0a6 4 0 1 0 -12 0ZM30 73a6 4 0 1 0 12 0a6 4 0 1 0 -12 0ZM28 15C39 15 46 24 46 36C46 50 39 59 28 59C17 59 10 50 10 36C10 24 17 15 28 15Z","#A992F0","#2A1B3D",2.8],["M22 56V70M34 56V70M14 43Q0 49 13 57M42 43Q56 49 43 57","none","#A992F0",3.8],["M21.5 49a9.5 7.5 0 1 0 19 0a9.5 7.5 0 1 0 -19 0Z","#CDBFFA","none",0],["M10.6 56a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0ZM36.6 56a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z","#A992F0","#2A1B3D",2.8],["M15 27q4 -5 8 0M29 26.5q4 -5 8 0","none","#2A1B3D",2.8],["M23.5 40a9.5 8.6 0 1 0 19 0a9.5 8.6 0 1 0 -19 0Z","#7A2E3B","#2A1B3D",2.8],["M28.8 44.8a5.2 2.5 0 1 0 10.4 0a5.2 2.5 0 1 0 -10.4 0ZM13 36a3 2 0 1 0 6 0a3 2 0 1 0 -6 0Z","#FF8FAB","none",0],["M54 28q4 7 0 14M63 21q7 14 0 28M72 14q10 21 0 42","none","#FFD34E",3.8],["M59.6 68.5C51.2 69.5 46.9 64.2 49 56.8C53.3 62.1 57.5 63.2 63.9 63.7L68.1 63.7C74.5 63.2 78.7 62.1 83 56.8C85.1 64.2 80.8 69.5 72.4 68.5Z","#F2E6C9","#2A1B3D",2],["M57.5 71.6C53.3 68.5 48 69.5 45.9 73.8C50.1 76.9 54.3 76.9 57.5 75.9ZM74.5 71.6C78.7 68.5 84 69.5 86.1 73.8C81.9 76.9 77.7 76.9 74.5 75.9ZM56.5 70.6C56.5 64.2 75.5 64.2 75.5 70.6C75.5 75.9 74.5 80.1 76.6 85.4C76.6 92.8 72.4 97.1 66 97.1C59.6 97.1 55.4 92.8 55.4 85.4C57.5 80.1 56.5 75.9 56.5 70.6Z","#A9683A","#2A1B3D",2],["M59.1 85.4L72.9 85.4C72.9 91.8 70.2 95 66 95C61.8 95 59.1 91.8 59.1 85.4Z","#7A2E3B","#2A1B3D",1.6],["M62.4 92.4A3.4 1.7 0 1 0 69.6 92.4A3.4 1.7 0 1 0 62.4 92.4Z","#FF8FAB","none",0],["M55.6 82.5A9.9 4.5 0 1 0 76.4 82.5A9.9 4.5 0 1 0 55.6 82.5Z","#FBE0C6","#2A1B3D",2],["M60.1 80.8L61.5 82.5M71.9 80.8L70.5 82.5","none","#2A1B3D",2],["M58.4 73.1A2.9 3 0 1 0 64.3 73.1A2.9 3 0 1 0 58.4 73.1ZM67.7 73.1A2.9 3 0 1 0 73.6 73.1A2.9 3 0 1 0 67.7 73.1Z","#FFFFFF","none",0],["M60.1 73.5A1.8 2 0 1 0 63.9 73.5A1.8 2 0 1 0 60.1 73.5ZM68.1 73.5A1.8 2 0 1 0 71.9 73.5A1.8 2 0 1 0 68.1 73.5Z","#2A1B3D","none",0],["M79.5 86a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0 -15 0Z","#E8463F","#FFFFFF",2],["M84.2 83.2L89.8 88.8M89.8 83.2L84.2 88.8","none","#FFFFFF",2.7]],[["M1 60C1 53 14 51 34 51H64C84 51 95 54 95 60C95 68 78 71 48 71C16 71 1 68 1 60Z","#C98A4E","#2A1B3D",2.8],["M9 66l-1.5 -5M12 67l1 -6M38 69l-1.5 -5M41 69l1 -6","none","#4F9A54",2],["M46 60a11.4 4.4 0 1 0 24 0a11.4 4.4 0 1 0 -24 0Z","#5A3018","#2A1B3D",2.8],["M69 59C70 51 74 49 77 45C80 41 84 43 85 47C90 50 92 55 93 59ZM70 34l5 -2.5l3.5 4l-2.5 4.5l-5.5 -.5ZM83 32l4.5 -1.5l2.5 3.5l-2 4l-4.5 -.8Z","#E0A25E","#2A1B3D",2.2],["M17 47V55M31 47V55M39 33L49 20M39 41L52 37","none","#2A1B3D",9.4],["M9.5 58a6 4 0 1 0 12 0a6 4 0 1 0 -12 0ZM26.5 58a6 4 0 1 0 12 0a6 4 0 1 0 -12 0ZM24 6C35 6 42 15 42 27C42 41 35 50 24 50C13 50 6 41 6 27C6 15 13 6 24 6Z","#A992F0","#2A1B3D",2.8],["M17 47V55M31 47V55M39 33L49 20M39 41L52 37","none","#A992F0",3.8],["M17 40a9.5 7.5 0 1 0 19 0a9.5 7.5 0 1 0 -19 0Z","#CDBFFA","none",0],["M11.6 22a6.8 6.8 0 1 0 13.6 0a6.8 6.8 0 1 0 -13.6 0ZM25.6 22a6.8 6.8 0 1 0 13.6 0a6.8 6.8 0 1 0 -13.6 0Z","#FFF7EC","#2A1B3D",2.8],["M16.9 23.8a3.1 3.1 0 1 0 6.2 0a3.1 3.1 0 1 0 -6.2 0ZM30.9 23.8a3.1 3.1 0 1 0 6.2 0a3.1 3.1 0 1 0 -6.2 0Z","#2A1B3D","none",0],["M20.1 22.6a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0ZM34.1 22.6a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0Z","#FFFFFF","none",0],["M20 32q6 2 12 0q0 7 -6 7t-6 -7Z","#7A2E3B","#2A1B3D",2.2],["M10 32a2.8 1.9 0 1 0 5.6 0a2.8 1.9 0 1 0 -5.6 0Z","#FF8FAB","none",0],["M45 9L57 7L58 12L54.5 12.5L59.5 46L54 47L49 13.5L46 14Z","#F2C27A","#2A1B3D",2.2],["M50 47L65 45L67 62Q59 66.5 52 63.5Z","#C9CDE0","#2A1B3D",2.8],["M46 20a5 5 0 1 0 10 0a5 5 0 1 0 -10 0ZM49 36.5a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z","#A992F0","#2A1B3D",2.8],["M46.7 91.5L46.7 97.8L52.1 97.8L52.1 91.5ZM61.1 91.5L61.1 97.8L66.5 97.8L66.5 91.5ZM68.3 88.8L79.1 95.1L67.4 94.7ZM44.9 83.4C38.6 83.4 35 87.9 30.5 91.5C30.5 95.1 37.7 95.1 44.9 95.1ZM44 84.3C40.4 80.7 40.4 76.2 43.1 75.3C46.7 76.2 47.6 80.7 46.7 84.3Z","#E0B79C","#2A1B3D",2],["M44 94.7C44 81.6 49.4 74.4 57.5 74.4C65.6 74.4 71 81.6 71 94.7Z","#B9A39A","#2A1B3D",2],["M44.9 89.7L70.1 89.7M50.3 79.3L50.3 94.2M55.3 75.3L55.3 94.2M60.2 75.3L60.2 94.2M65.2 78.5L65.2 94.2","none","#5B4032",1.7],["M36.3 89.2A1.4 1.4 0 1 0 39.1 89.2A1.4 1.4 0 1 0 36.3 89.2Z","#2A1B3D","none",0],["M79.5 87a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0 -15 0Z","#E8463F","#FFFFFF",2],["M84.2 84.2L89.8 89.8M89.8 84.2L84.2 89.8","none","#FFFFFF",2.7]]],"back":[["M-40 -8H140V108H-40Z","#BFE6FF","none",0],["M-23 11c1-7 12-8 14-2c7-1 9 8 2 10H-24c-6-1-5-8 1-8Z","#FFFFFF","none",0],["M-33 66C-10 60 20 62 50 66C80 70 110 64 133 62V101H-33Z","#8FCB7E","none",0],["M-40 80H140V110H-40Z","#C98A4E","#2A1B3D",1.7],["M-22 90h5M4 96h5M84 92h5M112 88h5","none","#A06A38",2]],"stage":[[["M30 90a25 3.4 0 1 0 50 0a25 3.4 0 1 0 -50 0Z","#A06A38","none",0],["M62.7 34.1C44 8.9 13.3 -3.9 3.2 8C-0.6 20.9 26.9 38.3 59.4 38.7Z","#E4F4FF","#2A1B3D",1.7],["M21.1 8.2C33.1 -7.4 55 -6.9 65.5 6.6C75.4 19.1 72.9 33.8 61.9 42.3L52.4 49.8C39.4 39.6 25.2 21.5 21.1 8.2Z","#7B5FB5","#2A1B3D",1.7],["M27.7 60.5C24.7 48.9 41.5 40.8 64.8 34.7L76.3 54C63.6 62.3 34 67.5 27.7 60.5Z","#8F72C2","#2A1B3D",1.7],["M65.2 36.7C42.2 21.4 0.1 24.8 -6 42.1C-5.5 56.2 30 56.1 62.4 44.3Z","#E4F4FF","#2A1B3D",1.7],["M49.2 38.5C34.4 35 18.1 34.8 5 41.2M46.3 45.1C33.8 43.2 22 45.3 10.5 49.4","none","#9CC4E8",1.3],["M16 27.5C21.2 8.5 41.8 0.8 56.6 9.2C70.4 17.3 73.5 31.8 66.5 43.9L60.6 54.3C44.7 49.8 24.8 38.3 16 27.5Z","#6A4FA6","#2A1B3D",1.7],["M71.1 28.1C62.8 16.4 37.4 8.6 18 24","none","#2A1B3D",2],["M31.1 23.5C37.5 20.2 44.3 20.7 49.9 22.8C43.6 23.7 38.2 25.2 33.4 29.4C30.8 27.9 29.6 26.1 31.1 23.5Z","#A58AD6","none",0],["M63.9 23.7C75.4 19.6 85.8 26.9 88.9 38.6C90.2 46.5 89 50.8 85.2 52.4L73.4 54.5C75.6 44 72.5 32.3 63.9 23.7Z","#8F72C2","#2A1B3D",1.7],["M86.1 28.9C83.9 22.2 87.2 17.6 93.3 17.5M92.9 26.7C93.8 20.5 98.4 17.6 103.8 19.7","none","#2A1B3D",2.4],["M79.2 41.3A13 13 -10 1 0 104.8 36.8A13 13 -10 1 0 79.2 41.3Z","#8F72C2","#2A1B3D",1.7],["M82 37.8A5 5 -10 1 0 91.9 36A5 5 -10 1 0 82 37.8ZM92.6 35.9A5 5 -10 1 0 102.5 34.2A5 5 -10 1 0 92.6 35.9Z","#FFF7EC","#2A1B3D",1.7],["M85.6 37.3A2.5 2.5 -10 1 0 90.5 36.5A2.5 2.5 -10 1 0 85.6 37.3ZM96.2 35.5A2.5 2.5 -10 1 0 101.1 34.6A2.5 2.5 -10 1 0 96.2 35.5Z","#2A1B3D","none",0],["M88 35.9A0.9 0.9 -10 1 0 89.7 35.6A0.9 0.9 -10 1 0 88 35.9ZM98.6 34A0.9 0.9 -10 1 0 100.4 33.7A0.9 0.9 -10 1 0 98.6 34Z","#FFFFFF","none",0],["M89.8 44L98.7 42.4Q99 47.5 95.1 48.1Q91.2 48.8 89.8 44Z","#7A2E3B","#2A1B3D",1.3],["M81.5 44.5A2.8 1.9 -10 1 0 87 43.5A2.8 1.9 -10 1 0 81.5 44.5ZM100.5 41.1A2.2 1.8 -10 1 0 104.8 40.3A2.2 1.8 -10 1 0 100.5 41.1Z","#FF8FAB","none",0],["M80.1 52.3L88.2 58L85.3 64.6M64.7 57.1L68.2 65.6L63 70.6M46.2 61.3L45.7 70.6L39.2 73.7","none","#2A1B3D",5.6],["M80.1 52.3L88.2 58L85.3 64.6M64.7 57.1L68.2 65.6L63 70.6M46.2 61.3L45.7 70.6L39.2 73.7","none","#A58AD6",2.6],["M-22 60q9 1 16 -4M-18 71q10 1 18 -5","none","#6E9CCB",2]],[["M-9 90a42 3.6 0 1 0 84 0a42 3.6 0 1 0 -84 0Z","#A06A38","none",0],["M39.6 78.4L44.4 84.4L43.2 88M18 78.4L20.4 84.4L16.8 88M60 77.2L66 83.2L66 88","none","#2A1B3D",5.6],["M39.6 78.4L44.4 84.4L43.2 88M18 78.4L20.4 84.4L16.8 88M60 77.2L66 83.2L66 88","none","#A58AD6",2.6],["M-9.6 77.2C-15.6 54.4 1.2 34 21.6 34C40.8 34 52.8 47.2 52.8 64L52.8 78.4C33.6 83.2 6 83.2 -9.6 77.2Z","#6A4FA6","#2A1B3D",1.7],["M48 44.8C32.4 37.6 1.2 44.8 -9.6 72.4","none","#2A1B3D",2],["M3.6 64C8.4 56.8 15.6 53.2 22.8 52C16.8 56.8 12 61.6 9.6 68.8C6 68.8 3.6 67.6 3.6 64Z","#A58AD6","none",0],["M43.2 40C57.6 37.6 68.4 48.4 69.6 62.8C69.6 72.4 67.2 77.2 62.4 78.4L48 78.4C52.8 66.4 51.6 52 43.2 40Z","#8F72C2","#2A1B3D",1.7],["M63.8 49.6C60.6 41.7 64.1 35.9 71.4 35.3M71.6 46.4C72.2 38.8 77.5 35.1 84.2 37.1","none","#2A1B3D",2.4],["M56.5 65A15.6 15.6 -14 1 0 86.8 57.5A15.6 15.6 -14 1 0 56.5 65Z","#8F72C2","#2A1B3D",1.7],["M61.4 60Q63.5 53.3 68.5 58.4M73.2 57.2Q75.2 50.4 80.2 55.5","none","#2A1B3D",2],["M65.5 66.5C70.6 61.5 79.8 59.2 85.9 61.4C88.6 69.4 83.6 74.3 78.4 75.6C73.1 77 67.3 73.5 65.5 66.5Z","#7A2E3B","#2A1B3D",1.7],["M72.2 73.5C73.7 69.4 80.8 67.6 84.5 70.4C82.3 74 75.2 75.6 72.2 73.5ZM59.5 68.6A3.4 2.3 -14 1 0 66.1 67A3.4 2.3 -14 1 0 59.5 68.6Z","#FF8FAB","none",0],["M28.8 78.4L31.2 85.6L26.4 89.2M6 78.4L4.8 85.6L-1.2 89.2M50.4 78.4L56.4 84.4L55.2 89.2","none","#2A1B3D",5.6],["M28.8 78.4L31.2 85.6L26.4 89.2M6 78.4L4.8 85.6L-1.2 89.2M50.4 78.4L56.4 84.4L55.2 89.2","none","#A58AD6",2.6],["M95 55.5A20 20 0 0 1 100 71M103 48A31 31 0 0 1 111 72M111 40.5A42 42 0 0 1 122 73","none","#2A1B3D",5.4],["M95 55.5A20 20 0 0 1 100 71M103 48A31 31 0 0 1 111 72M111 40.5A42 42 0 0 1 122 73","none","#FFD34E",2.4]],[["M-46 50H146V110H-46Z","#C98A4E","none",0],["M-46 48C-20 44 20 46 50 47C90 48 120 45 146 46V55C120 54 90 57 50 56C20 55 -20 53 -46 57Z","#8FCB7E","none",0],["M0 51C6 58 10 66 20 71C38 78 56 84 70 92C80 96 92 97 101 93L100 88L107 83L104 76L111 70L108 62L115 57L114 51","#8A5A32","#2A1B3D",1.7],["M49.9 69.5L52.4 75.4L50.6 78M32.6 64.6L33.1 69.9L29.4 72M68.4 73.8L82.8 85.2L98.1 79.2L104.4 78.9M98.1 79.2L100.7 73.7","none","#2A1B3D",5.6],["M49.9 69.5L52.4 75.4L50.6 78M32.6 64.6L33.1 69.9L29.4 72M68.4 73.8L82.8 85.2L98.1 79.2L104.4 78.9M98.1 79.2L100.7 73.7","none","#A58AD6",2.6],["M10.8 57.3C11.2 37.6 29.3 25.1 45.7 29.8C61.1 34.2 67.6 47.6 63.8 61L60.5 72.5C44 72 21.9 65.6 10.8 57.3Z","#6A4FA6","#2A1B3D",1.7],["M64.3 44.5C53.5 35.2 26.9 33.8 11.9 53.4","none","#2A1B3D",2],["M24.4 49.7C29.9 45 36.5 43.8 42.5 44.5C36.6 47 31.6 49.7 28.1 54.9C25.2 54.1 23.5 52.6 24.4 49.7Z","#A58AD6","none",0],["M61.6 39.6C73.7 41 79.9 52.1 77.5 63.9C75.3 71.6 72.3 74.9 68.2 74.8L56.6 71.4C63.2 62.9 65.6 51.1 61.6 39.6Z","#8F72C2","#2A1B3D",1.7],["M79.3 54C80.3 47 85.2 44.3 90.7 46.9M86.3 55C89.9 49.8 95.2 49.2 99.2 53.5","none","#2A1B3D",2.4],["M67.6 62.1A13 13 16 1 0 92.6 69.3A13 13 16 1 0 67.6 62.1Z","#8F72C2","#2A1B3D",1.7],["M71.7 60.2A5 5 16 1 0 81.3 62.9A5 5 16 1 0 71.7 60.2ZM82.1 63.1A5 5 16 1 0 91.7 65.9A5 5 16 1 0 82.1 63.1Z","#FFF7EC","#2A1B3D",1.7],["M74.8 62.3A2.5 2.5 16 1 0 79.7 63.7A2.5 2.5 16 1 0 74.8 62.3ZM85.2 65.3A2.5 2.5 16 1 0 90 66.7A2.5 2.5 16 1 0 85.2 65.3Z","#2A1B3D","none",0],["M77.6 62.1A0.9 0.9 16 1 0 79.4 62.6A0.9 0.9 16 1 0 77.6 62.1ZM88 65A0.9 0.9 16 1 0 89.7 65.5A0.9 0.9 16 1 0 88 65Z","#FFFFFF","none",0],["M76 69.2L84.6 71.7Q82.8 76.3 78.9 75.2Q75.1 74.1 76 69.2Z","#7A2E3B","#2A1B3D",1.3],["M68.3 65.9A2.8 1.9 16 1 0 73.7 67.5A2.8 1.9 16 1 0 68.3 65.9ZM86.8 71.3A2.2 1.8 16 1 0 91.1 72.5A2.2 1.8 16 1 0 86.8 71.3Z","#FF8FAB","none",0],["M41.2 67L41.5 73.4L36.8 75.1M23 61.8L20.4 67.3L14.7 68.8M62.4 73.1L71.9 87.3L86.1 88.2L93 86M86.1 88.2L92.6 91.1","none","#2A1B3D",5.6],["M41.2 67L41.5 73.4L36.8 75.1M23 61.8L20.4 67.3L14.7 68.8M62.4 73.1L71.9 87.3L86.1 88.2L93 86M86.1 88.2L92.6 91.1","none","#A58AD6",2.6],["M103.4 37.7C105.7 34.3 111.5 35.4 112.6 38.9C113.8 42.3 110.3 44.6 106.8 44.6C102.3 44.6 101.1 40 103.4 37.7ZM116.6 28C116.6 25.4 119.2 23.8 121.7 24.6C124.3 25.4 124.3 28.9 122.5 30.6C120.8 32.3 116.6 31.4 116.6 28ZM93.8 22.9C95.9 19.8 101.2 20.8 102.2 23.9C103.3 27.1 100.1 29.2 97 29.2C92.8 29.2 91.7 25 93.8 22.9ZM105 14C105 10.3 108.8 7.8 112.5 9C116.3 10.3 116.3 15.3 113.8 17.8C111.3 20.3 105 19 105 14ZM121.2 8.6C122.6 6.5 126.1 7.2 126.8 9.3C127.5 11.4 125.4 12.8 123.3 12.8C120.5 12.8 119.8 10 121.2 8.6ZM91 8C91 5.8 93.3 4.3 95.5 5C97.8 5.8 97.8 8.8 96.3 10.3C94.8 11.8 91 11 91 8Z","#C98A4E","#2A1B3D",1.4]]]},"kuarahy":{"dark":[[["M-4 -4H104V90H-4Z","#FFE3B0","none",0],["M-4 88H104V104H-4Z","#D99A5B","none",0],["M67 10H95V40H67Z","#FFFFFF","#2A1B3D",2.8],["M70.5 13.5H91.5V36.5H70.5Z","#FFA98A","none",0],["M70.5 23H91.5V36.5H70.5Z","#FFE08A","none",0],["M70.5 32Q76 28 81 31T91.5 30V36.5H70.5Z","#6E9E7A","none",0],["M81 13.5V36.5","none","#FFFFFF",2],["M4 50H11V91H4ZM89 66H96V91H89Z","#8A5A3A","#2A1B3D",2.8],["M22 68C14 62 9 51 9 38M42 68C50 62 55 52 56 40","none","#2A1B3D",12],["M18 84C18 67 23 61 32 61C41 61 46 67 46 84Z","#5AB8FF","#2A1B3D",2.8],["M22 68C14 62 9 51 9 38M42 68C50 62 55 52 56 40","none","#5AB8FF",6.4],["M3.4 34a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM50.9 36a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0ZM17 45A15 15 0 1 0 47 45A15 15 0 1 0 17 45Z","#F0B98D","#2A1B3D",2.8],["M24.8 44A2.2 2.2 0 1 0 29.2 44A2.2 2.2 0 1 0 24.8 44ZM35.8 44A2.2 2.2 0 1 0 40.2 44A2.2 2.2 0 1 0 35.8 44Z","#2A1B3D","none",0],["M27.5 49L37.5 49Q36.9 55.5 32.5 55.5Q28.1 55.5 27.5 49Z","#7A2E3B","#2A1B3D",2.8],["M20.4 50A2.6 1.7 0 1 0 25.6 50A2.6 1.7 0 1 0 20.4 50ZM39.4 50A2.6 1.7 0 1 0 44.6 50A2.6 1.7 0 1 0 39.4 50Z","#FF8FAB","none",0],["M17 40C16 26 27 18 38 19C43 19.5 46 23 46 28L44 31C46 34 47 37 47 40C38 36 26 36 17 40Z","#8E7BE0","#2A1B3D",2.8],["M41.1 27A3.4 3.4 0 1 0 47.9 27A3.4 3.4 0 1 0 41.1 27Z","#FFF7EC","#2A1B3D",2.8],["M11 78C30 72 60 74 89 76V88H11Z","#E8605A","#2A1B3D",2.8],["M12 84C36 80 64 82 88 84","none","#FFC2B8",2.2]],[["M67 10H95V40H67Z","#CDBBF7","#2A1B3D",2.8],["M70.5 13.5H91.5V36.5H70.5Z","#1E1460","none",0],["M78.9 21L76.7 21.9L76.6 24.2L75 22.4L72.7 23L74 21L72.7 19L75 19.6L76.6 17.8L76.7 20.1ZM89.4 29L87.2 29.9L87.1 32.2L85.5 30.4L83.2 31L84.5 29L83.2 27L85.5 27.6L87.1 25.8L87.2 28.1ZM89.4 19L87.8 19.6L87.7 21.3L86.7 20L85.1 20.4L86 19L85.1 17.6L86.7 18L87.7 16.7L87.8 18.4Z","#FFE7A3","none",0],["M81 13.5V36.5","none","#CDBBF7",2],["M4 50H11V91H4ZM89 66H96V91H89Z","#8A5A3A","#2A1B3D",2.8],["M12 78V62C11 52 14 47 20 48C28 46 40 46 46 49C53 48 54 56 52 64V78Z","#FFFFFF","#2A1B3D",2.8],["M13.1 62.1A15 15 -8 1 0 42.9 57.9A15 15 -8 1 0 13.1 62.1Z","#F0B98D","#2A1B3D",2.8],["M19.1 61.3Q22.5 63.8 25 60.4M31 59.6Q34.4 62.1 36.9 58.7M26 67.3Q29.3 68.9 31.9 66.5","none","#2A1B3D",2.8],["M17.2 66.6A2.6 1.7 -8 1 0 22.4 65.8A2.6 1.7 -8 1 0 17.2 66.6ZM36 63.9A2.6 1.7 -8 1 0 41.2 63.2A2.6 1.7 -8 1 0 36 63.9Z","#FF8FAB","none",0],["M12.5 57.1C11.6 44.1 32.9 37.1 42.2 53C32.7 50.3 20.8 51.9 12.5 57.1ZM38.1 45.5C45.9 43.4 50.7 48.7 50.5 54.8","#8E7BE0","#2A1B3D",2.8],["M47.7 58.2A3.2 3.2 -8 1 0 54.1 57.3A3.2 3.2 -8 1 0 47.7 58.2Z","#FFF7EC","#2A1B3D",2.8],["M46 32h7l-7 7h7M57 22h5l-5 5h5","none","#FFF7EC",2.4],["M11 77C32 71 62 68 89 73V88H11Z","#E8605A","#2A1B3D",2.8],["M12 83.5C36 78.5 64 78 88 81","none","#FFC2B8",2.2]]],"back":[["M-50 -20H150V120H-50Z","#BFE6FF","none",0],["M-14 20c1-7 12-8 14-2c7-1 9 8 2 10H-15c-6-1-5-8 1-8ZM100 34c1-7 12-8 14-2c7-1 9 8 2 10H99c-6-1-5-8 1-8Z","#FFFFFF","none",0],["M-50 88C-26 64 14 64 38 78C62 62 102 62 150 86V120H-50Z","#8FCB7E","#2A1B3D",1.7],["M-22 88C-4 76 14 78 32 88M48 86C68 74 96 76 122 90","none","#5A9E57",1.8],["M-20 74h18v15H-20Z","#FFF0D2","#2A1B3D",1.7],["M-24.5 75L-11 64L2.5 75Z","#E8463F","#2A1B3D",1.7],["M-14.5 80h7v9h-7Z","#8A5A3A","none",0]],"stage":[[["M-50 -20H150V120H-50Z","#FFB39C","none",0],["M-50 26H150V120H-50Z","#FFC8A0","none",0],["M-50 50H150V120H-50Z","#FFDFA8","none",0],["M-2 52L-9 52M5.6 33.6L0.7 28.7M24 26L24 19M42.4 33.6L47.3 28.7M50 52L57 52","none","#FF9A2E",5.4],["M4 52A20 20 0 1 0 44 52A20 20 0 1 0 4 52Z","#FFB547","#2A1B3D",1.7],["M14.2 49A2.8 2.8 0 1 0 19.8 49A2.8 2.8 0 1 0 14.2 49ZM28.2 49A2.8 2.8 0 1 0 33.8 49A2.8 2.8 0 1 0 28.2 49Z","#2A1B3D","none",0],["M18.5 55.5L29.5 55.5Q28.5 62 24 62Q19.5 62 18.5 55.5Z","#7A2E3B","#2A1B3D",1.7],["M7.8 56A3.2 2 0 1 0 14.2 56A3.2 2 0 1 0 7.8 56ZM33.8 56A3.2 2 0 1 0 40.2 56A3.2 2 0 1 0 33.8 56Z","#FF8FAB","none",0],["M-50 88C-26 64 14 64 38 78C62 62 102 62 150 86V120H-50Z","#8FCB7E","#2A1B3D",1.7],["M-22 88C-4 76 14 78 32 88M48 86C68 74 96 76 122 90","none","#5A9E57",1.8],["M-20 74h18v15H-20Z","#FFF0D2","#2A1B3D",1.7],["M-24.5 75L-11 64L2.5 75Z","#E8463F","#2A1B3D",1.7],["M-14.5 80h7v9h-7Z","#8A5A3A","none",0]],[["M76 32L83 32M68.4 50.4L73.3 55.3M50 58L50 65M31.6 50.4L26.7 55.3M24 32L17 32M31.6 13.6L26.7 8.7M50 6L50 -1M68.4 13.6L73.3 8.7","none","#FF9A2E",5.4],["M30 32A20 20 0 1 0 70 32A20 20 0 1 0 30 32Z","#FFB547","#2A1B3D",1.7],["M40.2 29A2.8 2.8 0 1 0 45.8 29A2.8 2.8 0 1 0 40.2 29ZM54.2 29A2.8 2.8 0 1 0 59.8 29A2.8 2.8 0 1 0 54.2 29Z","#2A1B3D","none",0],["M44.5 35.5L55.5 35.5Q54.5 42 50 42Q45.5 42 44.5 35.5Z","#7A2E3B","#2A1B3D",1.7],["M33.8 36A3.2 2 0 1 0 40.2 36A3.2 2 0 1 0 33.8 36ZM59.8 36A3.2 2 0 1 0 66.2 36A3.2 2 0 1 0 59.8 36Z","#FF8FAB","none",0]],[["M-50 -20H150V120H-50Z","#2A1E68","none",0],["M-50 24H150V120H-50Z","#4B2F78","none",0],["M-50 43H150V120H-50Z","#84427E","none",0],["M-50 59H150V120H-50Z","#C9617A","none",0],["M-20 7L-18.7 10.3L-15.2 10.5L-18 12.7L-17.1 16L-20 14.2L-22.9 16L-22 12.7L-24.8 10.5L-21.3 10.3ZM6 1L7 3.6L9.8 3.8L7.6 5.5L8.4 8.2L6 6.7L3.6 8.2L4.4 5.5L2.2 3.8L5 3.6ZM66 -0.6L66.9 1.7L69.4 1.9L67.5 3.5L68.1 5.9L66 4.5L63.9 5.9L64.5 3.5L62.6 1.9L65.1 1.7ZM122 5.4L123.2 8.4L126.4 8.6L123.9 10.6L124.7 13.7L122 12L119.3 13.7L120.1 10.6L117.6 8.6L120.8 8.4Z","#FFE7A3","none",0],["M63 53L58 53M66.8 39.8L62.6 37.1M77 30.5L74.8 26M88 28L88 23M99 30.5L101.2 26M109.2 39.8L113.4 37.1M113 53L118 53","none","#FF9A2E",5.4],["M68 53A20 20 0 1 0 108 53A20 20 0 1 0 68 53Z","#FFB547","#2A1B3D",1.7],["M77 52Q80.5 55.5 84 52M92 52Q95.5 55.5 99 52M84.5 59Q88 61.5 91.5 59","none","#2A1B3D",1.7],["M71.8 57A3.2 2 0 1 0 78.2 57A3.2 2 0 1 0 71.8 57ZM97.8 57A3.2 2 0 1 0 104.2 57A3.2 2 0 1 0 97.8 57Z","#FF8FAB","none",0],["M-50 88C-26 64 14 64 38 78C62 62 102 62 150 86V120H-50Z","#2F5F63","#2A1B3D",1.7],["M-22 88C-4 76 14 78 32 88M48 86C68 74 96 76 122 90","none","#1E4347",1.8],["M-20 74h18v15H-20Z","#6B5A9E","#2A1B3D",1.7],["M-24.5 75L-11 64L2.5 75Z","#8E3B52","#2A1B3D",1.7],["M-14.5 80h7v9h-7Z","#FFD34E","none",0],["M34 34h9l-9 9h9M22 17h7l-7 7h7","none","#FFF7EC",2.4]]]},"jasy":{"dark":[[["M-4 -4H104V70H-4Z","#FFE9CF","none",0],["M15.7 20.2C10.5 21 8.8 15 13.1 12.4C13.1 7.3 18.3 5.5 20.8 8.1C22.6 3.8 30.3 3 32 8.1C36.3 6.4 40.6 9.8 38.9 14.1C43.2 15.9 41.5 21.9 36.3 20.2C34.6 22.7 28.6 22.7 26.9 21C24.3 23.6 17.4 23.6 15.7 20.2Z","#FFFFFF","none",0],["M77 26H83V44H77Z","#9C6A45","#2A1B3D",2.2],["M66 23C61 16 66 8 73 9C76 2 88 3 89 10C97 11 98 21 92 25C86 31 73 31 66 23Z","#5DB35F","#2A1B3D",2.2],["M30 62C44 38 78 32 108 48V80H30Z","#9DBEFA","#2A1B3D",2.8],["M-8 62C2 36 38 32 62 60V80H-8Z","#7FA9F5","#2A1B3D",2.8],["M-6 57H106V60.5H-6Z","#E9C79A","#2A1B3D",1.7],["M5.8 68v-15l2.2 -2.4l2.2 2.4v15ZM23.8 68v-15l2.2 -2.4l2.2 2.4v15ZM41.8 68v-15l2.2 -2.4l2.2 2.4v15ZM59.8 68v-15l2.2 -2.4l2.2 2.4v15ZM77.8 68v-15l2.2 -2.4l2.2 2.4v15ZM94.8 68v-15l2.2 -2.4l2.2 2.4v15Z","#E9C79A","#2A1B3D",1.8],["M-6 70C20 60 80 60 106 70V108H-6Z","#4C84EA","#2A1B3D",2.8],["M15.5 49l-2 -5M18.5 49l2 -5M32.5 49.5l-2 -5M35.5 49.5l2 -5M69.5 48l-2 -5M72.5 48l2 -5M88.5 49.5l-2 -5M91.5 49.5l2 -5M5.5 81l-2 -5M8.5 81l2 -5M16.5 77l-2 -5M19.5 77l2 -5M80.5 76l-2 -5M83.5 76l2 -5M91.5 81l-2 -5M94.5 81l2 -5M9.5 91l-2 -5M12.5 91l2 -5M88 91l-2 -5M91 91l2 -5M48.5 100l-2 -5M51.5 100l2 -5","none","#1F4FB0",2.2],["M25.9 73.9L74.1 73.9L74.1 90.2L25.9 90.2Z","#FFC93C","#2A1B3D",2.8],["M25.9 73.9L60.3 56.7C68.1 60.1 73.2 66.1 74.1 73.9Z","#FFE48C","#2A1B3D",2.8],["M35.2 81.6A3.6 3.1 0 1 0 42.4 81.6A3.6 3.1 0 1 0 35.2 81.6ZM50 84.2A4.3 3.6 0 1 0 58.6 84.2A4.3 3.6 0 1 0 50 84.2ZM63.6 79A2.8 2.4 0 1 0 69.1 79A2.8 2.4 0 1 0 63.6 79ZM55.8 66.6A3.6 1.9 0 1 0 63.1 66.6A3.6 1.9 0 1 0 55.8 66.6Z","#E39A2C","none",0],["M21.7 97C21.7 93.4 19.9 90.7 17.2 88.9C21.7 88 24.4 90.7 25.3 93.4C24.4 88.9 25.3 85.3 28 82.6C30.7 85.3 31.6 88.9 30.7 93.4C31.6 90.7 34.3 88 38.8 88.9C36.1 90.7 34.3 93.4 34.3 97ZM65.7 97C65.7 93.4 63.9 90.7 61.2 88.9C65.7 88 68.4 90.7 69.3 93.4C68.4 88.9 69.3 85.3 72 82.6C74.7 85.3 75.6 88.9 74.7 93.4C75.6 90.7 78.3 88 82.8 88.9C80.1 90.7 78.3 93.4 78.3 97Z","#2F62C9","#2A1B3D",1.8]]],"back":[["M-50 -20H150V120H-50Z","#2A2C84","none",0],["M-20 18l2 5.7 6.1 .1-4.9 3.7 1.8 5.9-5-3.5-5 3.5 1.8-5.9-4.9-3.7 6.1-.1ZM6 4l1.7 4.8 5.1 .1-4.1 3.1 1.5 4.9-4.2-2.9-4.2 2.9 1.5-4.9-4.1-3.1 5.1-.1ZM-21 53l1.7 4.8 5.1 .1-4.1 3.1 1.5 4.9-4.2-2.9-4.2 2.9 1.5-4.9-4.1-3.1 5.1-.1ZM1 40l2 5.7 6.1 .1-4.9 3.7 1.8 5.9-5-3.5-5 3.5 1.8-5.9-4.9-3.7 6.1-.1ZM92 6l1.7 4.8 5.1 .1-4.1 3.1 1.5 4.9-4.2-2.9-4.2 2.9 1.5-4.9-4.1-3.1 5.1-.1ZM118 17l1.7 4.8 5.1 .1-4.1 3.1 1.5 4.9-4.2-2.9-4.2 2.9 1.5-4.9-4.1-3.1 5.1-.1ZM96 42l2 5.7 6.1 .1-4.9 3.7 1.8 5.9-5-3.5-5 3.5 1.8-5.9-4.9-3.7 6.1-.1ZM121 46l1.7 4.8 5.1 .1-4.1 3.1 1.5 4.9-4.2-2.9-4.2 2.9 1.5-4.9-4.1-3.1 5.1-.1ZM10 78l1.7 4.8 5.1 .1-4.1 3.1 1.5 4.9-4.2-2.9-4.2 2.9 1.5-4.9-4.1-3.1 5.1-.1ZM73 80l2 5.7 6.1 .1-4.9 3.7 1.8 5.9-5-3.5-5 3.5 1.8-5.9-4.9-3.7 6.1-.1ZM109 80l1.7 4.8 5.1 .1-4.1 3.1 1.5 4.9-4.2-2.9-4.2 2.9 1.5-4.9-4.1-3.1 5.1-.1Z","#FFE7A3","none",0]],"stage":[[["M-50 -20H150V120H-50Z","#6F9BEA","none",0],["M-12 5q-1-5-7-7q7 0 8 4q0-6-3-10q6 3 6 8q0-6 3-11q2 6 0 11q2-5 7-7q-4 5-4 8q3-3 8-3q-6 2-7 7q-6 2-11 0ZM65 1q-1-5-7-7q7 0 8 4q0-6-3-10q6 3 6 8q0-6 3-11q2 6 0 11q2-5 7-7q-4 5-4 8q3-3 8-3q-6 2-7 7q-6 2-11 0ZM115 7q-1-5-7-7q7 0 8 4q0-6-3-10q6 3 6 8q0-6 3-11q2 6 0 11q2-5 7-7q-4 5-4 8q3-3 8-3q-6 2-7 7q-6 2-11 0ZM-31 42q-1-5-7-7q7 0 8 4q0-6-3-10q6 3 6 8q0-6 3-11q2 6 0 11q2-5 7-7q-4 5-4 8q3-3 8-3q-6 2-7 7q-6 2-11 0ZM10 32q-1-5-7-7q7 0 8 4q0-6-3-10q6 3 6 8q0-6 3-11q2 6 0 11q2-5 7-7q-4 5-4 8q3-3 8-3q-6 2-7 7q-6 2-11 0ZM97 38q-1-5-7-7q7 0 8 4q0-6-3-10q6 3 6 8q0-6 3-11q2 6 0 11q2-5 7-7q-4 5-4 8q3-3 8-3q-6 2-7 7q-6 2-11 0ZM-13 74q-1-5-7-7q7 0 8 4q0-6-3-10q6 3 6 8q0-6 3-11q2 6 0 11q2-5 7-7q-4 5-4 8q3-3 8-3q-6 2-7 7q-6 2-11 0ZM86 71q-1-5-7-7q7 0 8 4q0-6-3-10q6 3 6 8q0-6 3-11q2 6 0 11q2-5 7-7q-4 5-4 8q3-3 8-3q-6 2-7 7q-6 2-11 0ZM31 98q-1-5-7-7q7 0 8 4q0-6-3-10q6 3 6 8q0-6 3-11q2 6 0 11q2-5 7-7q-4 5-4 8q3-3 8-3q-6 2-7 7q-6 2-11 0ZM122 78q-1-5-7-7q7 0 8 4q0-6-3-10q6 3 6 8q0-6 3-11q2 6 0 11q2-5 7-7q-4 5-4 8q3-3 8-3q-6 2-7 7q-6 2-11 0ZM25 76L34 80L86 49V34L77 32Z","#4A78D2","none",0],["M-33 8q-1-5-7-7q7 0 8 4q0-6-3-10q6 3 6 8q0-6 3-11q2 6 0 11q2-5 7-7q-4 5-4 8q3-3 8-3q-6 2-7 7q-6 2-11 0ZM29 6q-1-5-7-7q7 0 8 4q0-6-3-10q6 3 6 8q0-6 3-11q2 6 0 11q2-5 7-7q-4 5-4 8q3-3 8-3q-6 2-7 7q-6 2-11 0ZM99 6q-1-5-7-7q7 0 8 4q0-6-3-10q6 3 6 8q0-6 3-11q2 6 0 11q2-5 7-7q-4 5-4 8q3-3 8-3q-6 2-7 7q-6 2-11 0ZM-14 38q-1-5-7-7q7 0 8 4q0-6-3-10q6 3 6 8q0-6 3-11q2 6 0 11q2-5 7-7q-4 5-4 8q3-3 8-3q-6 2-7 7q-6 2-11 0ZM121 40q-1-5-7-7q7 0 8 4q0-6-3-10q6 3 6 8q0-6 3-11q2 6 0 11q2-5 7-7q-4 5-4 8q3-3 8-3q-6 2-7 7q-6 2-11 0ZM6 65q-1-5-7-7q7 0 8 4q0-6-3-10q6 3 6 8q0-6 3-11q2 6 0 11q2-5 7-7q-4 5-4 8q3-3 8-3q-6 2-7 7q-6 2-11 0ZM105 71q-1-5-7-7q7 0 8 4q0-6-3-10q6 3 6 8q0-6 3-11q2 6 0 11q2-5 7-7q-4 5-4 8q3-3 8-3q-6 2-7 7q-6 2-11 0ZM-25 84q-1-5-7-7q7 0 8 4q0-6-3-10q6 3 6 8q0-6 3-11q2 6 0 11q2-5 7-7q-4 5-4 8q3-3 8-3q-6 2-7 7q-6 2-11 0ZM48 93q-1-5-7-7q7 0 8 4q0-6-3-10q6 3 6 8q0-6 3-11q2 6 0 11q2-5 7-7q-4 5-4 8q3-3 8-3q-6 2-7 7q-6 2-11 0ZM86 93q-1-5-7-7q7 0 8 4q0-6-3-10q6 3 6 8q0-6 3-11q2 6 0 11q2-5 7-7q-4 5-4 8q3-3 8-3q-6 2-7 7q-6 2-11 0Z","#A3C6FF","none",0],["M21 47v14A30 30 0 0 0 25 76L77 46V32Z","#F2A93B","#2A1B3D",1.7],["M25 62v14L77 46v-14Z","#FFC93C","#2A1B3D",1.7],["M25 62A30 30 0 0 1 77 32Z","#FFE48C","#2A1B3D",1.7],["M28.8 42a5.2 4.5 0 1 0 10.4 0a5.2 4.5 0 1 0 -10.4 0ZM40.6 28a4.4 3.8 0 1 0 8.8 0a4.4 3.8 0 1 0 -8.8 0ZM49.2 40a3.8 3.3 0 1 0 7.6 0a3.8 3.3 0 1 0 -7.6 0ZM62.8 32a3.2 2.8 0 1 0 6.4 0a3.2 2.8 0 1 0 -6.4 0ZM34.8 62.5a4.2 3.6 0 1 0 8.4 0a4.2 3.6 0 1 0 -8.4 0ZM53.6 52a3.4 2.9 0 1 0 6.8 0a3.4 2.9 0 1 0 -6.8 0ZM66.4 44.5a2.6 2.2 0 1 0 5.2 0a2.6 2.2 0 1 0 -5.2 0Z","#E3A12F","none",0],["M-22 22.2a3.5 3.5 0 1 1 4 0a3.5 3.5 0 1 1 1.3 3.9a3.5 3.5 0 1 1-3.3 2.4a3.5 3.5 0 1 1-3.3-2.4a3.5 3.5 0 1 1 1.3-3.9ZM4 8.2a3.5 3.5 0 1 1 4 0a3.5 3.5 0 1 1 1.3 3.9a3.5 3.5 0 1 1-3.3 2.4a3.5 3.5 0 1 1-3.3-2.4a3.5 3.5 0 1 1 1.3-3.9ZM-23 57.2a3.5 3.5 0 1 1 4 0a3.5 3.5 0 1 1 1.3 3.9a3.5 3.5 0 1 1-3.3 2.4a3.5 3.5 0 1 1-3.3-2.4a3.5 3.5 0 1 1 1.3-3.9ZM-1 44.2a3.5 3.5 0 1 1 4 0a3.5 3.5 0 1 1 1.3 3.9a3.5 3.5 0 1 1-3.3 2.4a3.5 3.5 0 1 1-3.3-2.4a3.5 3.5 0 1 1 1.3-3.9ZM90 10.2a3.5 3.5 0 1 1 4 0a3.5 3.5 0 1 1 1.3 3.9a3.5 3.5 0 1 1-3.3 2.4a3.5 3.5 0 1 1-3.3-2.4a3.5 3.5 0 1 1 1.3-3.9ZM116 21.2a3.5 3.5 0 1 1 4 0a3.5 3.5 0 1 1 1.3 3.9a3.5 3.5 0 1 1-3.3 2.4a3.5 3.5 0 1 1-3.3-2.4a3.5 3.5 0 1 1 1.3-3.9ZM94 46.2a3.5 3.5 0 1 1 4 0a3.5 3.5 0 1 1 1.3 3.9a3.5 3.5 0 1 1-3.3 2.4a3.5 3.5 0 1 1-3.3-2.4a3.5 3.5 0 1 1 1.3-3.9ZM119 50.2a3.5 3.5 0 1 1 4 0a3.5 3.5 0 1 1 1.3 3.9a3.5 3.5 0 1 1-3.3 2.4a3.5 3.5 0 1 1-3.3-2.4a3.5 3.5 0 1 1 1.3-3.9ZM8 82.2a3.5 3.5 0 1 1 4 0a3.5 3.5 0 1 1 1.3 3.9a3.5 3.5 0 1 1-3.3 2.4a3.5 3.5 0 1 1-3.3-2.4a3.5 3.5 0 1 1 1.3-3.9ZM71 84.2a3.5 3.5 0 1 1 4 0a3.5 3.5 0 1 1 1.3 3.9a3.5 3.5 0 1 1-3.3 2.4a3.5 3.5 0 1 1-3.3-2.4a3.5 3.5 0 1 1 1.3-3.9ZM107 84.2a3.5 3.5 0 1 1 4 0a3.5 3.5 0 1 1 1.3 3.9a3.5 3.5 0 1 1-3.3 2.4a3.5 3.5 0 1 1-3.3-2.4a3.5 3.5 0 1 1 1.3-3.9Z","#FFFFFF","none",0],["M-20 25h.1M6 11h.1M-21 60h.1M1 47h.1M92 13h.1M118 24h.1M96 49h.1M121 53h.1M10 85h.1M73 87h.1M109 87h.1","none","#FFC93C",5.4]],[["M12 39a37 37 0 1 0 74 0a37 37 0 1 0 -74 0Z","#3D41A3","none",0],["M25 62A30 30 0 0 1 77 32Z","#FFE9A8","#2A1B3D",1.7],["M28.8 42a5.2 4.5 0 1 0 10.4 0a5.2 4.5 0 1 0 -10.4 0ZM40.6 28a4.4 3.8 0 1 0 8.8 0a4.4 3.8 0 1 0 -8.8 0ZM49.2 40a3.8 3.3 0 1 0 7.6 0a3.8 3.3 0 1 0 -7.6 0ZM62.8 32a3.2 2.8 0 1 0 6.4 0a3.2 2.8 0 1 0 -6.4 0Z","#EBC76B","none",0]],[["M12 39a37 37 0 1 0 74 0a37 37 0 1 0 -74 0Z","#3D41A3","none",0],["M25 62A30 30 0 0 1 77 32Z","#FFE9A8","#2A1B3D",1.7],["M42.4 25a3.6 3.1 0 1 0 7.2 0a3.6 3.1 0 1 0 -7.2 0ZM63 32a3 2.6 0 1 0 6 0a3 2.6 0 1 0 -6 0ZM25.2 48a2.8 2.4 0 1 0 5.6 0a2.8 2.4 0 1 0 -5.6 0Z","#EBC76B","none",0],["M32.6 38a2.9 2.9 0 1 0 5.8 0a2.9 2.9 0 1 0 -5.8 0ZM47.1 32.5a2.9 2.9 0 1 0 5.8 0a2.9 2.9 0 1 0 -5.8 0Z","#2A1B3D","none",0],["M40 44q6.5 2.5 8.5 -3.5","none","#2A1B3D",2],["M29.6 45.5a3.4 2.4 0 1 0 6.8 0a3.4 2.4 0 1 0 -6.8 0ZM52.6 37a3.4 2.4 0 1 0 6.8 0a3.4 2.4 0 1 0 -6.8 0Z","#FF8FAB","none",0],["M-50 90C-24 73 20 71 50 82C80 72 118 72 150 88V120H-50Z","#2F5F63","#2A1B3D",1.7],["M97 70.5h20v16H97Z","#6B5A9E","#2A1B3D",1.7],["M92 71.5L107 59L122 71.5Z","#8E3B52","#2A1B3D",1.7],["M103 75h8v7h-8Z","#FFD34E","#2A1B3D",1.7]]]},"pandórga":{"dark":[[["M9.9 93C4.9 93.9 3.2 88 7.4 85.5C7.4 80.4 12.4 78.8 15 81.3C16.6 77.1 24.2 76.2 25.9 81.3C30.1 79.6 34.3 83 32.6 87.2C36.8 88.8 35.1 94.7 30.1 93C28.4 95.6 22.5 95.6 20.8 93.9C18.3 96.4 11.6 96.4 9.9 93ZM11.6 20.7C7.8 21.3 6.6 17 9.7 15.1C9.7 11.4 13.4 10.2 15.3 12C16.5 8.9 22.1 8.3 23.3 12C26.4 10.8 29.5 13.3 28.3 16.4C31.4 17.6 30.2 22 26.4 20.7C25.2 22.6 20.9 22.6 19.6 21.3C17.8 23.2 12.8 23.2 11.6 20.7Z","#CFC6FF","none",0],["M3 71C11 77 22 74 21 66C20 59 10 60 12 68C14 73 21 74 28 71","none","#CFC6FF",2.6],["M67 25L80 12M73 41L88 32M42 51L31 59M50 56L41 67","none","#2A1B3D",9.6],["M76.1 10.5a5.4 5.4 0 1 0 10.8 0a5.4 5.4 0 1 0 -10.8 0ZM84.6 30.8a5.4 5.4 0 1 0 10.8 0a5.4 5.4 0 1 0 -10.8 0ZM24 61C22.6 57 24.4 53.8 27.2 53.9C30.2 54 33 59 33.2 62.5C33.2 65.5 31.5 66.7 29.5 66.2C27 65.6 25 64 24 61ZM34 70C32.6 66 34.4 62.8 37.2 62.9C40.2 63 43 68 43.2 71.5C43.2 74.5 41.5 75.7 39.5 75.2C37 74.6 35 73 34 70ZM33 37.5a21 21 0 1 0 42 0a21 21 0 1 0 -42 0Z","#6FD6C5","#2A1B3D",2.8],["M67 25L80 12M73 41L88 32M42 51L31 59M50 56L41 67","none","#6FD6C5",4],["M39.8 32.5a7.2 7.2 0 1 0 14.4 0a7.2 7.2 0 1 0 -14.4 0ZM55.8 32.5a7.2 7.2 0 1 0 14.4 0a7.2 7.2 0 1 0 -14.4 0Z","#FFF7EC","#2A1B3D",2.8],["M45.3 33.9a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0 -6.6 0ZM61.3 33.9a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0 -6.6 0Z","#2A1B3D","none",0],["M48.7 32.6a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0ZM64.7 32.6a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0Z","#FFFFFF","none",0],["M47 43.5q8 2.5 16 0q0 9 -8 9t-8 -9Z","#7A2E3B","#2A1B3D",2.2],["M36.5 42.5a3 2 0 1 0 6 0a3 2 0 1 0 -6 0ZM67.4 42.5a2.6 2 0 1 0 5.2 0a2.6 2 0 1 0 -5.2 0Z","#FF8FAB","none",0],["M60.3 91.9C60.7 83.7 55.8 78 45.1 76.3C42.6 79.6 43.5 82.9 46.7 84.5C44.3 87 45.9 90.3 49.2 90.3C48.4 93.6 51.7 95.2 54.1 94C55.8 96 59 95.2 60.3 91.9ZM62.7 91.9C62.3 83.7 67.2 78 77.9 76.3C80.4 79.6 79.5 82.9 76.3 84.5C78.7 87 77.1 90.3 73.8 90.3C74.6 93.6 71.3 95.2 68.9 94C67.2 96 64 95.2 62.7 91.9Z","#FFFFFF","#2A1B3D",2],["M46.7 84.5C50 84.5 52.5 83.7 54.1 82.1M49.2 90.3C52.5 90.3 54.9 88.6 56.6 87M76.3 84.5C73 84.5 70.5 83.7 68.9 82.1M73.8 90.3C70.5 90.3 68.1 88.6 66.4 87","none","#2A1B3D",1.6],["M79.5 87.5a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0 -15 0Z","#E8463F","#FFFFFF",2],["M84.2 84.7L89.8 90.3M89.8 84.7L84.2 90.3","none","#FFFFFF",2.7]],[["M46 42C38 57 12 61 10 44C9 32 23 32 21 18","none","#2A1B3D",13.6],["M46 42C38 57 12 61 10 44C9 32 23 32 21 18","none","#6FD6C5",8],["M37.1 53.9L34.8 49.7M25 57.5L24.7 52.7M13.7 54.7L16.3 50.8M7.8 40.3L12.5 41.1M13.2 31.1L16.7 34.4","none","#36A392",4],["M21.5 21.5L21 18","none","#36A392",8],["M54 50V57M70 50V57M79 38L88 32M47 23L40 16","none","#2A1B3D",9.6],["M46.6 59a5.4 4 0 1 0 10.8 0a5.4 4 0 1 0 -10.8 0ZM66.6 59a5.4 4 0 1 0 10.8 0a5.4 4 0 1 0 -10.8 0ZM85 30a5 5 0 1 0 10 0a5 5 0 1 0 -10 0ZM33.5 14.5a5 5 0 1 0 10 0a5 5 0 1 0 -10 0ZM41 30a21 21 0 1 0 42 0a21 21 0 1 0 -42 0Z","#6FD6C5","#2A1B3D",2.8],["M54 50V57M70 50V57M79 38L88 32M47 23L40 16","none","#6FD6C5",4],["M47.8 25a7.2 7.2 0 1 0 14.4 0a7.2 7.2 0 1 0 -14.4 0ZM63.8 25a7.2 7.2 0 1 0 14.4 0a7.2 7.2 0 1 0 -14.4 0Z","#FFF7EC","#2A1B3D",2.8],["M49.3 26.4a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0 -6.6 0ZM65.3 26.4a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0 -6.6 0Z","#2A1B3D","none",0],["M52.7 25.1a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0ZM68.7 25.1a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0Z","#FFFFFF","none",0],["M55 36q8 2.5 16 0q0 9 -8 9t-8 -9Z","#7A2E3B","#2A1B3D",2.2],["M44.5 35a3 2 0 1 0 6 0a3 2 0 1 0 -6 0ZM75.4 35a2.6 2 0 1 0 5.2 0a2.6 2 0 1 0 -5.2 0Z","#FF8FAB","none",0],["M28 80C28 77 31 76 33 76C34 72 39 70 43 72C46 74 46 78 47 80C52 79 58 79 62 81C65 79 64 74 67 70C71 65 78 66 78 72C78 76 74 76 72.5 73C71 77 71 82 67 87C67 90 67 94 67.5 100L62 100L61 92L49 92L48 100L42.5 100L42 89C40 88 39 86 38 84C34 85 28 85 28 80Z","#D9A066","#2A1B3D",2],["M41 72C46 71 49 77 46 83C42 83 41 78 41 72Z","#8C5A3C","#2A1B3D",2],["M34.6 77.5A1.4 1.4 0 1 0 37.4 77.5A1.4 1.4 0 1 0 34.6 77.5ZM27.1 79A1.9 1.9 0 1 0 30.9 79A1.9 1.9 0 1 0 27.1 79Z","#2A1B3D","none",0],["M79.5 87a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0 -15 0Z","#E8463F","#FFFFFF",2],["M84.2 84.2L89.8 89.8M89.8 84.2L84.2 89.8","none","#FFFFFF",2.7]]],"back":[["M-40 -8H140V108H-40Z","#BFE6FF","none",0],["M108 12c1-7 12-8 14-2c7-1 9 8 2 10H107c-6-1-5-8 1-8Z","#FFFFFF","none",0],["M-33 78C-10 68 22 70 50 76C80 82 108 74 133 70V101H-33Z","#8FCB7E","none",0],["M-27 92q4 -5 8 0M37 91q4 -5 8 0M66 94q4 -5 8 0","none","#5A9E57",1.6]],"stage":[[["M11.7 71.9C4.9 77 -1.5 70.5 -9.2 73.4C-15.9 75.7 -20.4 78.3 -27.6 72.5","none","#5C4E86",1.8],["M1.3 73.5L-3.6 78.2Q0 80.1 3.9 79.6ZM1.3 73.5L-1.4 67.3Q2.5 66.8 6.1 68.7ZM-11.8 74.4L-8.5 68.4Q-12.5 67.6 -16.2 69.2ZM-11.8 74.4L-7.3 79.5Q-11 81.1 -15.1 80.4ZM-24.2 74.7L-29.6 78.9Q-26.3 81.2 -22.3 81.2ZM-24.2 74.7L-26.1 68.2Q-22.1 68.2 -18.9 70.5Z","#FF7FA3","#2A1B3D",1.3],["M48.7 32.3L34 48L17.6 32.8Z","#E8463F","#2A1B3D",1.7],["M48.7 32.3L50.4 63.2L34 48Z","#FFD34E","#2A1B3D",1.7],["M34 48L50.4 63.2L11.7 71.9Z","#5AB8FF","#2A1B3D",1.7],["M17.6 32.8L34 48L11.7 71.9Z","#6DB36B","#2A1B3D",1.7],["M34 48Q62 67 86 62L93 69","none","#5C4E86",1.6],["M104 67Q96 68 86 62","none","#2A1B3D",9],["M104 67Q96 68 86 62","none","#FF7A59",5.6],["M100 78H118L123 93H113L109 86L105 93H95Z","#5F5A78","#2A1B3D",1.7],["M94 91.5h12v6h-16q-.5 -6 4 -6ZM112 91.5h12v6h-16q-.5 -6 4 -6Z","#E8463F","#2A1B3D",1.7],["M101 66C102 60 117 60 118 67L120 82H99Z","#FF7A59","#2A1B3D",1.7],["M96.3 47.3A11 11 14 1 0 117.7 52.7A11 11 14 1 0 96.3 47.3Z","#E2A877","#2A1B3D",1.7],["M101.1 47L101.2 47M107.8 48.7L107.9 48.7","none","#2A1B3D",3.6],["M100 51.3L106.3 52.9Q104.7 57.2 101.9 56.5Q99.1 55.8 100 51.3Z","#7A2E3B","#2A1B3D",1.3],["M107.2 53.7A2.4 1.8 14 1 0 111.9 54.8A2.4 1.8 14 1 0 107.2 53.7Z","#FF8FAB","none",0],["M102.3 40.1C107 33.5 125.4 38.1 118.4 55.9C116.7 60.7 113.3 61.9 111.6 60.4C115 55.1 113.3 49.5 109.5 46C106.3 44.7 103.7 42.5 102.3 40.1Z","#4A2F27","#2A1B3D",1.7],["M110.5 71Q103 80 93 69","none","#2A1B3D",9],["M113.6 69Q103 80 93 69","none","#FF7A59",5.6],["M81.6 62a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0ZM88.6 69a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z","#E2A877","#2A1B3D",1.7]],[["M7.7 53.8C6.6 60.7 -0.3 63.6 0.4 70.8C1.2 78 7.1 78.8 7.1 86C7.2 90.4 5.6 92.7 3.7 95.1","none","#5C4E86",1.8],["M1.8 64.7L-1 59.3Q-3.6 61.8 -4.3 65.3ZM1.8 64.7L7.8 64.2Q7.1 67.7 4.5 70.2ZM3.6 77.8L-2.6 78.1Q-1.3 81.6 1.7 83.6ZM3.6 77.8L5.4 72Q8.4 74 9.7 77.4ZM6.5 90.4L2.8 85.6Q0.6 88.5 0.7 92.1ZM6.5 90.4L12.3 88.7Q12.3 92.4 10.2 95.3Z","#FF7FA3","#2A1B3D",1.3],["M31.4 11.1L22 28L4.3 18.3Z","#E8463F","#2A1B3D",1.7],["M31.4 11.1L39.7 37.7L22 28Z","#FFD34E","#2A1B3D",1.7],["M22 28L39.7 37.7L7.7 53.8Z","#5AB8FF","#2A1B3D",1.7],["M4.3 18.3L22 28L7.7 53.8Z","#6DB36B","#2A1B3D",1.7],["M22 28Q55.5 48 85 54L93 62","none","#5C4E86",1.6],["M104 67Q95 64 85 54","none","#2A1B3D",9],["M104 67Q95 64 85 54","none","#FF7A59",5.6],["M100 78H118L123 93H113L109 86L105 93H95Z","#5F5A78","#2A1B3D",1.7],["M94 91.5h12v6h-16q-.5 -6 4 -6ZM112 91.5h12v6h-16q-.5 -6 4 -6Z","#E8463F","#2A1B3D",1.7],["M101 66C102 60 117 60 118 67L120 82H99Z","#FF7A59","#2A1B3D",1.7],["M97.1 45.2A11 11 26 1 0 116.9 54.8A11 11 26 1 0 97.1 45.2Z","#E2A877","#2A1B3D",1.7],["M101.8 45.8L101.9 45.8M108.1 48.9L108.2 48.9","none","#2A1B3D",3.6],["M99.8 49.8L105.7 52.7Q103.3 56.5 100.7 55.3Q98 54 99.8 49.8Z","#7A2E3B","#2A1B3D",1.3],["M106.5 53.6A2.4 1.8 26 1 0 110.8 55.7A2.4 1.8 26 1 0 106.5 53.6Z","#FF8FAB","none",0],["M104.4 39.3C110.4 33.9 127.5 42.2 116.9 58.2C114.3 62.5 110.7 62.9 109.3 61.2C113.8 56.6 113.3 50.8 110.3 46.6C107.4 44.6 105.4 42 104.4 39.3Z","#4A2F27","#2A1B3D",1.7],["M110.5 71Q102 77 93 62","none","#2A1B3D",9],["M113.6 69Q102 77 93 62","none","#FF7A59",5.6],["M80.6 54a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0ZM88.6 62a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z","#E2A877","#2A1B3D",1.7]],[["M-4.2 38.8C-4.4 44.6 -9.8 47.8 -8.5 53.6C-7.1 59.4 -2.2 59.5 -1.4 65.5C-0.9 69.1 -2 71.2 -3.3 73.3","none","#5C4E86",1.8],["M-8 48.4L-10.8 44.2Q-12.8 46.5 -13 49.5ZM-8 48.4L-3 47.4Q-3.3 50.4 -5.2 52.7ZM-5.2 59.1L-10.2 60Q-8.8 62.7 -6.1 64.1ZM-5.2 59.1L-4.3 54Q-1.6 55.5 -0.2 58.1ZM-1.5 69.2L-5 65.6Q-6.5 68.2 -6.1 71.2ZM-1.5 69.2L3.2 67.2Q3.5 70.2 2.1 72.8Z","#FF7FA3","#2A1B3D",1.3],["M11.1 1L5 16L-10.6 9.8Z","#E8463F","#2A1B3D",1.7],["M11.1 1L20.6 22.2L5 16Z","#FFD34E","#2A1B3D",1.7],["M5 16L20.6 22.2L-4.2 38.8Z","#5AB8FF","#2A1B3D",1.7],["M-10.6 9.8L5 16L-4.2 38.8Z","#6DB36B","#2A1B3D",1.7],["M5 16Q46.5 37 84 44L93 54","none","#5C4E86",1.6],["M104 67Q94 58 84 44","none","#2A1B3D",9],["M104 67Q94 58 84 44","none","#FF7A59",5.6],["M100 78H118L123 93H113L109 86L105 93H95Z","#5F5A78","#2A1B3D",1.7],["M94 91.5h12v6h-16q-.5 -6 4 -6ZM112 91.5h12v6h-16q-.5 -6 4 -6Z","#E8463F","#2A1B3D",1.7],["M101 66C102 60 117 60 118 67L120 82H99Z","#FF7A59","#2A1B3D",1.7],["M97.9 43.8A11 11 34 1 0 116.1 56.2A11 11 34 1 0 97.9 43.8Z","#E2A877","#2A1B3D",1.7],["M102.5 45.1L102.5 45.2M108.3 49L108.3 49.1","none","#2A1B3D",3.6],["M99.9 48.9L105.3 52.5Q102.4 55.9 100 54.3Q97.6 52.7 99.9 48.9Z","#7A2E3B","#2A1B3D",1.3],["M106 53.5A2.4 1.8 34 1 0 109.9 56.2A2.4 1.8 34 1 0 106 53.5Z","#FF8FAB","none",0],["M105.9 39C112.6 34.5 128.4 45.1 115.7 59.5C112.5 63.3 108.9 63.3 107.8 61.4C112.8 57.5 113.1 51.7 110.8 47.1C108.1 44.7 106.5 41.8 105.9 39Z","#4A2F27","#2A1B3D",1.7],["M110.5 71Q101 71 93 54","none","#2A1B3D",9],["M113.6 69Q101 71 93 54","none","#FF7A59",5.6],["M79.6 44a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0ZM88.6 54a4.4 4.4 0 1 0 8.8 0a4.4 4.4 0 1 0 -8.8 0Z","#E2A877","#2A1B3D",1.7]]]}};
+/* how many layers the drawings may have (their places in the template are fixed) */
+const DARK = 22, BACK = 10, STAGE = 20;
+const EMPTY = { d: 'M0 0', fill: 'none', ink: 'none', w: 0, o: 1 };
+/* a drawing's layers, each in its place; the empty places draw nothing */
+const layers = (drawing, places) => {
+const out = {};
+for (let i = 0; i < places; i++) {
+const l = (drawing || [])[i];
+out['l' + i] = l ? { d: l[0], fill: l[1], ink: l[2], w: l[3], o: l[4] === undefined ? 1 : l[4] } : EMPTY;
+}
+return out;
+};
+/* What moves on the stage, moment by moment: always the whole drawing of that moment, so that none of its parts comes
+   away from another. (The place behind it stands still.) It moves once, as the moment comes: whoever holds a kite does
+   not float with it for ever. Only the beetle flies on, as long as it is told of. */
+const SHAKE = 'tp-shake-a 460ms ease-out', SWELL = 'tp-yes 460ms cubic-bezier(.2,.8,.2,1)', SOFT = 'tp-breathe 900ms ease-in-out';
+const JOLT = 'tp-bob 300ms ease-in-out 3', SWAY = 'tp-bob 900ms ease-in-out 2', FLY = 'tp-bob 1.4s ease-in-out infinite', RISE = 'tp-in 900ms ease-out';
+const MOVES = {
+jetapa: ['none', SOFT, SWELL], manduvi: ['none', SHAKE, SWELL], chipa: [RISE, 'none', SWELL], 'karréta': [JOLT, JOLT, JOLT],
+lembu: [FLY, SHAKE, 'none'], kuarahy: ['none', RISE, 'none'], jasy: ['none', SOFT, 'none'], 'pandórga': ['none', SWAY, SWAY]
+};
+/* The state of a riddle as it opens. when: open (its first words), ask (the clues) or told (solved: its stage); given:
+   the clues given so far; show: the one on the card; up: the pictures are turned up; asked: «Ha upéi?» is being said,
+   its clue still to come; hearing: the clue being said for the first time; may: the picture guessed that may still be;
+   down: those turned face down again; level and aid: the steps of help taken for the riddle, and for each of its clues;
+   touched: how often each clue was asked for again; lost: how often «Ndaikuaái»; note: what he speaks of; light,
+   moment, named: where the riddle is as it is told again. alone: with no app behind the board nothing is said by
+   itself, and it stands at the first clue */
+const begun = (q, alone) => ({
+q, when: alone ? 'ask' : 'open', given: alone ? 1 : 0, show: 0, up: alone, asked: false, hearing: 0, may: '', down: [], misses: 0, level: 0,
+aid: [], touched: [], lost: 0, note: '', out: 0, light: 0, moment: 0, named: false, said: false, voiced: false, oops: false
+});
+/* a mark behind the middle of the letters, as a pen draws it: the second line of a mark covers none of the first */
+const MARK = 'linear-gradient(transparent 24%, #FFD34E 24%, #FFD34E 80%, transparent 80%)';
+/* «el sol» → «del sol», «la luna» → «de la luna» */
+const ofThe = (es) => (/^el /.test(es) ? 'del ' + es.slice(3) : 'de ' + es);
+const having = (list, i, x) => { const out = list.slice(); out[i] = x; return out; };
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.alone = !(props && props.act);
+this.state = Object.assign(begun(0, this.alone), { first: 0, finished: false, chosen: -1, hop: '', hops: 0, help: 0, helped: '' });
+this.timers = [];
+/* mixed into every seed: new riddles at every play, '' on its own and in the tests */
+this.salt = window.tpCourse.salt(props);
+this.misses = 0;
+this.doneRef = (el) => { this.doneEl = el; };
+}
+/* What is being said of a riddle stops as its board goes: nobody is to hear the end of it on the next screen. (The end
+   card's «Iporãite!» is no part of that, and is said to its end) */
+componentWillUnmount() { this.gone = true; if (this.seq) this.seq.stop(); this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
+/* the phone's Back on the site (App) asks this screen what its close button would do */
+componentDidMount() { this.onBack(); this.autoPlay(); }
+onBack() { const act = this.props.act; if (!act) return; const f = () => this.leave(); f.board = this; act.leave = f; }
+offBack() { const act = this.props.act; if (act && act.leave && act.leave.board === this) act.leave = null; }
+/* the end card is up: its star is kept on the phone at once, not only as the card is left (an engine from before
+   act.won keeps it then) */
+keep() { const act = this.props.act; if (act && act.won) act.won(); }
+componentDidUpdate() {
+const f = !!this.state.finished;
+if (f && !this.wasFinished) { this.keep(); if (this.doneEl) this.doneEl.focus(); this.beep('star'); window.tpCourse.say(this.endLine); }
+this.wasFinished = f;
+this.autoPlay();
+}
+later(ms, f) { this.timers.push(setTimeout(() => { if (!this.gone) f(); }, ms)); }
+/* a little sound that is not a voice (it answers with the voice off too), in the app only */
+beep(kind) { const S = window.tpSound; if (this.props.act && S && S.beep) S.beep(kind); }
+view() {
+const C = window.tpCourse;
+if (this.props.app) return this.props.app;
+/* the step a test or a screenshot asks for (window.__tpSample), else this board's own */
+const asked = C.sampleOf ? C.sampleOf() : null;
+if (asked) return asked;
+if (!this.sample) {
+const id = 'g3u06n2';
+const st = C.sample('g3', 'L2', Math.max(0, C.sessions('g3').findIndex((x) => x.id === id)));
+st.cur = id; st.done[id] = { meet: 1 }; st.game = 'riddle';
+this.sample = C.view(st);
+}
+return this.sample;
+}
+/* this play's riddles in their order, made once (an engine or lessons from before them have none: the board then stands
+   at its end card) */
+plan() {
+const C = window.tpCourse, app = this.view(), s = app.step;
+const key = (s ? s.id : '') + '|' + (this.salt || '');
+if (this.made && this.made.key === key) return this.made;
+const had = !!(s && ((app.done || {})[s.id] || {}).riddle);
+const p = s && C.riddlePlan && C.LINES && C.LINES.riddle ? C.riddlePlan(s, s.id + 'riddle' + (this.salt || ''), { first: !had, track: app.track }) : { asks: [] };
+this.made = { key, asks: p.asks };
+return this.made;
+}
+riddle() { return this.plan().asks[this.state.q]; }
+/* How the clues of a riddle come: to be read alone (no clip of one of them, the voice off, or its file failed:
+   tpCourse.lost, until it comes), read first and then heard (Guarani at home), or heard */
+way(r) {
+const C = window.tpCourse, app = this.view();
+if (app.voice === false || (r && r.lines.some((l) => !C.voicedKey(l.key) || (!!C.lost && C.lost(app, l.key))))) return 'read';
+return app.track === 'L1' ? 'text' : 'ear';
+}
+/* What the voice says of a riddle told whole: its lines one after another, but two at once where the last is too short
+   to be said by itself (its clip holds the line before it too). from, to: which lines */
+spoken(r) {
+const C = window.tpCourse, out = [];
+for (let to = r.lines.length - 1; to >= 0; to = out[0].from - 1) {
+let from = to;
+while (from > 0 && r.lines[to].key.indexOf(C.fold(r.lines[from - 1].gn)) >= 0) from--;
+out.unshift({ key: r.lines[to].key, gn: r.lines.slice(from, to + 1).map((l) => l.gn).join(' '), es: r.lines.slice(from, to + 1).map((l) => l.es).join(' '), from, to });
+}
+return out;
+}
+/* Says one thing after another (tpCourse.listenSeq): at puts each on the screen as its turn comes; then after. Where
+   the sound is taken away in the middle (the page put aside) all that was still to come stands at once: nobody comes
+   back to cards that stay face down. telling: which of them is on, so that nothing that was to follow by itself comes
+   after a tap has begun another */
+tell(items, after) {
+const mine = this.telling = {};
+const put = (x, how) => { if (x.at && !x.stood) { x.stood = true; x.at(how); } };
+this.after = after;
+this.setState({ hearing: 0 });
+window.tpCourse.listenSeq(this, items, { gap: 300, onItem: (i, how, x) => {
+if (how === 'end') { this.setState({ said: false, hearing: 0 }); return; }
+put(x, how);
+this.setState({ said: true, voiced: how === 'playing' });
+}, onEnd: (done) => {
+if (this.telling !== mine) return;
+if (!done) items.forEach((x) => put(x, 'over'));
+this.setState({ said: false, voiced: false, hearing: 0 });
+this.turnUp();
+const next = this.after;
+this.after = null;
+if (next) next();
+} });
+}
+/* What he says to a picture touched. The eye has its answer at once; the voice does not cut a clue that nobody has
+   heard yet (one asked for, or being said for the first time): it follows that */
+answer(f) { if (this.state.asked || this.state.hearing) this.after = () => this.soon(300, f); else f(); }
+/* what follows by itself, unless a tap has begun something else meanwhile; with the voice, once somebody is there to
+   hear it (tpCourse.shown) */
+soon(ms, f) { const mine = this.telling; this.later(ms, () => { if (this.telling === mine && !this.state.finished) f(); }); }
+soonSaid(ms, f) { const mine = this.telling; this.soon(ms, () => window.tpCourse.shown(this, () => { if (this.telling === mine && !this.state.finished) f(); })); }
+hush() { if (this.seq) this.seq.stop(); this.telling = {}; this.after = null; this.setState({ said: false, voiced: false, hearing: 0 }); }
+/* A riddle begins by itself a moment after it opens (in the app only), unless a tap was quicker; and a child who does
+   nothing is helped at each new thing there is to answer */
+autoPlay() {
+const id = this.askId;
+if (this.alone || id === undefined) return;
+if (id !== this.helpFor) { this.helpFor = id; this.help(id); }
+if (!this.openId || this.openId === this.opened) return;
+this.opened = this.openId;
+this.soonSaid(450, () => { if (this.state.when === 'open') this.begin(); });
+}
+/* A child who touches nothing for a while (tpCourse.idle) hears the clue again, and the window and the yellow key
+   bounce; the second time with one step of help more (further), and the pictures bounce too. With nothing left but the
+   answer it has the ring then. A riddle solved says its name again, and «Upéi» bounces */
+help(id) {
+const C = window.tpCourse;
+if (C.idle) C.idle(this, id, (n) => {
+const st = this.state, r = this.riddle();
+if (this.askId !== id || st.finished || !r) return;
+const read = this.way(r) === 'read';
+this.setState({ help: n, helped: id });
+if (st.when === 'open') { this.begin(); return; }
+if (n > 1 && st.when === 'ask' && !this.further(st.show) && st.given >= r.lines.length) this.setState({ level: 3 });
+if (!read) this.tell([st.when === 'told' ? this.nameOf(r) : this.clue(st.show)]);
+});
+}
+/* one step of help more for a clue than it has: its drawing, then its Spanish (false: it has both) */
+stands(k) { const st = this.state; return Math.max(st.aid[k] || 0, st.level, this.way(this.riddle()) === 'read' ? 1 : 0); }
+further(k) {
+const has = this.stands(k);
+if (has < 2) this.setState({ aid: having(this.state.aid, k, has + 1) });
+return has < 2;
+}
+/* a clue as it is said: it comes on the card. first: for the first time (until it is over it cannot be cut by a tap
+   that asks for something else) */
+clue(k, first) {
+const l = this.riddle().lines[k];
+return { key: l.key, gn: l.gn, at: () => {
+const st = this.state;
+this.setState({ when: 'ask', given: Math.max(st.given, k + 1), show: k, asked: false, may: '', note: st.note === 'may' ? '' : st.note, hearing: first ? k + 1 : 0 });
+} };
+}
+nameOf(r) { return { key: r.word.key, gn: r.word.gn, at: () => this.setState({ named: true, moment: 2 }) }; }
+/* the words every riddle begins with, and its first clue */
+begin() {
+const open = window.tpCourse.LINES.riddle.open;
+if (this.way(this.riddle()) === 'ear') this.tell([{ key: open.key, gn: open.gn }, this.clue(0, true)]);
+else this.tell([{ key: open.key, gn: open.gn }], () => this.give(1));
+}
+/* The nth clue comes; before: what is said first. The pictures turn up once the first has been heard; one to be read
+   stands a moment first (tell turns them up otherwise). One asked for already is only hurried on: after it comes, as
+   it would have, what there was to say to a picture touched meanwhile (answer) */
+give(n, before) {
+const way = this.way(this.riddle()), lead = before || [], next = this.state.asked ? this.after : null;
+if (way === 'ear') {
+this.setState({ note: '', asked: this.state.when === 'ask' && lead.length > 0 });
+this.tell(lead.concat([this.clue(n - 1, true)]), next);
+return;
+}
+this.hush();
+if (way === 'text' && lead.length) this.tell(lead);
+this.setState({ when: 'ask', given: n, show: n - 1, asked: false, may: '', note: '' });
+this.soon(way === 'read' ? 1200 : 800, () => this.turnUp());
+if (way === 'text') this.soonSaid(2500, () => this.tell([this.clue(n - 1)]));
+}
+/* (turned: a finger that goes on from before they were turned up has seen none of them: tpCourse.hasty) */
+turnUp() {
+const C = window.tpCourse, st = this.state;
+if (st.up || st.when !== 'ask') return;
+this.turned = C.cameLate ? C.cameLate() : null;
+this.setState({ up: true });
+}
+hasty(of) { const C = window.tpCourse; return !!(C.hasty && of && C.hasty(of)); }
+/* a tap that can do nothing now says so with a hop */
+hop(id) {
+const n = this.state.hops + 1;
+this.setState({ hop: id, hops: n });
+this.later(480, () => { if (this.state.hops === n) this.setState({ hop: '' }); });
+}
+/* what a button does, once: a second tap on it within a moment is the same tap */
+once(id, f) {
+const was = this.tapped, now = Date.now();
+this.tapped = { id, t: now };
+if (!was || was.id !== id || Math.abs(now - was.t) > 450) f();
+}
+/* The window: the clue on the card again; the second time with its drawing, the third with its Spanish (one to be read
+   has its drawing, and its Spanish at the first touch: there is nothing to hear). A clue not heard to its end begins
+   again (after it comes what there was to say to a picture touched meanwhile: answer). Where a touch can bring nothing,
+   what was touched (id, else the window) hops: when all of that is there and nothing can be heard, and on the stage at
+   its first moment while nothing is said, for the riddle is about to be told anyway */
+listen(id) {
+const st = this.state, r = this.riddle(), k = st.show, it = id || 'window';
+if (st.finished || !r) return;
+if (st.when === 'told') { if (st.moment || (st.said && st.voiced)) this.tellAll(); else this.hop(it); }
+else if (st.when === 'open') { if (this.hasty(this)) this.hop(it); else this.give(1); }
+else if (st.asked) this.give(st.given + 1);
+else if (st.hearing) this.tell([this.clue(k, true)], this.after);
+else {
+const times = (st.touched[k] || 0) + 1, read = this.way(r) === 'read';
+this.setState({ touched: having(st.touched, k, times), note: '' });
+if ((times > 1 || read) && !this.further(k) && read) this.hop(it);
+this.tell([this.clue(k)]);
+}
+}
+/* a small key: its clue comes back on the card, and is said; the one that is there already is asked for again. While a
+   new one is on its way, or being said, it can only hop */
+recall(k) {
+const st = this.state;
+if (st.when !== 'ask' || st.finished) return;
+if (st.asked || (st.hearing && k !== st.show)) { this.hop('clue' + (k + 1)); return; }
+if (k === st.show) { this.listen('clue' + (k + 1)); return; }
+this.setState({ note: '' });
+this.tell([this.clue(k)]);
+}
+/* The yellow key: «Ha upéi?» and the next clue; once all are given, «Ndaikuaái» */
+more() {
+const C = window.tpCourse, st = this.state, r = this.riddle(), L = C.LINES.riddle;
+if (st.when !== 'ask' || !st.up || st.finished) return;
+if (st.hearing) { this.hop('more'); return; }
+if (st.given >= r.lines.length) this.giveUp();
+else this.give(st.given + 1, st.asked ? [] : [{ key: L.more.key, gn: L.more.gn }]);
+}
+/* «Ndaikuaái»: first the whole riddle again, with its drawings and its Spanish; then two pictures that cannot be it go,
+   those the earliest clue rules out, and that clue is said; then the right one has the ring (and once it has, with
+   nothing to hear, the key can only hop) */
+giveUp() {
+const st = this.state, r = this.riddle(), lost = st.lost + 1, own = window.tpCourse.LINES.riddle.lost;
+if (lost === 1) {
+this.setState({ lost, level: Math.max(st.level, 2), may: '', note: 'lost' });
+this.tell([{ key: own.key, gn: own.gn }].concat(this.way(r) === 'read' ? [] : this.spoken(r).map((x) => this.clue(x.to))));
+return;
+}
+const left = lost > 2 || st.level > 2 ? [] : r.cards.filter((c) => c.out && st.down.indexOf(c.name) < 0).sort((a, b) => a.out - b.out).slice(0, 2);
+this.setState({ lost, may: '', note: 'lost', down: st.down.concat(left.map((c) => c.name)), level: left.length ? st.level : 3 });
+if (st.level > 2 && this.way(r) === 'read') this.hop('more');
+this.tell([this.clue(left.length ? left[left.length - 1].out - 1 : st.show)]);
+}
+/* A touch on a picture. Before they are turned up it hurries what is on: past the first words to the clue, or turns
+   them up while the clue is said. (In the first moment of either no touch counts: the picture hops) */
+pick(card) {
+const st = this.state;
+if (st.finished || st.when === 'told') return;
+if (this.hasty(st.when === 'open' ? this : this.turned)) { this.hop(card.name); return; }
+if (st.when === 'open') { this.give(1); return; }
+if (!st.up) { this.turnUp(); return; }
+if (st.down.indexOf(card.name) >= 0 || st.may === card.name) this.hop(card.name);
+else if (!card.out) this.solve();
+else if (card.out > st.given) this.mayBe(card);
+/* (a finger that was on its way before the clue came that rules it out: that clue is what there is to hear) */
+else if (card.out === st.given && this.hasty(this)) this.hop('window');
+else this.miss(card);
+}
+/* by the clues given so far it may be this one: no mistake, and the next clue tells (one asked for is coming anyway) */
+mayBe(card) {
+const may = window.tpCourse.LINES.riddle.may, yes = { may: card.name, note: 'may' };
+this.setState(yes);
+if (this.state.asked) return;
+this.answer(() => {
+this.setState(yes);
+this.tell([{ key: may.key, gn: may.gn }], () => this.soonSaid(600, () => this.give(this.state.given + 1)));
+});
+}
+/* it cannot be: it is turned down, and the clue that rules it out comes back, which need not be the last */
+miss(card) {
+const C = window.tpCourse, st = this.state, m = ++this.misses, misses = st.misses + 1, why = { note: 'miss', out: card.out };
+this.beep('wrong');
+this.setState(Object.assign({ down: st.down.concat([card.name]), misses, level: Math.max(st.level, Math.min(3, misses)), may: '', oops: true }, why));
+this.answer(() => {
+/* (who reads it finds it on the card at once) */
+this.setState(Object.assign(this.way(this.riddle()) === 'ear' ? {} : { show: card.out - 1 }, why));
+this.tell([{ key: 'u:' + C.fold(C.VOICE.again), gn: C.VOICE.again }, this.clue(card.out - 1)]);
+});
+this.later(900, () => { if (this.misses === m) this.setState({ oops: false }); });
+}
+solve() {
+const st = this.state;
+this.beep('right');
+this.setState({ when: 'told', first: st.first + (st.down.length ? 0 : 1), may: '', asked: false, oops: false, note: '' });
+this.tellAll();
+}
+/* A riddle told whole, clue by clue: which line is lit, and the stage at its moment. The stage has three: one for each
+   of three clues; with two, the first before them; with one, all three while it is said. (Two lines said by one clip
+   have each its share of it) */
+whole(r) {
+const C = window.tpCourse, S = window.tpSound, n = r.lines.length;
+return this.spoken(r).map((x) => {
+const long = r.lines.slice(x.from, x.to + 1).map((l) => C.chars(l.gn).length), all = long.reduce((a, b) => a + b, 0);
+const steps = n === 1 ? [0, 1, 2].map((m) => ({ after: m / 3, light: 0, moment: m }))
+: long.map((l, i) => ({ after: long.slice(0, i).reduce((a, b) => a + b, 0) / all, light: x.from + i, moment: Math.min(2, x.from + i + (n === 2 ? 1 : 0)) }));
+return { key: x.key, gn: x.gn, at: (how) => {
+const ms = how === 'playing' && S && S.ms ? S.ms(x.key) : Math.max(1200, 70 * C.chars(x.gn).length);
+steps.forEach((p) => {
+const go = () => { if (!this.state.named) this.setState({ light: p.light, moment: p.moment }); };
+if (p.after) { const mine = this.telling; this.later(ms * p.after, () => { if (this.telling === mine) go(); }); } else go();
+});
+} };
+});
+}
+/* solved: the riddle again, from its first clue, once the stage is open and its little sound is over; its name last */
+tellAll() {
+const r = this.riddle();
+this.hush();
+this.setState({ light: 0, moment: 0, named: false });
+this.soonSaid(r.lines.length === 2 ? 1100 : 600, () => this.tell(this.whole(r).concat([this.nameOf(r)])));
+}
+next() {
+const st = this.state;
+if (st.when !== 'told' || st.finished) return;
+if (this.hasty(this)) { this.hop('next'); return; }
+this.hush();
+this.setState(st.q + 1 < this.plan().asks.length ? Object.assign(begun(st.q + 1, this.alone), { help: 0, helped: '' }) : { finished: true, said: false, voiced: false });
+}
+/* at the end: a riddle as it is told at home, its first words and then its clues, each line lit as it is said */
+tellHome(i) {
+const open = window.tpCourse.LINES.riddle.open;
+this.setState({ chosen: i, light: -1, moment: 0, named: false });
+this.tell([{ key: open.key, gn: open.gn }].concat(this.whole(this.plan().asks[i])), () => this.setState({ light: -2, moment: 2, named: true }));
+}
+renderVals() {
+const C = window.tpCourse;
+const act = this.props.act;
+const app = this.view();
+const s = app.step;
+const st = this.state;
+const G = C.GAMES.riddle || { gn: '', es: '' };
+const P = this.plan(), n = P.asks.length, q = Math.min(st.q, Math.max(0, n - 1));
+const blank = C.word({ gn: '', es: '', pic: '' }), line = { gn: '', es: '', key: '' };
+const L = (n && C.LINES.riddle) || { open: line, more: line, may: line, lost: line };
+const r = P.asks[q] || { name: '', word: blank, lines: [line], cards: [] }, lines = r.lines;
+const finished = st.finished || n === 0;
+/* (the card goes on saying what it came with: another copy of the app may bring its star here meanwhile) */
+const again = this.again = this.wasFinished ? this.again : !!(s && ((app.done || {})[s.id] || {}).riddle);
+this.endLine = again ? C.VOICE.good : C.VOICE.star;
+const open = st.when === 'open', told = !finished && st.when === 'told', ask = !finished && st.when === 'ask';
+const way = this.way(r), read = way === 'read', quiet = app.voice === false;
+const base = finished ? '' : (s ? s.id : '') + ':' + q;
+this.openId = base;
+this.askId = base + (finished ? '' : told ? ':told' : st.given > 1 ? ':' + st.given : '');
+const help = this.askId && st.helped === this.askId ? st.help : 0;
+const nudge = (k) => 'tp-nudge-' + (help % 2 ? 'a' : 'b') + ' 1.6s ease-in-out' + (k ? ' ' + k * 160 + 'ms' : '');
+const hop = (id) => (st.hop === id ? 'tp-hop-' + (st.hops % 2 ? 'a' : 'b') + ' 460ms' : 'none');
+/* the clue on the card, and which steps of help it has had: its drawing, its Spanish */
+const k = Math.min(st.show, lines.length - 1), aid = n ? this.stands(k) : 0;
+const look = LOOKS[r.name] || {}, drawn = ask && !st.asked && aid > 0 && !!(look.dark || [])[k];
+const last = st.given >= lines.length, ring = ask && st.up && st.level > 2;
+const whole = this.spoken(r), groupOf = (i) => whole.filter((x) => i >= x.from && i <= x.to)[0] || { from: 0, to: 0, es: '' };
+/* a line as it stands on the card: with the one before it where the voice says the two together (this one marked) */
+const written = (i, all) => {
+const g = groupOf(i), text = (a, b) => lines.slice(a, b).map((l) => l.gn).join(' ');
+const end = all ? g.to + 1 : i + 1, whole = text(g.from, end), size = C.chars(whole).length;
+return { a: text(g.from, i) + (i > g.from ? ' ' : ''), b: g.from < end - 1 ? lines[i].gn : '', c: g.from < end - 1 ? (i + 1 < end ? ' ' + text(i + 1, end) : '') : lines[i].gn,
+bg: MARK, es: lines.slice(g.from, end).map((l) => l.es).join(' '), size: (C.sized || ((px) => px + 'px'))(size > 28 ? 22 : size > 20 ? 23 : 26, 200, whole) };
+};
+const andika = "'Andika', 'Nunito', sans-serif", baloo = "'Baloo 2', 'Nunito', sans-serif";
+const plain = (gn, es, px) => ({ a: gn, b: '', c: '', bg: 'transparent', es, size: (C.sized || ((x) => x + 'px'))(px, 200, gn) });
+/* (held: the clue on the card, with all that stands there of it) */
+const held = written(k);
+const order = Object.assign({ font: andika, small: '14px' }, open ? plain(L.open.gn, L.open.es, 20)
+: told ? (st.named ? Object.assign(plain(r.word.gn, r.word.es, 38), { font: baloo, small: '18px' }) : written(Math.min(st.light, lines.length - 1), true))
+: st.asked ? plain(L.more.gn, L.more.es, 26) : Object.assign({}, held, aid > 1 ? {} : { es: '' }));
+/* what he says beside the pictures: what the card does not, and what can be done now */
+const bare = (es) => es.replace(/[.,;:]+$/, ''), ruled = groupOf(Math.max(0, st.out - 1));
+const es1 = st.out > 0 ? bare(lines.slice(ruled.from, st.out).map((l) => l.es).join(' ')) : '';
+const what = C.norm(L.open.gn).split(', ').pop(), wonder = what.charAt(0).toUpperCase() + what.slice(1);
+const say = told ? { gn: C.VOICE.good, es: '¡Muy bien!', ink: '#B8F0E0' }
+: open ? { gn: read ? "Emoñe'ẽ" : 'Ehendu', es: (read ? 'Leé' : 'Escuchá') + ': te tiro una adivinanza.', ink: '#FFF7EC' }
+: st.note === 'may' ? { gn: L.may.gn, es: L.may.es + ' Todavía puede ser.', ink: '#FFD34E' }
+: st.note === 'miss' ? { gn: C.VOICE.again, es: '«' + es1 + '»' + (ring ? '. Es la que brilla: tocala.' : ': ' + (read ? 'leé' : 'escuchá') + ' esta pista otra vez.'), ink: '#FFB98A' }
+: st.note === 'lost' ? { gn: L.lost.gn, es: st.lost > 1 ? (ring ? 'Es la que brilla. Tocala.' : 'Estas dos no pueden ser. ¿Y ahora?') : lines.length > 1 ? lines.map((l) => l.es).join(' ') : 'Mirá el dibujo, y ' + (read ? 'leé' : 'escuchá') + ' otra vez.', ink: '#FFF7EC' }
+: { gn: wonder, es: last ? 'No hay más pistas. ¿Qué será?' : st.given > 1 ? '¿Ya sabés? Tocá. ¿No? Pedí otra pista.' : '¿Qué será? Tocá cuando sepas.', ink: '#FFF7EC' };
+const talk = !!(st.said && st.voiced);
+const bar = (ms) => (talk ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
+const options = r.cards.map((c, i) => {
+const out = st.down.indexOf(c.name) >= 0, shut = !st.up || out, may = st.may === c.name, isIt = !c.out, hint = ring && isIt;
+return {
+key: c.name, gn: c.gn, pic: c.pic, pick: () => this.once(c.name, () => this.pick(c)),
+aria: shut ? 'carta tapada' : c.es + (may ? ', todavía puede ser' : '') + (hint ? ', brilla' : ''), off: shut ? 'true' : 'false', hint,
+/* its back: a star on the night; one that has gone is dim, and lies flat */
+edge: out ? '3px dashed #7565C4' : '3px solid #8E7EDB', back: out ? 'rgba(58,44,134,.45)' : '#3F3093', shade: out ? 'none' : '0 5px 0 #1A1150',
+starFill: out ? 'none' : '#FFD34E', starInk: out ? '#7565C4' : '#1A1150',
+bg: may ? '#FFE08A' : '#FFF7EC', turn: shut ? 'scaleX(0)' : 'none',
+/* (not seen, edge on, before its turn comes) */
+turning: !st.up ? 'none' : out ? 'tp-turn-b 200ms ease-in reverse' : 'tp-turn-a 240ms cubic-bezier(.2,.8,.2,1) ' + i * 60 + 'ms backwards, tp-fade 1ms ' + i * 60 + 'ms backwards',
+anim: st.hop === c.name ? hop(c.name) : may ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : !shut && help > (read ? 0 : 1) ? nudge(i) : 'none'
+};
+});
+/* the yellow key: another clue, or, when there is none, that the child does not know */
+const key = last ? L.lost : L.more;
+/* the clues given, once there are two: each a key that says its own again; the one on the card is lit */
+const keys = ask && st.given > 1 ? lines.slice(0, st.given).map((l, i) => {
+const stood = this.stands(i) > 0 && !!(look.dark || [])[i];
+return { key: 'clue' + (i + 1), n: i + 1, hear: () => this.once('clue' + i, () => this.recall(i)), bg: i === k && !st.asked ? '#8EC5FF' : '#FFF7EC', drawn: stood, bare: !stood, look: layers(stood ? look.dark[i] : null, DARK), arc: read ? 0 : 1, mute: read ? 1 : 0,
+anim: st.hop === 'clue' + (i + 1) ? hop('clue' + (i + 1)) : 'tp-pop 300ms ease-out', aria: 'Pista ' + (i + 1) + (read ? ': leerla otra vez' : ': escucharla otra vez') };
+}) : [];
+/* The stage: the place, and the moment the riddle is at; with no drawings of it, the picture of the word. At the end it
+   stands under the five answers, for the one that is told, where the window is high enough */
+const home = finished && n > 0, h = home ? P.asks[st.chosen] : null, shown = told ? r : h || null, on = !!shown;
+const view = (shown && LOOKS[shown.name]) || {}, scene = view.stage || [], lit = st.moment, moves = (shown && MOVES[shown.name]) || [];
+const at = (m) => (lit === m ? 1 : 0), move = (m) => (lit === m && moves[m]) || 'none';
+/* a screen reader: which clue has come; and what the eye has of the one on the card, by its own number (it may be an
+   earlier one) and as much as stands there: its Spanish, or its Guarani where it is written and cannot be heard; never
+   the answer, nor how many clues there are */
+const wrote = ask && !st.asked && (read || (st.said && !st.voiced)), means = !st.asked && aid > 1;
+const more = open ? 'Una adivinanza.' : st.note === 'may' ? 'Todavía puede ser.'
+: st.note === 'lost' ? (st.lost < 2 ? lines.map((l) => l.es).join(' ') : ring ? 'La respuesta brilla.' : 'Dos cartas que no pueden ser se taparon.')
+: 'Pista ' + (wrote || means ? k + 1 : st.asked ? st.given + 1 : st.given) + '.' + (means ? ' ' + bare(held.es) + '.' : '') + (wrote ? ' Dice:' : '');
+const miss = ask && st.note === 'miss';
+const words = n && C.told ? C.told(this, { right: told && '¡Muy bien! Es ' + r.word.es + '. ' + lines.map((l) => l.es).join(' '), misses: miss ? st.misses : 0, glows: ring, why: miss ? '«' + es1 + '».' : '', at: q, of: n, more }) : '';
+const reads = wrote && !st.note && !!words;
+const doneLine = n ? (C.firstTry ? C.firstTry(st.first, n) : st.first + ' de ' + n + ' a la primera.') : '';
+/* what the close button does, which the phone's Back does too (a game that is over keeps its star, and so does one
+   whose last riddle is solved while its end card is still to come) */
+this.leave = () => { if (finished || (told && q + 1 >= n)) act.finish('riddle'); else act.go('Tonight'); };
+return {
+field: C.starfield('riddle', 390, 40, 760, 60, C.SKY_CLEAR.concat([[118, 530, 390, 576]])),
+titleGn: G.gn, titleEs: G.es,
+dots: P.asks.map((x, i) => ({ bg: finished || i < q || (i === q && told) ? '#FFD34E' : i === q ? '#FFF7EC' : 'transparent', anim: i === (finished ? n - 1 : told ? q : q - 1) ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' })),
+dotsAria: 'Adivinanza ' + Math.min(q + 1, n) + ' de ' + n,
+playing: !finished, finished, guessing: !finished && !told,
+air: 'clamp(12px, calc((var(--list-h, 844px) - 660px) * 0.09 + 12px), 28px)',
+listen: () => this.once('window', () => this.listen()),
+listenAria: read ? (quiet ? 'Voz apagada' : 'Sin voz todavía') + ': la pista está escrita' : told ? 'Escuchar la adivinanza entera' : open ? 'Escuchar la primera pista' : 'Escuchar la pista otra vez' + (drawn ? '. Hay un dibujo: ' + bare(held.es) : ''),
+wave: { on: talk && !read, arcs: talk || read ? 0 : 1, bars: talk && !read ? 1 : 0, mute: read ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
+order,
+dark: Object.assign({ on: drawn, eyes: !drawn && !told, look: open ? 'translate(1 0)' : 'translate(1 3)', bg: told ? '#FFF3C4' : 'radial-gradient(circle at 50% 42%, #3D2F8C 0%, #1A1150 80%)', anim: 'tp-fade 260ms ease-out' }, layers(drawn ? look.dark[k] : null, DARK)),
+earAnim: st.hop === 'window' ? hop('window') : st.oops ? 'tp-shake-' + (this.misses % 2 ? 'a' : 'b') + ' 420ms ease-out' : help && !told ? nudge(0) : 'none',
+keys,
+more: Object.assign({ on: ask && st.up, tap: () => this.once('more', () => this.more()), gn: bare(key.gn), size: (C.sized || ((px) => px + 'px'))(21, 336 - 72 * keys.length, bare(key.gn)), es: bare(key.es), anim: st.hop === 'more' ? hop('more') : help && !told ? nudge(1) : 'none' },
+/* (it waits while a clue is said that nobody has heard yet) */
+st.hearing || st.asked ? { off: 'true', bg: 'rgba(58,44,134,.45)', edge: '#7565C4', shade: 'none', ink: '#CFC6FF', small: '#CFC6FF' } : { off: 'false', bg: '#FFD34E', edge: '#3B2418', shade: '0 4px 0 #3B2418', ink: '#2A1B3D', small: '#5C4E86' }),
+options, star: C.puffyD(12, 12.6, 10),
+stage: { on, plain: on && !scene.length, pic: shown ? shown.word.pic : blank.pic, ground: ((view.back || [])[0] || (scene[0] || [])[0] || ['', '#BFE6FF'])[1], aria: shown ? shown.word.es + ': ' + shown.lines.map((l) => l.es).join(' ') : '',
+air: told ? 'clamp(18px, calc((var(--list-h, 844px) - 660px) * 0.37 + 18px), 86px)' : '16px', wide: told ? '100%' : 'calc((var(--list-h, 844px) - 669px) * 1.5)',
+high: told ? 'clamp(230px, calc(var(--list-h, 844px) - 430px), 241px)' : 'clamp(0px, calc((var(--list-h, 844px) - 740px) * 99), calc(var(--list-h, 844px) - 664px))',
+anim: told ? 'tp-iris 520ms ease-in' : 'tp-pop 420ms ease-out',
+back: layers(on && view.back, BACK), m0: layers(on && scene[0], STAGE), m1: layers(on && scene[1], STAGE), m2: layers(on && scene[2], STAGE),
+o0: at(0), o1: at(1), o2: at(2), a0: move(0), a1: move(1), a2: move(2) },
+next: { tap: () => this.next(), gn: 'Upéi', es: q + 1 < n ? 'Otra adivinanza' : 'Siguiente', anim: st.hop === 'next' ? hop('next') : help && told ? nudge(0) : 'none' },
+home: { on: home, ask: !h, hint: !home ? '' : P.asks.some((x) => this.way(x) === 'read') ? 'Tocá una, y leela en voz alta.' : 'Tocá una: escuchala entera, y leela en voz alta.', told: !!h, gn: h ? h.word.gn : '', is: h ? h.word.es : '',
+es: [L.open].concat(h ? h.lines : []).map((l) => l.es).join(' '), lines: home ? [L.open].concat(h ? h.lines : []).map((l, i) => ({ gn: l.gn, bg: h && i === st.light + 1 ? MARK : 'transparent' })) : [],
+list: home ? P.asks.map((x, i) => ({ key: x.name, pic: x.word.pic, aria: 'La adivinanza ' + ofThe(x.word.es), on: i === st.chosen ? 'true' : 'false', bg: i === st.chosen ? '#FFD34E' : '#FFF7EC', tell: () => this.once('home' + i, () => this.tellHome(i)) })) : [] },
+say,
+here: true,
+pose: finished ? 'cheer' : told ? (st.named ? 'cheer' : 'happy') : st.oops ? 'oops' : st.said && !read ? 'listen' : 'stand',
+talk,
+doneLine, fresh: !again,
+praise: finished && n ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') : '',
+announce: finished ? doneLine : words,
+/* the clue written, after «Dice:», as Guarani */
+readGn: reads ? ' ' + held.a + held.b + held.c : '',
+doneRef: this.doneRef,
+bigStar: C.puffyD(32, 33.5, 28),
+close: (e) => { if (act) { e.preventDefault(); this.leave(); } },
+done: (e) => { if (act) { e.preventDefault(); act.finish('riddle'); } }
+};
+}
+}
+</script>
+</body>
+</html>

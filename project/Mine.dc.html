@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tirá tu adivinanza</title>
+<script src="./support.js"></script>
+<script src="./tp-sound.js"></script>
+<script src="./tp-course.js"></script>
+<script src="./tp-grades.js"></script>
+<script src="./tp-pics.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&amp;family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:#2A1B3D;text-decoration:none}a:hover{color:#2A1B3D}
+button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([aria-disabled='true']),a:active:not([aria-disabled='true']){transform:translateY(2px) scale(.98)}
+/* the title, where the App moves the focus on a new screen: the keyboard's ring goes round it and the line under it */
+@supports selector(:has(*)){[data-ring="head"]>h1:focus-visible{outline:none}[data-ring="head"]:has(>h1:focus-visible){outline:2px solid currentColor;outline-offset:3px;border-radius:10px;z-index:2;pointer-events:none}}
+@keyframes tp-legA{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
+@keyframes tp-legB{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+@keyframes tp-blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.12)}}
+@keyframes tp-talk-a{0%{opacity:1}50%{opacity:0}100%{opacity:0}}
+@keyframes tp-talk-b{0%{opacity:0}50%{opacity:1}100%{opacity:1}}
+@keyframes tp-hop-a{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}38%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}76%{transform:scale(1.06,.9)}88%{transform:scale(.98,1.03)}100%{transform:none}}
+@keyframes tp-hop-b{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}38%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}76%{transform:scale(1.06,.9)}88%{transform:scale(.98,1.03)}100%{transform:none}}
+@keyframes tp-hop2-a{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}22%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}44%{transform:scale(1.05,.92)}50%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}68%{transform:translateY(-9%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}86%{transform:scale(1.04,.94)}100%{transform:none}}
+@keyframes tp-hop2-b{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}22%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}44%{transform:scale(1.05,.92)}50%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}68%{transform:translateY(-9%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}86%{transform:scale(1.04,.94)}100%{transform:none}}
+@keyframes tp-recoil-a{0%,100%{transform:none}30%{transform:translateX(-4%) rotate(-5deg)}}
+@keyframes tp-recoil-b{0%,100%{transform:none}30%{transform:translateX(-4%) rotate(-5deg)}}
+@keyframes tp-perk-a{0%,100%{transform:none}40%{transform:translateY(-3%)}}
+@keyframes tp-perk-b{0%,100%{transform:none}40%{transform:translateY(-3%)}}
+@keyframes tp-tw{0%,100%{opacity:1;animation-timing-function:steps(10)}50%{opacity:.35;animation-timing-function:steps(10)}}
+@keyframes tp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes tp-deal-a{0%{transform:translateY(14px) scale(.92);opacity:0}100%{transform:none;opacity:1}}
+@keyframes tp-deal-b{0%{transform:translateY(14px) scale(.92);opacity:0}100%{transform:none;opacity:1}}
+@keyframes tp-pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes tp-fade{from{opacity:0}to{opacity:1}}
+@keyframes tp-shake-a{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes tp-shake-b{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes tp-dot{0%{transform:scale(1.7)}100%{transform:none}}
+@keyframes tp-glow{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes tp-wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
+@keyframes tp-nudge-a{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
+@keyframes tp-nudge-b{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
+@keyframes tp-scamper{0%{transform:translate(-134px,104px) scale(.9)}18%{transform:translate(-122px,26px) rotate(-9deg)}36%{transform:translate(-100px,46px) rotate(5deg)}54%{transform:translate(-74px,-2px) rotate(-9deg)}72%{transform:translate(-42px,26px) rotate(5deg)}88%{transform:translate(-12px,-16px) rotate(-5deg)}100%{transform:none}}
+@keyframes tp-headshake-a{0%,100%{transform:none}20%{transform:rotate(-8deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-7deg)}80%{transform:rotate(5deg)}}
+@keyframes tp-headshake-b{0%,100%{transform:none}20%{transform:rotate(-8deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-7deg)}80%{transform:rotate(5deg)}}
+@keyframes tp-spring{0%{transform:translate(30px,-26px) scale(.76)}45%{transform:translate(8px,-58px) scale(1) rotate(-7deg)}74%{transform:translate(0,3px) scale(1.07,.9)}88%{transform:scale(.97,1.04)}100%{transform:none}}
+@keyframes tp-dismiss{0%{transform:none;opacity:1}30%{transform:scale(1.16);opacity:1}100%{transform:translateY(12px) scale(.2);opacity:0}}
+@keyframes tp-offer{0%{transform:none;opacity:1}100%{transform:translateY(-190px) scale(.3);opacity:.2}}
+@keyframes tp-yes{0%{transform:scale(1)}35%{transform:scale(1.1)}65%{transform:scale(.97)}100%{transform:scale(1)}}
+@keyframes tp-topple{0%{transform:none}70%{transform:translateY(-18px) rotate(174deg)}100%{transform:translateY(-14px) rotate(165deg)}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-need="670" style="--more: max(0px, calc(var(--list-h, 844px) - 670px)); width: 390px; height: var(--list-h, 844px); position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: linear-gradient(180deg, #110A38 0%, #1E1460 55%, #33207E 100%); color: #FFF7EC; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
+
+<svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0" aria-hidden="true">
+<path d="{{ field.dim }}" fill="#FFF6DD" opacity="0.45"/>
+<path d="{{ field.dots }}" fill="#FFF6DD" style="animation: tp-tw 3.6s ease-in-out infinite"/>
+</svg>
+
+<div style="position: relative; display: flex; align-items: center; gap: 10px; min-height: 44px; flex-shrink: 0">
+<a href="Tonight.dc.html" onClick="{{ close }}" aria-label="Cerrar el juego" style="width: 64px; height: 64px; margin: -10px -10px -10px -16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF7EC" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+<div data-ring="head" style="flex-grow: 1; display: flex; flex-direction: column; min-width: 0">
+<h1 lang="gn" style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.05">{{ titleGn }}</h1>
+<div style="font-size: 12px; font-weight: 700; color: #CFC6FF">{{ titleEs }}</div>
+</div>
+<div role="img" aria-label="{{ dotsAria }}" style="display: flex; gap: 5px; flex-shrink: 0">
+<sc-for list="{{ dots }}" as="d" hint-placeholder-count="2">
+<div style="width: 12px; height: 12px; border-radius: 6px; background: {{ d.bg }}; border: 2px solid #FFF7EC; box-sizing: border-box; animation: {{ d.anim }}"></div>
+</sc-for>
+</div>
+</div>
+
+<sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; margin-top: 14px; box-sizing: border-box; min-height: 108px; padding: 8px 14px; border-radius: 30px; background: #FFF7EC; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; display: flex; align-items: center; gap: 12px; flex-shrink: 0; animation: tp-pop 420ms ease-out">
+<svg viewBox="0 0 64 64" width="76" height="76" aria-hidden="true" style="flex-shrink: 0"><path d="{{ bigStar }}" fill="#FFD34E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/><path d="M22 31q3.6-5 7.2 0M34.8 31q3.6-5 7.2 0M27 38q5 5 10 0" fill="none" stroke="#3B2418" stroke-width="2.8" stroke-linecap="round"/></svg>
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 26px; line-height: 1">Iporãite!</div>
+<sc-if value="{{ fresh }}" hint-placeholder-val="{{ true }}"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 16px; line-height: 1.2">Rehupyty peteĩ mbyja.</div></sc-if>
+<div style="font-size: 13.5px; font-weight: 700; line-height: 1.3; text-wrap: balance; color: #5C4E86">{{ doneLine }}</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ told.on }}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; margin-top: calc(14px + var(--more) * .08); display: flex; flex-direction: column; gap: calc(10px + var(--more) * .04); flex-shrink: 0">
+<div style="text-align: center">
+<div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: {{ told.fs }}; line-height: 1.2">{{ told.open }}</div>
+<div style="font-size: {{ told.esFs }}; font-weight: 700; line-height: 1.25; color: #CFC6FF">{{ told.openEs }}</div>
+</div>
+<div style="display: flex; align-items: stretch; gap: 10px">
+<sc-for list="{{ told.papers }}" as="q" hint-placeholder-count="2">
+<div style="flex: 1 1 0; min-width: 0; box-sizing: border-box; padding: 9px 9px 7px; border-radius: 26px; background: #FFF7EC; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; color: #2A1B3D; display: flex; flex-direction: column; gap: calc(7px + var(--more) * .055); animation: {{ q.anim }}">
+<div style="display: flex; align-items: center; gap: 8px">
+<button type="button" onClick="{{ q.tell }}" aria-label="{{ q.tellAria }}" style="width: 64px; height: 64px; padding: 0; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; box-shadow: 0 4px 0 #3B2418; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12" opacity="{{ q.arcs }}"/><path d="M16.2 11v6" opacity="{{ q.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ q.a0 }}"/><path d="M19.2 7v10" opacity="{{ q.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ q.a1 }}"/><path d="M22.2 10v7" opacity="{{ q.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ q.a2 }}"/><path d="M16.500 9.500l5 5M21.500 9.500l-5 5" opacity="{{ q.mute }}"/></svg>
+</button>
+<button type="button" onClick="{{ q.lift }}" aria-label="{{ q.liftAria }}" style="position: relative; flex-grow: 1; min-width: 64px; height: calc(68px + var(--more) * .1); padding: 0; border-radius: 18px; background: #B8F0E0; border: 3px solid #3B2418; box-shadow: 0 4px 0 #3B2418; overflow: hidden; display: flex; align-items: center; justify-content: center">
+<svg viewBox="0 0 100 100" width="60" height="60" aria-hidden="true" style="display: block">
+<path d="{{ q.pic.f0.d }}" fill="{{ q.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ q.pic.rule }}"/>
+<path d="{{ q.pic.f1.d }}" fill="{{ q.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ q.pic.f2.d }}" fill="{{ q.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ q.pic.f3.d }}" fill="{{ q.pic.f3.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ q.pic.f4.d }}" fill="{{ q.pic.f4.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ q.pic.f5.d }}" fill="{{ q.pic.f5.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ q.pic.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ q.pic.white }}" fill="#FFFFFF"/>
+<path d="{{ q.pic.ink }}" fill="#2A1B3D"/>
+<path d="{{ q.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ q.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<span style="position: absolute; inset: 0; display: block; background: #2A1F78; transform-origin: 50% 0; transform: {{ q.flap }}; transition: transform 200ms ease-in-out"><svg viewBox="0 0 144 106" width="100%" height="100%" preserveAspectRatio="xMidYMax slice" style="display: block" aria-hidden="true"><path d="M0 84C40 74 100 74 144 84V106H0Z" fill="#3E7F63"/><path d="M12 98C-4 66 16 38 42 48C48 18 96 16 106 46C132 32 154 64 134 98Z" fill="#4F9E58" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/><path d="M17 72C16 54 30 48 45 54C54 28 90 26 100 52C118 42 134 56 131 72C122 60 108 58 99 64C86 48 58 46 48 62C36 56 24 60 17 72Z" fill="#6DB866"/><g style="transform-box: fill-box; transform-origin: center; animation: tp-blink 4s infinite"><path d="M52 74a8 8 0 1 0 16 0a8 8 0 1 0 -16 0ZM78 74a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z" fill="#FFFFFF" stroke="#2A1B3D" stroke-width="2.500"/><path d="M58 75a3.600 3.600 0 1 0 7.200 0a3.600 3.600 0 1 0 -7.200 0ZM84 75a3.600 3.600 0 1 0 7.200 0a3.600 3.600 0 1 0 -7.200 0Z" fill="#2A1B3D"/></g></svg></span>
+</button>
+</div>
+<sc-for list="{{ q.lines }}" as="l" hint-placeholder-count="3">
+<div style="padding: 0 5px; border-radius: 8px; background: {{ l.bg }}">
+<div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ l.fs }}; line-height: 1.15; white-space: nowrap">{{ l.gn }}</div>
+<div style="font-size: 12px; font-weight: 700; line-height: 1.1; color: #5C4E86">{{ l.es }}</div>
+</div>
+</sc-for>
+<div style="margin-top: auto; padding: 2px 5px 0; border-top: 2px dotted #CDBFE6; background: {{ q.askBg }}">
+<div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: {{ q.smallFs }}; line-height: 1.15; white-space: nowrap">{{ q.small }}</div>
+<div style="font-size: 12px; font-weight: 700; line-height: 1.1; color: #5C4E86">{{ q.smallEs }}</div>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ staged }}" hint-placeholder-val="{{ true }}">
+<div role="img" aria-label="{{ stage.aria }}" style="position: relative; margin-top: 12px; width: 358px; height: calc(222px + var(--more) * .5); box-sizing: border-box; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; border-radius: 28px; overflow: hidden; flex-shrink: 0; background: linear-gradient(180deg, #17104E 0%, #2A1F78 55%, #4A3BA6 100%)">
+<svg width="352" height="330" viewBox="0 0 352 330" style="position: absolute; left: 0; bottom: 0; display: block" aria-hidden="true">
+<path d="{{ stage.dim }}" fill="#FFF6DD" opacity="0.5"/>
+<path d="{{ stage.dots }}" fill="#FFF6DD"/>
+<path d="M212 190a76 76 0 1 0 152 0a76 76 0 1 0 -152 0Z" fill="#FFE7A3" opacity="0.14"/>
+<path d="M226 190a62 62 0 1 0 124 0a62 62 0 1 0 -124 0Z" fill="#FFEDB8"/>
+<path d="M250 168a8 8 0 1 0 16 0a8 8 0 1 0 -16 0ZM316 172a10 10 0 1 0 20 0a10 10 0 1 0 -20 0ZM268 144a5 5 0 1 0 10 0a5 5 0 1 0 -10 0ZM240 196a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z" fill="#F6D98A"/>
+<path d="M0 236C50 212 96 218 138 230C190 204 252 206 300 226C322 218 340 218 352 222V330H0Z" fill="#2D4F74"/>
+<path d="M0 254C70 236 120 250 180 248C240 230 300 240 352 244V330H0Z" fill="#3E7F63"/>
+<path d="M0 286C60 274 120 284 180 282C240 278 300 288 352 280V330H0Z" fill="#2A6049"/>
+<path d="M34 300l-3 -9M38 300v-11M42 300l3 -9M196 270l-3 -8M200 270v-10M204 270l3 -8M150 316l-3 -8M154 316v-10M158 316l3 -8M306 308l-3 -9M310 308v-11M314 308l3 -9" fill="none" stroke="#4E9C77" stroke-width="2.400" stroke-linecap="round"/>
+<path d="M88 306a3 3 0 1 0 6 0a3 3 0 1 0 -6 0ZM236 304a3 3 0 1 0 6 0a3 3 0 1 0 -6 0ZM14 268a2.600 2.600 0 1 0 5.200 0a2.600 2.600 0 1 0 -5.200 0Z" fill="#FFB3C8"/>
+<path d="M112 318a2.600 2.600 0 1 0 5.200 0a2.600 2.600 0 1 0 -5.200 0ZM268 318a2.600 2.600 0 1 0 5.200 0a2.600 2.600 0 1 0 -5.200 0ZM186 262a2.400 2.400 0 1 0 4.800 0a2.400 2.400 0 1 0 -4.800 0Z" fill="#FFE7A3"/>
+</svg>
+<sc-if value="{{ wonder }}" hint-placeholder-val="{{ true }}">
+<div aria-hidden="true" style="position: absolute; left: 262px; width: 52px; bottom: 124px; text-align: center; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: min(52px, calc(60px / var(--letters, 1))); line-height: 1; color: #6B4FD8; animation: tp-bob 2.6s ease-in-out infinite">?</div>
+</sc-if>
+<sc-if value="{{ behind.on }}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: absolute; left: 244px; bottom: {{ behind.at }}; width: 88px; height: 88px; transform: {{ behind.turn }}; transform-origin: 50% 90%">
+<svg viewBox="0 0 100 100" width="88" height="88" style="display: block; overflow: visible; animation: {{ behind.anim }}; transform-origin: 50% 90%">
+<path d="{{ behind.pic.f0.d }}" fill="{{ behind.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ behind.pic.rule }}"/>
+<path d="{{ behind.pic.f1.d }}" fill="{{ behind.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ behind.pic.f2.d }}" fill="{{ behind.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ behind.pic.f3.d }}" fill="{{ behind.pic.f3.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ behind.pic.f4.d }}" fill="{{ behind.pic.f4.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ behind.pic.f5.d }}" fill="{{ behind.pic.f5.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ behind.pic.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ behind.pic.white }}" fill="#FFFFFF"/>
+<path d="{{ behind.pic.ink }}" fill="#2A1B3D"/>
+<path d="{{ behind.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ behind.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</div>
+</sc-if>
+<svg width="124" height="80" viewBox="0 0 124 80" style="position: absolute; left: 224px; bottom: 48px; overflow: visible; animation: {{ bush }}" aria-hidden="true">
+<path d="M8 74C-6 48 10 22 32 30C38 6 78 4 86 28C108 16 130 40 116 74Z" fill="#4F9E58" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="M12 52C10 36 22 30 35 35C42 14 72 12 81 33C98 24 114 36 112 52C104 40 92 38 81 44C70 30 48 29 38 42C28 38 18 42 12 52Z" fill="#6DB866"/>
+<path d="M24 60q8-10 16 0M58 50q8-10 16 0M88 62q8-10 16 0M46 68q8-10 16 0M70 70q8-10 16 0" fill="none" stroke="#2F6E3C" stroke-width="3" stroke-linecap="round"/>
+<path d="M20 48a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM44 58a4 4 0 1 0 8 0a4 4 0 1 0 -8 0ZM92 48a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z" fill="#FF8FAB" stroke="#2A1B3D" stroke-width="1.800"/>
+</svg>
+<sc-if value="{{ front.on }}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: absolute; left: 190px; bottom: 48px; width: 118px; height: 118px">
+<svg viewBox="0 0 100 100" width="118" height="118" style="display: block; overflow: visible; animation: {{ front.anim }}; transform-origin: 50% 92%">
+<path d="{{ front.pic.f0.d }}" fill="{{ front.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ front.pic.rule }}"/>
+<path d="{{ front.pic.f1.d }}" fill="{{ front.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ front.pic.f2.d }}" fill="{{ front.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ front.pic.f3.d }}" fill="{{ front.pic.f3.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ front.pic.f4.d }}" fill="{{ front.pic.f4.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ front.pic.f5.d }}" fill="{{ front.pic.f5.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ front.pic.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ front.pic.white }}" fill="#FFFFFF"/>
+<path d="{{ front.pic.ink }}" fill="#2A1B3D"/>
+<path d="{{ front.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ front.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</div>
+</sc-if>
+<sc-if value="{{ stands }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 4px; bottom: 43px; line-height: 0">
+<dc-import name="Mborevi" pose="{{ pose }}" flip="{{ flip }}" talk="{{ talk }}" size="118" hint-size="118px,96px"></dc-import>
+</div>
+</sc-if>
+<sc-if value="{{ fell }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 4px; bottom: 43px; line-height: 0; transform: translateY(-14px) rotate(165deg); transform-origin: 50% 56%; animation: tp-topple 260ms ease-in">
+<div style="clip-path: inset(-40% -40% 17.500% -40%)">
+<dc-import name="Mborevi" pose="happy" flip="{{ flip }}" size="118" hint-size="118px,96px"></dc-import>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ cloud.on }}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: absolute; left: 47px; bottom: 134px; width: 7px; height: 7px; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; border: 2px solid #2A1B3D; animation: tp-fade 200ms ease-out backwards"></div>
+<div aria-hidden="true" style="position: absolute; left: 54px; bottom: calc(144px + var(--more) * .12); width: 11px; height: 11px; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; border: 2.500px solid #2A1B3D; animation: tp-fade 200ms ease-out 90ms backwards"></div>
+<div aria-hidden="true" style="position: absolute; left: 63px; bottom: calc(157px + var(--more) * .24); width: 15px; height: 15px; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; border: 2.800px solid #2A1B3D; animation: tp-fade 200ms ease-out 180ms backwards"></div>
+<div aria-hidden="true" style="position: absolute; left: 70px; bottom: calc(118px + var(--more) * .34); width: calc(160px + var(--more) * .32); aspect-ratio: 192 / 102; transform-origin: 0 60%; animation: {{ cloud.anim }}">
+<svg viewBox="0 0 192 102" width="100%" height="100%" style="position: absolute; left: 0; top: 0; overflow: visible"><path d="M30 95C8 97 -2 76 12 63C-3 46 1 23 19 21C26 3 57 -1 73 13C85 -1 112 -1 123 12C139 -1 168 3 174 21C192 23 196 46 181 62C194 78 183 97 162 95C148 102 44 102 30 95Z" fill="#FFFFFF" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/></svg>
+<div style="position: absolute; left: 12%; right: 12%; top: 10%; bottom: 9%; display: flex; flex-wrap: wrap">
+<sc-for list="{{ cloud.six }}" as="a" hint-placeholder-count="6">
+<div style="position: relative; width: 33.33%; height: 50%; opacity: {{ a.o }}; animation: {{ a.anim }}">
+<sc-if value="{{ a.asked }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 20px; background: #FFD34E"></div></sc-if>
+<svg viewBox="0 0 100 100" width="100%" height="100%" style="position: relative; display: block; overflow: visible">
+<path d="{{ a.pic.f0.d }}" fill="{{ a.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="5.5" stroke-linejoin="round" fill-rule="{{ a.pic.rule }}"/>
+<path d="{{ a.pic.f1.d }}" fill="{{ a.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="5.5" stroke-linejoin="round"/>
+<path d="{{ a.pic.f2.d }}" fill="{{ a.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="5.5" stroke-linejoin="round"/>
+<path d="{{ a.pic.f3.d }}" fill="{{ a.pic.f3.fill }}" stroke="#2A1B3D" stroke-width="5.5" stroke-linejoin="round"/>
+<path d="{{ a.pic.f4.d }}" fill="{{ a.pic.f4.fill }}" stroke="#2A1B3D" stroke-width="5.5" stroke-linejoin="round"/>
+<path d="{{ a.pic.f5.d }}" fill="{{ a.pic.f5.fill }}" stroke="#2A1B3D" stroke-width="5.5" stroke-linejoin="round"/>
+<path d="{{ a.pic.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ a.pic.white }}" fill="#FFFFFF"/>
+<path d="{{ a.pic.ink }}" fill="#2A1B3D"/>
+<path d="{{ a.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ a.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ cry.on }}" hint-placeholder-val="{{ false }}">
+<svg width="30" height="40" viewBox="0 0 30 40" style="position: absolute; left: 198px; bottom: 62px" aria-hidden="true"><path d="M20 4q-10 14 0 28M9 9q-7 10 0 19" fill="none" stroke="#FFE7A3" stroke-width="3.600" stroke-linecap="round"/></svg>
+<div style="position: absolute; right: 5px; bottom: 181px; animation: {{ cry.anim }}; transform-origin: 60% 100%">
+<svg width="26" height="18" viewBox="0 0 26 18" style="position: absolute; left: 44px; bottom: -13px" aria-hidden="true"><path d="M3 3L9 16L20 3" fill="#FFFFFF" stroke="#2A1B3D" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round"/></svg>
+<div lang="gn" style="position: relative; padding: 0 9px 1px; border-radius: 14px; background: #FFFFFF; border: 2.500px solid #2A1B3D; color: #2A1B3D; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: min(17px, calc(18px / var(--letters, 1))); line-height: 1.3">{{ cry.gn }}</div>
+</div>
+</sc-if>
+<div style="position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; justify-content: center; align-items: stretch; gap: 5px">
+<sc-for list="{{ given }}" as="c" hint-placeholder-count="0">
+<div style="min-width: min-content; box-sizing: border-box; padding: 2px 7px 3px; border-radius: 13px; background: #FFE7A3; border: 2.500px solid #3B2418; color: #2A1B3D; text-align: center; display: flex; flex-direction: column; justify-content: center; animation: {{ c.anim }}">
+<div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ c.fs }}; line-height: 1.2; white-space: nowrap">{{ c.gn }}</div>
+<div style="font-size: {{ c.esFs }}; font-weight: 700; line-height: 1.1; color: #5C4E86">{{ c.es }}</div>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<div style="flex-grow: 1"></div>
+
+<sc-if value="{{ hiding }}" hint-placeholder-val="{{ true }}">
+<div style="position: relative; margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; flex-shrink: 0">
+<sc-for list="{{ cards }}" as="t" hint-placeholder-count="6">
+<button type="button" onClick="{{ t.pick }}" ref="{{ t.ref }}" aria-label="{{ t.aria }}" aria-disabled="{{ t.off }}" style="position: relative; width: 112.600px; height: calc(102px + var(--more) * .12); padding: 2px 0 0; box-sizing: border-box; border-radius: 24px; border: {{ t.edge }}; box-shadow: {{ t.shadow }}; background: {{ t.bg }}; color: {{ t.ink }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; animation: {{ t.anim }}">
+<sc-if value="{{ t.hint }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -8px; border-radius: 30px; border: 5px solid #FFD34E; pointer-events: none; animation: tp-glow 1.2s ease-in-out infinite"></div></sc-if>
+<svg viewBox="0 0 100 100" width="70" height="70" aria-hidden="true" style="flex-shrink: 1; min-height: 0; opacity: {{ t.o }}">
+<path d="{{ t.pic.f0.d }}" fill="{{ t.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ t.pic.rule }}"/>
+<path d="{{ t.pic.f1.d }}" fill="{{ t.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ t.pic.f2.d }}" fill="{{ t.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ t.pic.f3.d }}" fill="{{ t.pic.f3.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ t.pic.f4.d }}" fill="{{ t.pic.f4.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ t.pic.f5.d }}" fill="{{ t.pic.f5.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ t.pic.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ t.pic.white }}" fill="#FFFFFF"/>
+<path d="{{ t.pic.ink }}" fill="#2A1B3D"/>
+<path d="{{ t.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ t.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ t.fs }}; line-height: 1.2; white-space: nowrap">{{ t.gn }}</div>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ telling }}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; margin-top: 14px; display: flex; flex-direction: column; gap: calc(9px + var(--more) * .03); flex-shrink: 0">
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="3">
+<div style="position: relative; height: calc(64px + var(--more) * .08); display: flex; box-sizing: border-box; border-radius: 24px; border: {{ r.edge }}; box-shadow: {{ r.shadow }}; background: {{ r.bg }}; color: {{ r.ink }}; animation: {{ r.anim }}; flex-shrink: 0">
+<sc-if value="{{ r.hint }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -9px; border-radius: 31px; border: 5px solid #FFD34E; pointer-events: none; animation: tp-glow 1.2s ease-in-out infinite"></div></sc-if>
+<button type="button" onClick="{{ r.hear }}" ref="{{ r.ref }}" aria-label="{{ r.hearAria }}" style="position: relative; flex-grow: 1; min-width: 0; margin: -3px 0 -3px -3px; padding: 0 8px 0 13px; border: 0; background: transparent; text-align: left; display: flex; align-items: center; gap: 9px">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="{{ r.ink }}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; animation: {{ r.hearAnim }}"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="{{ r.horn }}"/><path d="M16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12" opacity="{{ r.arcs }}"/><path d="M16.2 11v6" opacity="{{ r.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ r.a0 }}"/><path d="M19.2 7v10" opacity="{{ r.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ r.a1 }}"/><path d="M22.2 10v7" opacity="{{ r.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ r.a2 }}"/><path d="M16.500 9.500l5 5M21.500 9.500l-5 5" opacity="{{ r.mute }}"/></svg>
+<span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column">
+<span lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ r.fs }}; line-height: 1.2; white-space: nowrap; text-decoration: {{ r.line }}">{{ r.gn }}</span>
+<sc-if value="{{ r.told }}" hint-placeholder-val="{{ false }}"><span style="font-size: min(13px, calc(15px / var(--letters, 1))); font-weight: 700; line-height: 1.15; color: {{ r.pale }}; white-space: nowrap; animation: tp-fade 240ms ease-out">{{ r.es }}</span></sc-if>
+</span>
+<sc-if value="{{ r.shown }}" hint-placeholder-val="{{ true }}">
+<svg viewBox="0 0 100 100" width="46" height="46" aria-hidden="true" style="flex-shrink: 0; overflow: visible; opacity: {{ r.o }}; animation: tp-pop 300ms ease-out">
+<path d="{{ r.sign.f0.d }}" fill="{{ r.sign.f0.fill }}" stroke="#2A1B3D" stroke-width="3.4" stroke-linejoin="round" fill-rule="{{ r.sign.rule }}"/>
+<path d="{{ r.sign.f1.d }}" fill="{{ r.sign.f1.fill }}" stroke="#2A1B3D" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="{{ r.sign.f2.d }}" fill="{{ r.sign.f2.fill }}" stroke="#2A1B3D" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="{{ r.sign.f3.d }}" fill="{{ r.sign.f3.fill }}" stroke="#2A1B3D" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="{{ r.sign.f4.d }}" fill="{{ r.sign.f4.fill }}" stroke="#2A1B3D" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="{{ r.sign.f5.d }}" fill="{{ r.sign.f5.fill }}" stroke="#2A1B3D" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="{{ r.sign.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ r.sign.white }}" fill="#FFFFFF"/>
+<path d="{{ r.sign.ink }}" fill="#2A1B3D"/>
+<path d="{{ r.sign.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ r.sign.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="{{ r.badge.disc }}" fill="#E8463F" stroke="#2A1B3D" stroke-width="3.400"/>
+<path d="{{ r.badge.cross }}" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+</svg>
+</sc-if>
+</button>
+<button type="button" onClick="{{ r.pick }}" aria-label="{{ r.aria }}" aria-disabled="{{ r.off }}" style="width: 72px; margin: -3px -3px -3px 0; padding: 0; box-sizing: border-box; border: {{ r.wall }}; border-radius: 0 24px 24px 0; background: {{ r.give }}; display: flex; align-items: center; justify-content: center; flex-shrink: 0; animation: {{ r.giveAnim }}">
+<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity: {{ r.go }}"><path d="M12 20V5M5.500 11l6.500 -6.500l6.500 6.500"/></svg>
+</button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ balloon.on }}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; margin-top: 18px; min-height: calc(86px + var(--more) * .06); box-sizing: border-box; padding: 6px 16px; border-radius: 28px; background: #FFFFFF; border: 3px solid #2A1B3D; color: #2A1B3D; display: flex; align-items: center; justify-content: center; gap: 14px; flex-shrink: 0; opacity: {{ balloon.o }}; animation: {{ balloon.anim }}">
+<svg width="34" height="22" viewBox="0 0 34 22" style="position: absolute; top: -20px; left: {{ balloon.left }}; transform: {{ balloon.flip }}; opacity: {{ balloon.up }}" aria-hidden="true"><path d="M5 21L4 2L28 21" fill="#FFFFFF" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M7 22H26" stroke="#FFFFFF" stroke-width="4"/></svg>
+<svg width="34" height="22" viewBox="0 0 34 22" style="position: absolute; bottom: -20px; left: 160px; opacity: {{ balloon.down }}" aria-hidden="true"><path d="M5 1L17 20L29 1" fill="#FFFFFF" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M7 0H27" stroke="#FFFFFF" stroke-width="4"/></svg>
+<sc-if value="{{ balloon.drawn }}" hint-placeholder-val="{{ true }}">
+<svg viewBox="0 0 100 100" width="62" height="62" aria-hidden="true" style="flex-shrink: 0; overflow: visible">
+<path d="{{ balloon.pic.f0.d }}" fill="{{ balloon.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ balloon.pic.rule }}"/>
+<path d="{{ balloon.pic.f1.d }}" fill="{{ balloon.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ balloon.pic.f2.d }}" fill="{{ balloon.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ balloon.pic.f3.d }}" fill="{{ balloon.pic.f3.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ balloon.pic.f4.d }}" fill="{{ balloon.pic.f4.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ balloon.pic.f5.d }}" fill="{{ balloon.pic.f5.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ balloon.pic.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ balloon.pic.white }}" fill="#FFFFFF"/>
+<path d="{{ balloon.pic.ink }}" fill="#2A1B3D"/>
+<path d="{{ balloon.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ balloon.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="{{ balloon.badge.disc }}" fill="#E8463F" stroke="#2A1B3D" stroke-width="3"/>
+<path d="{{ balloon.badge.cross }}" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+</svg>
+</sc-if>
+<div style="min-width: 0">
+<div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: {{ balloon.fs }}; line-height: 1.1">{{ balloon.gn }}</div>
+<div style="font-size: 15px; font-weight: 700; line-height: 1.25; color: #5C4E86">{{ balloon.es }}</div>
+</div>
+<sc-if value="{{ balloon.again }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ balloon.hear }}" ref="{{ balloon.ref }}" aria-label="{{ balloon.aria }}" style="position: absolute; inset: 0; border: 0; border-radius: 25px; background: transparent; padding: 0"></button>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ asking }}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; margin-top: 16px; display: flex; gap: 12px; flex-shrink: 0">
+<sc-for list="{{ keys }}" as="k" hint-placeholder-count="2">
+<button type="button" onClick="{{ k.pick }}" aria-label="{{ k.aria }}" style="position: relative; flex: 1 1 0; min-width: 0; height: calc(96px + var(--more) * .1); padding: 0; box-sizing: border-box; border-radius: 24px; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; background: {{ k.bg }}; color: #2A1B3D; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; animation: {{ k.anim }}">
+<sc-if value="{{ k.hint }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; inset: -9px; border-radius: 31px; border: 5px solid #FFD34E; pointer-events: none; animation: tp-glow 1.2s ease-in-out infinite"></div></sc-if>
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ k.d }}"/></svg>
+<span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: {{ k.fs }}; line-height: 1.1">{{ k.gn }}</span>
+<span style="font-size: 14px; font-weight: 800; line-height: 1.1; color: #5C4E86">{{ k.es }}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ paper.on }}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; margin-top: 12px; padding-top: calc(var(--more) * .5); flex-shrink: 0">
+<div style="position: absolute; left: 118px; top: calc(max(-22px, var(--more) * .5 - 82px) + clamp(0px, (62px - var(--more)) * 999, 70px)); line-height: 0">
+<dc-import name="Mborevi" pose="{{ pose }}" talk="{{ talk }}" size="118" hint-size="118px,96px"></dc-import>
+</div>
+<div style="position: relative; box-sizing: border-box; padding: 12px 16px 12px; border-radius: 28px; background: #FFF7EC; border: 3px solid #3B2418; box-shadow: 0 6px 0 #3B2418; color: #2A1B3D; display: flex; flex-direction: column; gap: 10px; animation: tp-pop 420ms ease-out">
+<div style="display: flex; align-items: center; gap: 12px">
+<button type="button" onClick="{{ paper.tell }}" ref="{{ paper.ref }}" aria-label="{{ paper.tellAria }}" style="width: 64px; height: 64px; padding: 0; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; box-shadow: 0 4px 0 #3B2418; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12" opacity="{{ paper.arcs }}"/><path d="M16.2 11v6" opacity="{{ paper.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ paper.a0 }}"/><path d="M19.2 7v10" opacity="{{ paper.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ paper.a1 }}"/><path d="M22.2 10v7" opacity="{{ paper.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ paper.a2 }}"/><path d="M16.500 9.500l5 5M21.500 9.500l-5 5" opacity="{{ paper.mute }}"/></svg>
+</button>
+<div style="min-width: 0; margin: -4px -8px; padding: 4px 8px; border-radius: 12px; background: {{ paper.openBg }}">
+<div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 18px; line-height: 1.2">{{ paper.open }}</div>
+<div style="font-size: 13px; font-weight: 700; line-height: 1.25; color: #5C4E86">{{ paper.openEs }}</div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{ paper.lines }}" as="l" hint-placeholder-count="3">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 10px; padding: 5px 8px; border-radius: 10px; border-bottom: 2px dotted #CDBFE6; background: {{ l.bg }}">
+<span lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 19px; line-height: 1.2">{{ l.gn }}</span>
+<span style="font-size: 13px; font-weight: 700; line-height: 1.2; color: #5C4E86">{{ l.es }}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<div style="min-width: 0; padding: 2px 8px; border-radius: 12px; background: {{ paper.askBg }}">
+<div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 27px; line-height: 1.1">{{ paper.ask }}</div>
+<div style="font-size: 14px; font-weight: 700; line-height: 1.25; color: #5C4E86">{{ paper.askEs }}</div>
+</div>
+<button type="button" onClick="{{ paper.lift }}" aria-label="{{ paper.liftAria }}" style="position: relative; width: 150px; height: 112px; padding: 0; border-radius: 20px; background: #B8F0E0; border: 3px solid #3B2418; box-shadow: 0 4px 0 #3B2418; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0">
+<svg viewBox="0 0 100 100" aria-hidden="true" style="width: calc(88px - var(--letters, 1) * 24px); height: calc(88px - var(--letters, 1) * 24px)">
+<path d="{{ paper.pic.f0.d }}" fill="{{ paper.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ paper.pic.rule }}"/>
+<path d="{{ paper.pic.f1.d }}" fill="{{ paper.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ paper.pic.f2.d }}" fill="{{ paper.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ paper.pic.f3.d }}" fill="{{ paper.pic.f3.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ paper.pic.f4.d }}" fill="{{ paper.pic.f4.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ paper.pic.f5.d }}" fill="{{ paper.pic.f5.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ paper.pic.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ paper.pic.white }}" fill="#FFFFFF"/>
+<path d="{{ paper.pic.ink }}" fill="#2A1B3D"/>
+<path d="{{ paper.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ paper.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<span lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ paper.nameFs }}; line-height: 1.1; white-space: nowrap">{{ paper.name }}</span>
+<span style="font-size: min(12.500px, calc(14px / var(--letters, 1))); font-weight: 700; line-height: 1.2; color: #5C4E86">{{ paper.nameEs }}</span>
+<span style="position: absolute; inset: 0; display: block; background: #2A1F78; transform-origin: 50% 0; transform: {{ paper.flap }}; transition: transform 200ms ease-in-out"><svg viewBox="0 0 144 106" width="100%" height="100%" preserveAspectRatio="xMidYMax slice" style="display: block" aria-hidden="true"><path d="M0 84C40 74 100 74 144 84V106H0Z" fill="#3E7F63"/><path d="M12 98C-4 66 16 38 42 48C48 18 96 16 106 46C132 32 154 64 134 98Z" fill="#4F9E58" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/><path d="M17 72C16 54 30 48 45 54C54 28 90 26 100 52C118 42 134 56 131 72C122 60 108 58 99 64C86 48 58 46 48 62C36 56 24 60 17 72Z" fill="#6DB866"/><g style="transform-box: fill-box; transform-origin: center; animation: tp-blink 4s infinite"><path d="M52 74a8 8 0 1 0 16 0a8 8 0 1 0 -16 0ZM78 74a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z" fill="#FFFFFF" stroke="#2A1B3D" stroke-width="2.500"/><path d="M58 75a3.600 3.600 0 1 0 7.200 0a3.600 3.600 0 1 0 -7.200 0ZM84 75a3.600 3.600 0 1 0 7.200 0a3.600 3.600 0 1 0 -7.200 0Z" fill="#2A1B3D"/></g></svg></span>
+</button>
+</div>
+<div style="text-align: center; font-size: 14px; font-weight: 700; line-height: 1.25; color: #5C4E86">Contala en casa. Y copiala en tu cuaderno.</div>
+</div>
+</div>
+</sc-if>
+
+<div style="flex-grow: 1"></div>
+<div style="position: relative; display: flex; align-items: flex-end; gap: 10px; flex-shrink: 0">
+<sc-if value="{{ here }}" hint-placeholder-val="{{ false }}">
+<div style="flex-shrink: 0; animation: tp-bob 2.6s ease-in-out infinite">
+<dc-import name="Mborevi" pose="{{ pose }}" talk="{{ talk }}" size="96" hint-size="96px,78px"></dc-import>
+</div>
+</sc-if>
+<sc-if value="{{ foot }}" hint-placeholder-val="{{ true }}">
+<div style="flex-grow: 1; min-width: 0; min-height: calc(62px * var(--letters, 1)); margin-top: 10px; display: flex; flex-direction: column">
+<div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: {{ sayFs }}; line-height: 1.1; color: {{ say.ink }}">{{ say.gn }}</div>
+<div style="font-size: 14px; font-weight: 700; line-height: 1.3; color: #CFC6FF">{{ say.es }}</div>
+</div>
+</sc-if>
+<sc-if value="{{ next.on }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ next.go }}" style="position: relative; flex-grow: 1; height: 64px; margin: 14px 0 6px; padding: 0; border-radius: 32px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D; animation: {{ next.anim }}">
+<sc-if value="{{ next.hint }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; inset: -9px; border-radius: 40px; border: 5px solid #FFF3C4; pointer-events: none; animation: tp-glow 1.2s ease-in-out infinite"></span></sc-if>
+<span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px">Upéi</span>
+<span style="font-size: 15px; font-weight: 800; color: #5C4E86">{{ next.es }}</span>
+</button>
+</sc-if>
+<sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
+<a href="Tonight.dc.html" onClick="{{ done }}" ref="{{ doneRef }}" style="flex-grow: 1; height: 64px; margin-bottom: 6px; border-radius: 32px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D">
+<span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px">Jaha!</span>
+<span style="font-size: 15px; font-weight: 800; color: #5C4E86">¡Vamos!</span>
+</a>
+</sc-if>
+</div>
+
+<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"><span lang="gn">{{ praise }}</span>{{ announce }}<span lang="gn">{{ readGn }}</span>{{ readEs }}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
+/* Mine (3.º grado unit 6, «Eity ne maravichu», throw your riddle): who guesses a riddle throws the next one.
+   Mborevi'i sleeps, and the child hides one of six animals behind a bush. It stays in sight there, a shell, a neck,
+   antlers before the moon; he wakes up and looks the other way, and the cloud over his head holds all six. Now the
+   child gives him clues: three sentences are read aloud («Ndaipepói.», it has no wings), and one that is true of the
+   hidden animal goes to him. Whoever it rules out leaves the cloud, and he guesses («Mbói piko?», is it the snake?),
+   wrong at least once (tpCourse.mineGuess). After two clues he may give up («Ndaikuaái.»), after three he does, and the child has won.
+   Then the animal jumps out, says one thing more of itself where the clues fit another one too, and the riddle is
+   written on a paper with the answer under a flap: to tell at home, and to copy. Two riddles a play.
+   - A sentence has two places to touch: the wide one says it again, the yellow one gives it to him. A false one is no
+     miss, and nothing counts it: the animal looks out and says what is true of it («Nahániri! Ipy irundy.», no, it has
+     four feet), and that sentence is struck through. Many children will do it for fun, and hear a true one for it.
+   - A sentence is heard, then has its sign, then its Spanish. The first time the game is played its sign comes by
+     itself once it has been read aloud; from then on by the second and the third touch, by a false one given, by eight
+     seconds of nothing. A child with Guarani at home reads the sentences first and hears them 2.5 seconds later. One
+     that cannot be heard (no clip, the voice off) has its sign from the start and its Spanish at the first touch.
+   - Whatever the child answers him, the game goes on: a yes to a wrong guess and the animal protests («Nahániri!»), a
+     no to the right one and it jumps out all the same.
+   Nothing is won or lost in all this: the star is for having told two riddles (a game played again keeps the one it
+   had). It is said and announced, both riddles stand under it on small papers, for whoever comes by to guess, and
+   «Jaha!» takes the focus. The close button, and the phone's Back, go back to tonight's games, keeping the star once
+   the second riddle is on its paper. With reduced motion everything changes at once.
+   On its own (silent, the same game every time): 3.º grado, unit 6, night 2; or the step a test or a screenshot asks
+   for (tpCourse.sampleOf). */
+/* how many riddles a play has */
+const RIDDLES = 2;
+/* how much of each animal stands out above the bush, of the 100 its picture is high: enough to know it by */
+const SHOWS = { karumbe: 62, 'ñandu guasu': 56, 'mbói': 52, guyra: 62, panambi: 58, 'guasu-walk': 52 };
+/* the sign of a sentence that says «not»: a red badge with a cross over it, as on the word for it in the lessons */
+const NOT = { disc: 'M58 78a20 20 0 1 0 40 0a20 20 0 1 0 -40 0Z', cross: 'M71 71l14 14M85 71l-14 14' };
+const PLAIN = { disc: 'M0 0', cross: 'M0 0' };
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.timers = [];
+this.sizes = {};
+/* mixed into every seed: a new game at every play, '' on its own and in the tests */
+this.salt = window.tpCourse.salt(props);
+/* counts the steps of the play: what was still to come in one that is over does not come any more */
+this.turn = 0;
+this.state = this.anew(0, []);
+this.doneRef = (el) => { this.doneEl = el; };
+this.goRef = (el) => { this.goEl = el; };
+}
+/* A riddle from its start (r: which of the play; told: those told before, { who, says }). An animal goes by its name
+   (tpCourse.fold), a sentence by its clip's key. part, the step it is at: hide (who hides?), run (it runs behind the
+   bush), tell (what do you tell him?), think (he hears a clue), guess (is it…?), said (the child's yes or no), no (the
+   animal protests), lost (he gives up), out (the animal jumps out), card (the riddle on its paper). */
+anew(r, told) {
+return {
+r, told, part: 'hide', who: '',
+/* the clues he was given, whom he named in vain, and what the animal added at the end */
+given: [], named: [], more: [], thought: false, ask: '', yes: false, lost: false, fell: false,
+/* the false ones given: in this riddle, among the sentences now there, the last, and whether the animal looks out */
+refused: [], struck: [], miss: '', up: false,
+/* the sentences read aloud, those touched and how often, the line being said, and what bounces after it */
+heard: [], touched: {}, lit: '', voiced: false, cue: '',
+open: [], hop: '', hops: 0, help: 0, helped: '', finished: false
+};
+}
+componentWillUnmount() { this.gone = true; this.hush(); this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
+hush() { if (this.seq && this.seq.stop) this.seq.stop(); }
+/* the phone's Back on the site (App) asks this screen what its close button would do */
+componentDidMount() { this.held = this.askId; this.onBack(); this.autoPlay(); }
+onBack() { const act = this.props.act; if (!act) return; const f = () => this.leave(); f.board = this; act.leave = f; }
+offBack() { const act = this.props.act; if (act && act.leave && act.leave.board === this) act.leave = null; }
+/* the end card is up: its star is kept on the phone at once, not only as the card is left (an engine from before
+   act.won keeps it then) */
+keep() { const act = this.props.act; if (act && act.won) act.won(); }
+componentDidUpdate() {
+const f = !!this.state.finished;
+if (f && !this.wasFinished) { this.keep(); if (this.doneEl) this.doneEl.focus(); this.beep('star'); window.tpCourse.say(this.endLine); }
+this.wasFinished = f;
+this.hold();
+this.autoPlay();
+}
+/* Nearly every tap here takes away the button it was made on. The focus of a keyboard or a screen reader would be lost
+   with it, back at the top of the page: it goes to the first thing of the next step. */
+hold() {
+const id = this.askId;
+if (!id || id === this.held) return;
+this.held = id;
+const on = document.activeElement;
+if (this.goEl && this.goEl.focus && (!on || on === document.body)) this.goEl.focus({ preventScroll: true });
+}
+later(ms, f) { this.timers.push(setTimeout(() => { if (!this.gone) f(); }, ms)); }
+/* the same, if the play is still at this step by then */
+soon(ms, f) { const turn = this.turn; this.later(ms, () => { if (this.turn === turn) f(); }); }
+/* the next step of the play: what is being said, or was still to come, belongs to the one before */
+to(more) { this.hush(); this.turn++; this.setState(Object.assign({ lit: '', cue: '' }, more)); }
+/* a double tap is one tap: the second on the same thing within 400 ms does nothing (however the clock is set) */
+calm(what) {
+const now = Date.now(), last = this.tapped;
+if (last && last.what === what && Math.abs(now - last.at) < 400) return false;
+this.tapped = { what, at: now };
+return true;
+}
+/* a tap on this question comes too early to be meant for it (tpCourse.hasty) */
+hasty() { const C = window.tpCourse; return !!C.hasty && C.hasty(this); }
+/* a little sound that is not a voice (it answers with the voice off too), in the app only */
+beep(kind) { const S = window.tpSound; if (this.props.act && S && S.beep) S.beep(kind); }
+/* Lines ({ gn, key }) said one after another, each to its end, and then what comes next, if the play is still at this
+   step. Where nothing can be heard each stands for as long as it takes to read (tpCourse.listenSeq), so the game goes
+   on in the same way without a voice; when the page was put aside meanwhile it goes on once somebody is back to see
+   it. On its own the board says nothing. */
+say(lines, then, each) {
+const turn = this.turn, silent = !this.props.act;
+window.tpCourse.listenSeq(this, lines.map((x) => ({ gn: x.gn, key: silent ? '' : x.key })), {
+gap: 260,
+onItem: (i, how) => { if (each && this.turn === turn && !this.gone) each(lines[i], how); },
+onEnd: () => { if (then && this.turn === turn && !this.gone) this.seen(then); }
+});
+}
+seen(f) { if (typeof document !== 'undefined' && document.visibilityState === 'hidden') this.soon(300, () => this.seen(f)); else f(); }
+/* a word of Mborevi'i's (tpCourse.VOICE), with its mark and its clip */
+word(kind) { const C = window.tpCourse, gn = C.VOICE[kind]; return { gn: /[!?.]$/.test(gn) ? gn : gn + '!', key: 'u:' + C.fold(gn) }; }
+/* What a step says by itself a moment after it comes, in the app only (on its own the board stays silent), unless the
+   child was quicker. */
+autoPlay() {
+const id = this.askId;
+if (!this.props.act || id === undefined || id === this.spoken) return;
+this.spoken = id;
+this.help(id);
+if (!id || !this.sayNow) return;
+const say = this.sayNow;
+this.later(this.wait, () => window.tpCourse.shown(this, () => { if (this.askId === id && this.heardIn !== id) say(); }, this.sayKey));
+}
+/* A child who touches nothing for a while (tpCourse.idle) hears it again, and what there is to touch bounces; the
+   sentences take a step (step, below), and the second time a right one has a ring. */
+help(id) {
+const C = window.tpCourse;
+if (C.idle) C.idle(this, id, (n) => {
+if (this.askId !== id || this.state.finished) return;
+this.setState({ help: n, helped: id });
+if (this.sayAgain) this.sayAgain();
+});
+}
+view() {
+const C = window.tpCourse;
+if (this.props.app) return this.props.app;
+/* the step a test or a screenshot asks for (window.__tpSample), else this board's own */
+const asked = C.sampleOf ? C.sampleOf() : null;
+if (asked) return asked;
+if (!this.sample) {
+const id = 'g3u06n2';
+const st = C.sample('g3', 'L2', Math.max(0, C.sessions('g3').findIndex((x) => x.id === id)));
+st.cur = id; st.done[id] = { meet: 1 }; st.game = 'mine';
+this.sample = C.view(st);
+}
+return this.sample;
+}
+/* What this play is made of, once: the six animals and what can be said of them (w; null beside an engine that does
+   not know this game yet), the sentences by their clips' keys, the animals by their names, the six in their places, the
+   same in the cards and in his cloud, and the game's own lines. */
+plan() {
+const C = window.tpCourse, s = this.view().step;
+const key = (s ? s.id : '') + '|' + (this.salt || '');
+if (this.made && this.made.key === key) return this.made;
+const needs = ['mineOf', 'mineRows', 'mineLeft', 'mineGuess', 'mineLast', 'mineAsk', 'whoSays', 'listenSeq'];
+const knows = needs.every((k) => typeof C[k] === 'function') && C.LINES && C.LINES.mine && C.LINES.who;
+const w = knows && s ? C.mineOf(s) : null, seed = (s ? s.id : '') + 'mine' + (this.salt || ''), by = {}, who = {};
+if (w) { w.says.forEach((x) => { by[x.key] = x; }); w.list.forEach((a) => { who[C.fold(a.gn)] = a; }); }
+const none = { gn: '', es: '', key: '' };
+this.made = { key, seed, w, by, who, six: w ? C.shuffle(w.list, seed + 'six') : [], lines: w ? Object.assign({ ask: C.LINES.who.ask }, C.LINES.mine) : { ask: none, open: none, lost: none, here: none } };
+return this.made;
+}
+/* The sentences to choose the next clue from, the same for as long as it is asked for. The lot is drawn again while it
+   gives a part named alone as the riddle's first clue («Ipepo.» by itself is «its wing»: and whose?), or a false one
+   that this riddle has refused before. */
+rows() {
+const C = window.tpCourse, st = this.state, P = this.plan();
+const at = [st.r, st.who, st.given.length, st.named.length].join('/');
+if (this.dealt && this.dealt.at === at) return this.dealt.rows;
+const given = st.given.map((k) => P.by[k]);
+let best = null;
+for (let lot = 0; lot < 24 && !(best && !best.flaws); lot++) {
+const rows = C.mineRows(P.w, st.who, given, P.seed + at + (lot || ''));
+const bare = !given.length && rows.some((x) => x.ok && x.say.bare), stale = rows.some((x) => !x.ok && st.refused.includes(x.say.key));
+const flaws = (bare ? 2 : 0) + (stale ? 1 : 0);
+if (!best || flaws < best.flaws) best = { at, rows, flaws };
+}
+this.dealt = best;
+return best.rows;
+}
+/* whom he may still mean: nothing he was told rules them out, and he has not named them in vain */
+left(given, named) { const P = this.plan(); return window.tpCourse.mineLeft(P.w, given.map((k) => P.by[k])).filter((a) => !named.includes(a)); }
+/* who hides: it runs behind the bush, and then he wakes up */
+hide(name) {
+const st = this.state;
+if (st.part !== 'hide' || !this.calm(name) || this.hasty()) return;
+if (st.told.some((t) => t.who === name)) { this.setState({ hop: name, hops: st.hops + 1 }); return; }
+this.to({ part: 'run', who: name });
+this.beep('pair');
+this.soon(1000, () => this.to({ part: 'tell' }));
+}
+/* sentences read aloud, each lit as it is said; then what they can be given with bounces once */
+read(list, cue) {
+this.setState({ cue: '' });
+this.say(list, () => this.setState({ lit: '', cue }), (x, how) => {
+if (how !== 'end') this.setState({ lit: x.key, voiced: how === 'playing' });
+else if (!this.state.heard.includes(x.key)) this.setState({ heard: this.state.heard.concat([x.key]) });
+});
+}
+/* one of them touched: it is said again (the animal that was looking out for a false one hides again) */
+hear(x) {
+const st = this.state;
+if (st.part !== 'tell' || !this.calm('hear ' + x.key)) return;
+this.hush();
+this.turn++;
+this.heardIn = this.askId;
+this.setState({ up: false, touched: Object.assign({}, st.touched, { [x.key]: (st.touched[x.key] || 0) + 1 }) });
+this.read([x], x.key);
+}
+/* A sentence is given to him. A false one: the bush shakes, and the one behind it looks out and says what is true of
+   it. A true one: he hears it, and thinks. */
+give(x) {
+const C = window.tpCourse, st = this.state, P = this.plan(), key = x.say.key;
+if (st.part !== 'tell' || !this.calm(key) || this.hasty()) return;
+if (st.struck.includes(key)) { this.setState({ hop: key, hops: st.hops + 1 }); return; }
+if (x.ok) {
+this.to({ part: 'think', given: st.given.concat([key]), thought: false, miss: '', up: false });
+this.beep('pair');
+this.say([x.say], () => this.think());
+return;
+}
+const own = C.whoSays(P.w, st.who, x.say);
+/* (who gave it before the sentences were read aloud does not hear them now, over what the animal says) */
+this.heardIn = this.askId;
+this.to({ struck: st.struck.concat([key]), refused: st.refused.concat([key]), miss: key, up: true });
+this.say([this.word('no')].concat(own ? [own] : []), () => this.setState({ up: false }));
+}
+/* He has heard the clue: whoever it rules out leaves his cloud, one after another, and then he guesses; or he gives
+   up, after his last clue, with more than one left. */
+think() {
+const C = window.tpCourse, st = this.state, P = this.plan();
+const out = this.left(st.given.slice(0, -1), st.named).length - this.left(st.given, st.named).length;
+this.setState({ thought: true });
+this.soon(900 + 150 * out, () => {
+const ask = C.mineGuess(P.w, st.who, st.given.map((k) => P.by[k]), st.named, P.seed + [st.r, st.given.length].join('/'));
+if (ask) { this.to({ part: 'guess', ask }); return; }
+this.to({ part: 'lost', lost: true });
+this.say([P.lines.lost], () => { this.setState({ fell: true }); this.soon(900, () => this.comeOut()); });
+});
+}
+/* The child's yes or no, said aloud, and what comes of it. He was right: the animal jumps out, whatever the child said.
+   He was wrong, and hears so from the child, or, where the child said yes, from the animal; then another clue. */
+answer(yes) {
+const st = this.state;
+if (st.part !== 'guess' || this.hasty()) return;
+const right = st.ask === st.who, named = st.named.concat([st.ask]), on = () => this.soon(450, () => this.to({ part: 'tell', struck: [], miss: '' }));
+this.to({ part: 'said', yes, named: right || yes ? st.named : named });
+this.say([this.word(yes ? 'yes' : 'no')], () => {
+if (right) this.comeOut();
+else if (yes) { this.to({ part: 'no', named }); this.say([this.word('no')], on); } else on();
+});
+}
+comeOut() {
+this.to({ part: 'out' });
+this.beep('right');
+this.say([this.plan().lines.here], () => this.tellMore());
+}
+/* The one that hid says one thing more of itself for as long as the clues fit another too: told at home, the riddle
+   has one answer. Then it is written on its paper. */
+tellMore() {
+const C = window.tpCourse, st = this.state, P = this.plan(), says = st.given.concat(st.more);
+const x = C.mineLast(P.w, st.who, says.map((k) => P.by[k]));
+if (!x) { this.soon(900, () => this.to({ part: 'card', told: st.told.concat([{ who: st.who, says }]) })); return; }
+this.setState({ more: st.more.concat([x.key]) });
+this.say([x], () => this.tellMore());
+}
+/* a riddle told whole, as it is told at home: its opening, its clues, the question */
+recite(i) {
+const P = this.plan(), t = this.state.told[i];
+if (!t) return;
+this.hush();
+this.heardIn = this.askId;
+const lines = [P.lines.open].concat(t.says.map((k) => P.by[k]), [P.lines.ask]);
+this.say(lines, () => this.setState({ lit: '' }), (x, how) => { if (how !== 'end') this.setState({ lit: i + x.key, voiced: how === 'playing' }); });
+}
+/* the flap over the answer goes up, and its name is said; or down again, for the next one to guess */
+lift(i) {
+const st = this.state, t = st.told[i];
+if (!t || !this.calm('flap ' + i)) return;
+this.hush();
+this.heardIn = this.askId;
+const open = st.open.includes(i);
+this.setState({ lit: '', open: open ? st.open.filter((k) => k !== i) : st.open.concat([i]) });
+if (!open) this.say([this.plan().who[t.who]]);
+}
+/* the next riddle, or the end, where both answers are under their flaps again */
+next() {
+const st = this.state;
+if (st.part !== 'card' || st.finished || this.hasty()) return;
+this.calm('next');
+if (st.r + 1 < RIDDLES) this.to(this.anew(st.r + 1, st.told)); else this.to({ finished: true, open: [] });
+}
+renderVals() {
+const C = window.tpCourse;
+const act = this.props.act;
+const app = this.view();
+const s = app.step;
+const st = this.state;
+const G = C.GAMES.mine || { gn: '', es: '' };
+const P = this.plan(), L = P.lines;
+/* (beside an engine that does not know this game yet there is nothing to play: its end card stands) */
+const finished = st.finished || !P.w, part = finished ? 'end' : st.part;
+/* (the card goes on saying what it came with: another copy of the app may bring its star here meanwhile) */
+const again = this.again = this.wasFinished ? this.again : !!(s && ((app.done || {})[s.id] || {}).mine);
+this.endLine = again ? C.VOICE.good : C.VOICE.star;
+const quiet = app.voice === false;
+/* a line that cannot be heard: no clip of it, the voice off, or its file failed (tpCourse.lost: until it comes) */
+const mute = (key) => quiet || !C.voicedKey(key) || (!!C.lost && C.lost(app, key));
+/* …and what the button that would say it is called then, for who hears the screen read out */
+const silence = quiet ? 'Voz apagada' : 'Sin voz todavía';
+const reads = app.track === 'L1';
+const none = C.pic(''), blank = { gn: '', es: '', key: '', pic: none };
+const animal = P.who[st.who] || blank, asked = P.who[st.ask] || blank, ask = st.ask && P.w ? C.mineAsk(asked) : blank;
+const rows = part === 'tell' ? this.rows() : [];
+/* what is asked now ('' while there is nothing to answer), and how often the child has been helped with it. After a
+   false sentence it is the same question still: a slip can be mended at once, and a ring stays where it is */
+const at = (s ? s.id : '') + ':' + st.r + ':' + part;
+const id = part === 'hide' || part === 'card' ? at : part === 'tell' || part === 'guess' ? at + st.given.length : '';
+const help = id && st.helped === id ? st.help : 0;
+const nudge = (k) => 'tp-nudge-' + (help % 2 ? 'a' : 'b') + ' 1.6s ease-in-out' + (k ? ' ' + k * 160 + 'ms' : '');
+/* What a step says by itself (sayNow), how long after it comes, and what the help says again: of the sentences, those
+   that can still be given, one after another. */
+const spoken = rows.some((x) => !mute(x.say.key));
+const readNow = () => this.read(rows.map((x) => x.say).filter((x) => !st.struck.includes(x.key) && !mute(x.key)), 'all');
+const askNow = () => { this.hush(); this.heardIn = id; this.say([ask], () => this.setState({ lit: '' }), (x, how) => { if (how !== 'end') this.setState({ lit: 'ask', voiced: how === 'playing' }); }); };
+const greet = () => this.say([this.word('turn')]);
+this.askId = id;
+this.sayNow = part === 'hide' ? (quiet ? null : greet)
+: part === 'tell' ? (spoken ? readNow : null)
+: part === 'guess' ? (mute(ask.key) ? null : askNow)
+: part === 'card' && !mute(L.open.key) ? () => this.recite(st.r) : null;
+this.sayAgain = part === 'card' ? null : this.sayNow;
+this.sayKey = part === 'hide' ? this.word('turn').key : part === 'tell' ? (rows[0] ? rows[0].say.key : '') : part === 'guess' ? ask.key : part === 'card' ? L.open.key : '';
+this.wait = part === 'guess' ? 150 : part === 'tell' && reads ? 2500 : part === 'card' ? (reads ? 2500 : 900) : 450;
+/* (a text's size in its room is reckoned once: tpCourse.sized counts its letters, and phones are slow at that) */
+const sized = (px, room, gn) => { const k = [px, room, gn].join('|'); return this.sizes[k] || (this.sizes[k] = C.sized ? C.sized(px, room, gn) : px + 'px'); };
+/* a line that has to stay on one row, on a phone with larger letters too */
+const row = (px, room, gn) => sized(px, room, C.norm(gn).replace(/\s/g, '_'));
+const roomy = (px) => 'min(' + px + ', max(0px, calc((var(--more) - 56px) * 999)))';
+/* a speaker: its bars move while it speaks, and it is crossed out where nothing can be heard */
+const bar = (on, ms) => (on ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
+const speaker = (on, no) => ({ arcs: on || no ? 0 : 1, bars: on ? 1 : 0, mute: no ? 1 : 0, a0: bar(on, 0), a1: bar(on, 130), a2: bar(on, 260) });
+const deal = (k) => 'tp-deal-' + (st.r % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2,1) ' + k * 60 + 'ms backwards';
+const hopped = 'tp-hop-' + (st.hops % 2 ? 'a' : 'b') + ' 460ms';
+/* who may hide. The one that ran leaves its card empty (and the others lie still: after a help, whose bounce ends then,
+   they would be dealt once more); the one that hid before has its place, but not again */
+const cards = P.six.map((a, k) => {
+const name = C.fold(a.gn), off = st.told.some((t) => t.who === name);
+return {
+key: name, gn: a.gn, pic: a.pic, fs: row(a.gn.length > 9 ? 14 : 16, 98, a.gn), pick: () => this.hide(name), hint: false, off: off ? 'true' : 'false',
+aria: a.gn + ': ' + a.es + (off ? ', ya se escondió' : ''), ref: k ? null : this.goRef,
+bg: off ? '#2A1F63' : '#FFF7EC', ink: off ? '#CFC6FF' : '#2A1B3D', o: part === 'run' && name === st.who ? 0 : off ? 0.4 : 1,
+edge: off ? '3px dashed #8E7BC8' : '3px solid #3B2418', shadow: off ? 'none' : '0 5px 0 #3B2418', anim: part === 'run' ? 'none' : help && !off ? nudge(k) : st.hop === name ? hopped : deal(k)
+};
+});
+/* how far the help of a sentence has come: 0 it is only heard (or read), 1 its sign, 2 its Spanish */
+const step = (x) => {
+const no = mute(x.key), t = st.touched[x.key] || 0;
+if (st.refused.includes(x.key)) return 2;
+return (no || !act || (!again && !reads && st.heard.includes(x.key)) ? 1 : 0) + (no ? t : Math.max(0, t - 1)) + st.struck.length + help;
+};
+const right = rows.filter((x) => x.ok)[0];
+const lines = rows.map((x, k) => {
+const y = x.say, off = st.struck.includes(y.key), no = mute(y.key), lit = st.lit === y.key, far = step(y), hint = !off && help > 1 && x === right;
+const es = far > 0 ? ' ' + y.es : '';
+return Object.assign({
+key: y.key, gn: y.gn, es: y.es, fs: row(21, 172, y.gn), sign: y.pic, badge: y.not ? NOT : PLAIN, shown: far > 0, told: far > 1, hint, off: off ? 'true' : 'false', ref: k ? null : this.goRef,
+hear: () => this.hear(y), hearAria: (no ? '¿Qué quiere decir? ' : 'Escuchar: ') + y.gn + es, pick: () => this.give(x), aria: (off ? 'No es verdad: ' : 'Decirle: ') + y.gn + es + (hint ? ', brilla' : ''),
+line: off ? 'line-through' : 'none', ink: off ? '#CFC6FF' : '#2A1B3D', pale: off ? '#CFC6FF' : '#5C4E86', horn: off ? 'none' : '#8EC5FF', o: off ? 0.5 : 1, go: off ? 0 : 1,
+bg: off ? '#2A1F63' : lit ? '#FFE7A3' : '#FFF7EC', edge: off ? '3px dashed #8E7BC8' : '3px solid #3B2418', wall: off ? '3px solid transparent' : '3px solid #3B2418', shadow: off ? 'none' : '0 4px 0 #3B2418', give: off ? 'transparent' : '#FFD34E',
+anim: off && st.hop === y.key ? hopped : deal(k), hearAnim: help && !off ? nudge(k) : 'none',
+giveAnim: off ? 'none' : help > (no ? 0 : 1) ? nudge(k) : st.cue === 'all' ? 'tp-yes 420ms ease-out ' + k * 130 + 'ms' : st.cue === y.key ? 'tp-yes 420ms ease-out' : 'none'
+}, speaker(lit && st.voiced, no));
+});
+const isIt = !!st.ask && st.ask === st.who;
+const keys = [[true, 'yes', 'Sí', '#B8F0E0', 'M5 12.500l4.500 4.500L19 7.500'], [false, 'no', 'No', '#FFB98A', 'M6.500 6.500l11 11M17.500 6.500l-11 11']].map(([yes, kind, es, bg, d], k) => {
+const hint = help > 1 && yes === isIt;
+return { key: kind, gn: C.VOICE[kind], es, bg, d, fs: sized(25, 150, C.VOICE[kind]), pick: () => this.answer(yes), aria: C.VOICE[kind] + ': ' + es.toLowerCase() + (hint ? ', brilla' : ''), off: 'false', hint, anim: help ? nudge(k) : 'tp-pop 320ms ease-out ' + (120 + k * 80) + 'ms backwards' };
+});
+/* his cloud: whom he may still mean; whoever has just been ruled out leaves it, one after another */
+const inTold = part === 'think' && !st.thought ? st.given.slice(0, -1) : st.given;
+const now = P.w && st.who ? this.left(inTold, st.named) : [], before = !now.length ? [] : part === 'think' && st.thought ? this.left(st.given.slice(0, -1), st.named) : part === 'no' || (part === 'said' && !st.yes) ? this.left(st.given, st.named.filter((a) => a !== st.ask)) : now;
+const goes = P.six.map((a) => C.fold(a.gn)).filter((a) => before.includes(a) && !now.includes(a));
+const cloud = {
+on: /^(tell|think|guess|said|no)$/.test(part), anim: 'tp-pop 420ms ease-out',
+six: P.six.map((a, k) => {
+const name = C.fold(a.gn), i = goes.indexOf(name);
+return {
+/* (its thin lines a little thicker, as small as it is there) */
+pic: Object.assign({}, a.pic, { lineW: a.pic.lineW * 1.7 }), o: now.includes(name) ? 1 : 0, asked: name === st.ask && (part === 'guess' || (part === 'said' && st.yes)),
+/* (whoever has left is still drawn there, unseen: with the movement the others came in by it would come in again) */
+anim: i >= 0 ? 'tp-dismiss 280ms ease-in ' + (part === 'think' ? 300 + i * 150 : 0) + 'ms backwards' : now.includes(name) ? 'tp-pop 300ms ease-out ' + (240 + k * 70) + 'ms backwards' : 'none'
+};
+})
+};
+const own = part === 'tell' && st.miss ? C.whoSays(P.w, st.who, P.by[st.miss]) || blank : null;
+const last = P.by[part === 'out' ? st.more[st.more.length - 1] : st.given[st.given.length - 1]], no = this.word('no').gn;
+/* What is being said, large, with its Spanish. Its tail tells whose it is: the child's (down), his (up, at the left) or
+   the animal's (up, at the right). A clue given flies up to him once it has been said. */
+const speech = part === 'think' ? { gn: last.gn, es: last.es, pic: last.pic, not: last.not, by: 'child' }
+: part === 'guess' ? { gn: ask.gn, es: ask.es, pic: asked.pic, by: 'he' }
+: part === 'said' ? { gn: st.yes ? this.word('yes').gn : no, es: st.yes ? '¡Sí!' : '¡No!', pic: asked.pic, not: !st.yes, by: 'child' }
+: part === 'no' ? { gn: no, es: '¡No es!', pic: asked.pic, not: true, by: 'animal' }
+: part === 'lost' ? { gn: L.lost.gn, es: L.lost.es, by: 'he' }
+: part !== 'out' ? null
+: last ? { gn: last.gn, es: '…y también: ' + last.es.charAt(0).toLowerCase() + last.es.slice(1), pic: last.pic, not: last.not, by: 'animal' }
+: { gn: L.here.gn, es: L.here.es, by: 'animal' };
+const flies = part === 'think' && st.thought;
+const say = part === 'hide' ? { gn: C.VOICE.turn, es: st.r ? '¿Y ahora? ¿Quién se esconde? Él no mira.' : 'Ahora tirás vos. ¿Quién se esconde? Él no mira.', ink: '#FFF7EC' }
+: part === 'run' ? { gn: '', es: 'Shh… ¡que no lo vea!', ink: '#FFF7EC' }
+: own ? { gn: (no + ' ' + own.gn).trim(), es: (own.es + ' Dale otra.').trim(), ink: '#FFB98A' }
+: part === 'tell' ? { gn: C.VOICE.turn, es: st.given.length ? 'Dale otra pista que sea verdad.' : '¿Qué le decís? ' + (spoken ? 'Escuchá' : 'Leé') + ', y dale una que sea verdad.', ink: '#FFF7EC' }
+: part === 'think' ? { gn: '', es: 'Mborevi\'i piensa…', ink: '#FFF7EC' }
+: part === 'guess' ? { gn: C.VOICE.turn, es: 'Contestale: ¿sí o no?', ink: '#FFF7EC' }
+: part === 'no' || (part === 'said' && !st.yes && !isIt) ? { gn: '', es: 'No adivinó. ¡Va otra pista!', ink: '#FFF7EC' }
+: part === 'out' ? (st.lost ? { gn: C.VOICE.joy, es: '¡Ganaste! No adivinó.', ink: '#FFE7A3' } : { gn: C.VOICE.good, es: 'Adivinó, ¡pero le costó!', ink: '#B8F0E0' })
+: { gn: '', es: '', ink: '#FFF7EC' };
+const shakes = st.up || part === 'no', a = st.refused.length % 2 ? 'a' : 'b';
+const doneLine = 'Hiciste ' + RIDDLES + ' adivinanzas. ¿A quién se las tirás?';
+/* a riddle on its paper: the one just told, or both at the end. The line being said is lit; the name stands for the
+   question once the flap is up */
+const paper = (i) => {
+const t = st.told[i] || { who: '', says: [] }, who = P.who[t.who] || blank, up = st.open.includes(i), lit = (key) => (st.lit === i + key ? '#FFE7A3' : 'transparent');
+return Object.assign({
+key: t.who, open: L.open.gn, openEs: L.open.es, openBg: lit(L.open.key), lines: t.says.map((k) => ({ gn: P.by[k].gn, es: P.by[k].es, fs: row(17, 138, P.by[k].gn), bg: lit(k) })),
+pic: who.pic, name: who.gn, nameEs: who.es, nameFs: row(17, 138, who.gn), flap: up ? 'scaleY(0)' : 'none', lift: () => this.lift(i), liftAria: up ? who.gn + ': ' + who.es + '. Bajar la tapa' : 'Levantar la tapa: ¿quién es?',
+ask: L.ask.gn, askEs: L.ask.es, askBg: lit(L.ask.key), small: up ? who.gn : L.ask.gn, smallEs: up ? who.es : L.ask.es, smallFs: row(19, 138, up ? who.gn : L.ask.gn),
+tell: () => { if (this.calm('tell ' + i)) this.recite(i); }, tellAria: mute(L.open.key) ? silence + ': la adivinanza ' + (i + 1) + ' está escrita' : 'Escuchar la adivinanza ' + (i + 1) + ' entera', anim: 'tp-pop 380ms ease-out ' + (200 + i * 140) + 'ms backwards'
+}, speaker(st.voiced && /^\d/.test(st.lit) && st.lit.indexOf(i + '') === 0, mute(L.open.key)));
+};
+const card = part === 'card' && !!st.told[st.r];
+/* a screen reader: what has just happened, and what is written where no voice says it. Who hides is not told, only who
+   it cannot be any more */
+const list = (names) => names.map((a) => P.who[a].es).join(', '), ruled = P.six.map((a) => C.fold(a.gn)).filter((a) => !now.includes(a));
+const silent = own ? own : part === 'guess' ? ask : part === 'lost' ? L.lost : part === 'out' ? last || L.here : blank;
+const told = part === 'hide' ? (C.told ? C.told(this, { at: st.r, of: RIDDLES, more: 'Mborevi\'i duerme. ¿Quién se esconde?' }) : '')
+: part === 'run' ? 'Se esconde detrás de la mata.'
+: own ? 'No es verdad. ' + own.es
+: part === 'tell' ? (st.given.length ? 'Dale otra pista.' : 'Mborevi\'i se despertó. ¿Qué le decís?')
+: part === 'think' ? (!st.thought ? last.es : goes.length ? 'Ya no puede ser: ' + list(goes) + '.' : 'Sigue pensando.')
+: part === 'guess' ? 'Mborevi\'i pregunta: ' + ask.es
+: part === 'said' ? (st.yes ? '¡Sí!' : '¡No!')
+: part === 'no' ? '¡No es!'
+: part === 'lost' ? 'Mborevi\'i no sabe: ¡ganaste!'
+: part === 'out' ? (last ? 'Y también: ' + last.es : '¡Acá estoy! Es ' + animal.es + '.')
+: part === 'card' ? 'Tu adivinanza ya está escrita.' : '';
+/* what the close button does, which the phone's Back does too (a game that is over keeps its star, and so does one
+   whose second riddle is on its paper) */
+this.leave = () => { if (finished || (part === 'card' && st.r + 1 >= RIDDLES)) act.finish('mine'); else act.go('Tonight'); };
+/* the stars, once for the play and once for its end (no star among the words at the foot, which begin at the left
+   here: nobody stands beside them; nor at the upper edge of the balloon, where larger letters leave it) */
+const sky = this.sky = this.sky || C.starfield('mine night', 352, 6, 190, 30, []);
+const field = finished ? 'over' : 'field';
+this[field] = this[field] || C.starfield('mine', 390, 40, 760, 60, C.SKY_CLEAR.concat([[0, 576, 118, 806], [252, 432, 272, 448]], finished ? [[16, 226, 374, 316]] : []));
+return {
+field: this[field],
+titleGn: G.gn, titleEs: G.es,
+dots: P.w ? [0, 1].map((k) => {
+const full = finished || k < st.r || (k === st.r && part === 'card');
+return { bg: full ? '#FFD34E' : k === st.r ? '#FFF7EC' : 'transparent', anim: full && k === st.r ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' };
+}) : [],
+dotsAria: 'Adivinanza ' + (st.r + 1) + ' de ' + RIDDLES,
+playing: !finished, finished,
+staged: !finished && part !== 'card',
+stage: {
+dim: sky.dim, dots: sky.dots,
+aria: part === 'hide' || part === 'run' ? 'De noche, Mborevi\'i duerme al lado de una mata' : part === 'out' ? 'Sale ' + animal.es + ' de atrás de la mata' : 'Mborevi\'i piensa, mirando para otro lado' + (ruled.length ? '. Ya no puede ser: ' + list(ruled) : '')
+},
+wonder: part === 'hide',
+behind: {
+on: !!st.who && !/^(out|card|end)$/.test(part), pic: animal.pic, at: 30 + 0.88 * (SHOWS[animal.picKey] || 56) + 'px', turn: shakes ? 'translateY(-13px)' : 'none',
+anim: part === 'run' ? 'tp-scamper 640ms ease-in-out' : shakes ? 'tp-headshake-' + a + ' 760ms ease-in-out' : 'none'
+},
+bush: shakes ? 'tp-shake-' + a + ' 420ms ease-out' : part === 'run' ? 'tp-shake-a 320ms ease-out 560ms' : 'none',
+front: { on: part === 'out', pic: animal.pic, anim: 'tp-spring 560ms cubic-bezier(.3,.6,.4,1)' },
+/* (once he has fallen over he is another copy of him, on his back, without the shadow under his feet: it is there
+   from the start and laughing, so it does not hop) */
+stands: !st.fell, fell: st.fell,
+/* he looks away from the bush until somebody jumps out of it */
+flip: part !== 'out' || st.lost,
+cloud,
+cry: { on: st.up, gn: no, anim: 'tp-pop 260ms ease-out' },
+/* (three of them just fit side by side: larger letters do not make those larger) */
+given: inTold.map((k, i) => ({
+gn: P.by[k].gn, es: P.by[k].es, fs: inTold.length > 2 ? 'calc(15px / var(--letters, 1))' : 'min(17px, calc(19px / var(--letters, 1)))', esFs: inTold.length > 2 ? 'calc(12px / var(--letters, 1))' : 'min(12px, calc(13px / var(--letters, 1)))',
+anim: flies && i === inTold.length - 1 ? 'tp-pop 320ms ease-out 260ms backwards' : 'none'
+})),
+hiding: part === 'hide' || part === 'run', cards,
+telling: part === 'tell', rows: lines,
+balloon: Object.assign({
+on: !!speech, gn: '', es: '', o: flies ? 0 : 1, drawn: !!(speech && speech.pic), badge: speech && speech.not ? NOT : PLAIN, fs: speech ? sized(speech.gn.length > 14 ? 25 : 29, 236, speech.gn) : '',
+left: speech && speech.by === 'animal' ? '262px' : '62px', flip: speech && speech.by === 'animal' ? 'scaleX(-1)' : 'none', up: speech && speech.by !== 'child' ? 1 : 0, down: speech && speech.by === 'child' ? 1 : 0,
+again: part === 'guess', hear: () => { if (this.calm('ask')) askNow(); }, aria: mute(ask.key) ? silence + ': la pregunta está escrita' : 'Escuchar la pregunta', ref: this.goRef,
+anim: flies ? 'tp-offer 360ms ease-in' : 'tp-deal-' + (this.turn % 2 ? 'a' : 'b') + ' 280ms cubic-bezier(.2,.8,.2,1)'
+}, speech || {}, { pic: (speech && speech.pic) || none }),
+asking: part === 'guess', keys,
+/* what there is to answer with, whichever it is now */
+options: part === 'hide' ? cards : part === 'tell' ? lines : part === 'guess' ? keys : [],
+paper: Object.assign(paper(st.r), { on: card, ref: this.goRef }),
+next: { on: card, go: () => this.next(), es: st.r + 1 < RIDDLES ? 'Otra' : 'Siguiente', anim: help ? nudge(0) : 'none', hint: help > 1 },
+/* the end: both riddles, small, each on its paper; how they begin is written over them where there is room for it (in a
+   low window its letters have no size) */
+told: { on: finished && !!st.told.length, open: L.open.gn, openEs: L.open.es, fs: roomy(row(19, 350, L.open.gn)), esFs: roomy('13px'), papers: finished ? st.told.map((t, i) => paper(i)) : [] },
+/* (the room for its two lines grows with the phone's letters: nothing above them moves as a line takes one row or two) */
+foot: !finished && part !== 'card', say, sayFs: sized(24, 350, C.norm(say.gn).replace(/\s/g, '_')),
+here: finished,
+pose: part === 'hide' || part === 'run' ? 'sleep' : part === 'tell' || (part === 'think' && !st.thought) ? 'listen' : part === 'said' ? (st.yes ? 'happy' : 'oops') : part === 'no' ? 'oops' : part === 'lost' ? 'oops' : part === 'out' ? 'cheer' : 'stand',
+talk: part === 'guess' && st.lit === 'ask' && st.voiced,
+doneLine, fresh: !again,
+praise: finished ? 'Iporãite! ' + (again ? '' : 'Rehupyty peteĩ mbyja. ') : '',
+announce: finished ? doneLine : told,
+readGn: silent.key && mute(silent.key) ? ' ' + silent.gn : '', readEs: '',
+doneRef: this.doneRef,
+bigStar: C.puffyD(32, 33.5, 28),
+close: (e) => { if (act) { e.preventDefault(); this.leave(); } },
+/* (the second tap of a double tap on «Upéi» does not leave the card it brought) */
+done: (e) => { if (!this.calm('next')) { e.preventDefault(); return; } if (act) { e.preventDefault(); act.finish('mine'); } }
+};
+}
+}
+</script>
+</body>
+</html>

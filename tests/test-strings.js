@@ -73,8 +73,7 @@ const first = new Set((read('guarani-audit.json').read || []).map(bare));
 const ELSEWHERE = {
   "Mba'épa ombojy?": ['g2-unit6-check.json', "\"gn\": \"Mba'épa ombojy?\""],   /* the alternate tongue twister's question: a draft, read by the four */
   'Moõpa oho?': ['g3-unit2-check.json', '"gn": "Moõpa oho?"'],                /* where the story's friend goes: both drafts, the merge, three readings */
-  "Emoñe'ẽ": ['guarani-audit.json', "Emoñe'ẽ ha eiporavo"],                   /* the first word of the reading game's title, said alone */
-  'Héẽ': ['games-guarani-check.json', 'Héẽ']                                  /* beside «Nahániri» on the yes/no game's buttons */
+  "Emoñe'ẽ": ['guarani-audit.json', "Emoñe'ẽ ha eiporavo"]                    /* the first word of the reading game's title, said alone */
 };
 for (const gn of Object.keys(ELSEWHERE)) {
   const [f, words] = ELSEWHERE[gn];

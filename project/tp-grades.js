@@ -41,13 +41,13 @@ window.__tpMeta = [
       [[6], 'aprende canciones, rimas y trabalenguas', 'canciones, rimas y trabalenguas']],
     mec: '1.er ciclo. Como segunda lengua, el guaraní ya se usa en forma oral y escrita: se leen y se escriben textos cortos, como tarjetas, adivinanzas y poemas. Como lengua materna, se sigue desarrollando la lectoescritura. Temas: presentarse y presentar a otros, pedir lo que necesita (ir al baño, tomar agua, comida, permiso), seguir instrucciones, el abecedario.' },
   { code: 'g3', label: '3.º grado', gn: "Mbo'esyry mbohapyha", cycle: '1.er ciclo', cycleShort: '1.er ciclo', age: '8 años', sky: 'nanduguasu',
-    can: 'Sigue instrucciones para usar las cosas de la casa y cocinar un mbejú, escucha cuentos y cuenta el suyo, aprende las letras dobles y la g̃, cuenta su día, lee leyendas, y lee y escribe poesías, adivinanzas y descripciones.',
+    can: 'Sigue instrucciones para usar las cosas de la casa y cocinar un mbejú, escucha cuentos y cuenta el suyo, aprende las letras dobles y la g̃, cuenta su día, lee leyendas, y lee poesías, adivinanzas y descripciones, y arma las suyas eligiendo frases.',
     canBy: [[[1], 'sigue instrucciones para usar las cosas de la casa y cocinar un mbejú', 'instrucciones para usar las cosas de la casa'],
       [[2], 'escucha cuentos y cuenta el suyo', 'cuentos y fábulas'],
       [[3], 'aprende las letras dobles y la g̃', 'las letras dobles y la g̃'],
       [[4], 'cuenta su día', 'contar su día'],
       [[5], 'lee leyendas', 'leyendas'],
-      [[6], 'lee y escribe poesías, adivinanzas y descripciones', 'poesías, adivinanzas y descripciones']],
+      [[6], 'lee poesías, adivinanzas y descripciones, y arma las suyas eligiendo frases', 'poesías, adivinanzas y descripciones']],
     mec: '1.er ciclo. Como lengua materna, al terminar 3.º grado se logra la competencia del ciclo: tema e idea principal, orden de los hechos, instrucciones como reglas de juegos y recetas. Como segunda lengua, se lee y se escribe en guaraní: orden de los hechos; personajes, acciones, lugar y tiempo de un cuento; instrucciones breves. Todavía puede haber errores propios de quien aprende una segunda lengua.' },
   { code: 'g4', label: '4.º grado', gn: "Mbo'esyry irundyha", cycle: '2.º ciclo', cycleShort: '2.º ciclo', age: '9 años', sky: 'guasu',
     can: 'Escribe cartas y esquelas, describe, y sigue instrucciones orales y escritas.',
@@ -113,6 +113,7 @@ window.__tpHad = {
      until the child has said it (its place in the line, from 0) */
   function line(gn, sy, es, who, more) {
     var o = { gn: gn, sy: sy, es: es };
+    if (more && more.pic) o.pic = more.pic;
     if (who) o.who = who;
     if (more && typeof more.cloze === 'number') o.cloze = more.cloze;
     return o;
@@ -132,10 +133,19 @@ window.__tpHad = {
       var o = { gn: l.gn, es: l.es };
       if (l.who === 'mborevi') o.who = 'mborevi';
       if (typeof l.cloze === 'number') o.cloze = l.cloze;
+      if (l.pic) o.pic = l.pic;
       return o;
     });
     return night;
   }
+  /* what is said of an animal in the game «Mávapa?» (3.º grado's unit 6; tp-course.js, C.whoOf): the sentence, pair (it
+     and its contrary have the same), the word of the lessons and the picture it speaks of, of whom it is true and of
+     whom not; more: not (its picture is crossed out), bare (a part named alone, never said first), or (the pair that
+     answers where neither is true) */
+  function tells(gn, es, pair, word, pic, yes, no, more) { return Object.assign({ gn: gn, es: es, pair: pair, word: word, pic: pic, yes: yes, no: no }, more || {}); }
+  /* a clue of a riddle: as it stands written, and what is said where that is more (a word too short to be said by itself
+     is said with the clue before it) */
+  function clue(gn, es, say) { var o = { gn: gn, es: es }; if (say) o.say = say; return o; }
   /* a tale and its questions (3.º grado's «Mombe'u»; tp-course.js says what the engine makes of each part): page, one
      of its pages with the scene drawn for it (project/Scene.dc.html, by its name); pick, one thing to choose, by its
      picture (was: it is what happens); guess, what the child foretells after a page, and what Mborevi'i says to it;
@@ -722,7 +732,85 @@ window.__tpHad = {
             { gn: "Péicha omombe'u chéve Mborevi'i.", es: "Así me lo contó Mborevi'i.", pic: "mborevi'i" }],
           games: { all: ['meet', 'stars', 'say'] } }
       ] },
-      soon(6, "Ñe'ẽpoty ha maravichu", 'Poesías, adivinanzas y descripciones')
+      { n: 6, gn: "Ñe'ẽpoty ha maravichu", es: 'Poesías y adivinanzas: quién es y cómo es',
+        mec: 'programa de 3.º grado (pp. 52 a 58); Priorización 2021, guaraní, puntos 7, 8, 10, 17 y 18 (pp. 27 y 28); guía de planificación, semanas 7, 17 y 18 (pp. 66, 68 y 69)',
+        care: 'Tirá una adivinanza en la mesa: quien adivina tira la que sigue. Las de antes las saben los abuelos: pregúntenles. También se dice «hetyma mbuku»: está bien.',
+        home: 'Y en casa: decile una adivinanza, y que después te diga una.',
+        old: { gn: "Che luséro Aguai'y", by: 'Juan Manuel Ávalos', year: 1870,
+          lines: [{ gn: 'Neporã ha nepotĩ,', es: 'Sos linda y sos limpia,' }, { gn: 'rehesape ha remimbi;', es: 'alumbrás y brillás;' },
+            { gn: 'opa ojeroky roky,', es: 'todo baila y baila,' }, { gn: "che luséro Aguai'y.", es: "mi lucero de Aguai'y." }] }, nights: [
+        { gn: 'Mávapa?', es: '¿Quién es?',
+          words: [w('Oveve', 'vuela', 'oveve', ['O', 've', 've']), w('Ndovevéi', 'no vuela', 'ndovevéi', ['Ndo', 've', 'véi']), w('Ipepo', 'tiene alas', 'ipepo', ['I', 'pe', 'po']),
+            w('Ndaipepói', 'no tiene alas', 'ndaipepói', ['Ndai', 'pe', 'pói']), w('Hetyma puku', 'tiene las patas largas', 'hetyma puku'), w('Hetyma mbyky', 'tiene las patas cortas', 'hetyma mbyky')],
+          who: {
+            list: [w('ñandu guasu', 'el ñandú', 'ñandu guasu'), w("guyra'i", 'el pajarito', 'guyra'), w('panambi', 'la mariposa', 'panambi'), w('karumbe', 'la tortuga', 'karumbe-walk'), w('mbói', 'la víbora', 'mbói'), w('guasu', 'el venado', 'guasu-walk')],
+            says: [
+              tells('Oveve.', 'Vuela.', 'fly', 'Oveve', 'clue:fly', ["guyra'i", 'panambi'], ['ñandu guasu', 'karumbe', 'mbói', 'guasu']),
+              tells('Ndovevéi.', 'No vuela.', 'fly', 'Ndovevéi', 'clue:fly', ['ñandu guasu', 'karumbe', 'mbói', 'guasu'], ["guyra'i", 'panambi'], { not: true }),
+              tells('Ipepo.', 'Tiene alas.', 'wing', 'Ipepo', 'clue:wing', ['ñandu guasu', "guyra'i", 'panambi'], ['karumbe', 'mbói', 'guasu'], { bare: true }),
+              tells('Ndaipepói.', 'No tiene alas.', 'wing', 'Ndaipepói', 'clue:wing', ['karumbe', 'mbói', 'guasu'], ['ñandu guasu', "guyra'i", 'panambi'], { not: true }),
+              tells('Hetyma puku.', 'Tiene las patas largas.', 'leg', 'Hetyma puku', 'hetyma puku', ['ñandu guasu', 'guasu'], ['karumbe', 'mbói'], { or: 'foot' }),
+              tells('Hetyma mbyky.', 'Tiene las patas cortas.', 'leg', 'Hetyma mbyky', 'hetyma mbyky', ['karumbe'], ['ñandu guasu', 'guasu', 'mbói'], { or: 'foot' }),
+              tells('Ipy irundy.', 'Tiene cuatro patas.', 'foot', 'ipy', 'clue:four', ['karumbe', 'guasu'], ['ñandu guasu', "guyra'i", 'mbói']),
+              tells('Ipy mokõi.', 'Tiene dos patas.', 'foot', 'ipy', 'clue:foot', ['ñandu guasu', "guyra'i"], ['karumbe', 'guasu', 'panambi', 'mbói']),
+              tells('Ndaipýi.', 'No tiene patas.', 'foot', 'ipy', 'clue:foot', ['mbói'], ['ñandu guasu', "guyra'i", 'karumbe', 'guasu'], { not: true }),
+              tells('Huguái.', 'Tiene cola.', 'tail', 'huguái', 'clue:tail', ["guyra'i", 'karumbe', 'guasu'], ['panambi'], { bare: true }),
+              tells('Ndahuguáiri.', 'No tiene cola.', 'tail', 'huguái', 'clue:tail', ['panambi'], ["guyra'i", 'karumbe', 'guasu'], { not: true }),
+              tells('Tuicha.', 'Es grande.', 'size', 'Tuicha', 'tuicha', ['ñandu guasu', 'guasu'], ["guyra'i", 'panambi'], { own: true }),
+              tells('Michĩ.', 'Es chico.', 'size', 'Michĩ', 'michĩ', ["guyra'i", 'panambi'], ['ñandu guasu', 'guasu'], { own: true })],
+            first: [{ who: "guyra'i", says: ['Oveve.', 'Huguái.'] }, { who: 'karumbe', says: ['Ndaipepói.', 'Hetyma mbyky.'] }, { who: 'ñandu guasu', says: ['Ndovevéi.', 'Ipepo.'] }],
+            asks: [{ gn: 'Ipepo ha ndovevéi.', es: 'Tiene alas y no vuela.', right: 'ñandu guasu', foils: ["guyra'i", 'karumbe'] }, { gn: 'Hetyma mbyky.', es: 'Tiene las patas cortas.', right: 'karumbe', foils: ['guasu', 'ñandu guasu'] },
+              { gn: 'Ndaipýi.', es: 'No tiene patas.', right: 'mbói', foils: ['guasu', 'karumbe'] }] },
+          sentences: [w('Ipepo ha ndovevéi.', 'Tiene alas y no vuela.', 'ñandu guasu'), w('Ipepo ha oveve.', 'Tiene alas y vuela.', 'guyra'), w('Ndaipepói ha ndovevéi.', 'No tiene alas y no vuela.', 'karumbe')],
+          say: [{ gn: 'Mávapa?', es: '¿Quién es?', who: 'irũ' }, { gn: 'Hetyma puku.', es: 'Tiene las patas largas.', pic: 'hetyma puku' }, { gn: 'Guasu piko?', es: '¿Es el venado?', who: 'irũ', pic: 'guasu-walk' },
+            { gn: 'Ipepo ha ndovevéi.', es: 'Tiene alas y no vuela.', pic: 'ndovevéi' }, { gn: 'Ñandu guasu piko?', es: '¿Es el ñandú?', who: 'irũ', pic: 'ñandu guasu' }, { gn: 'Héẽ!', es: '¡Sí!', pic: 'héẽ' }],
+          games: { L1: ['meet', 'who', 'sentence'], L2: ['meet', 'who', 'say'], BI: ['meet', 'who', 'sentence'] } },
+        { gn: 'Maravichu', es: 'Adivinanzas',
+          words: [w('maravichu', 'adivinanza', 'maravichu', ['ma', 'ra', 'vi', 'chu']), w("ndaha'éi", 'no es', "ndaha'éi", ['nda', 'ha', "'éi"]), w('hesa', 'su ojo', 'resa', ['he', 'sa']), w('okaru', 'come', 'karu', ['o', 'ka', 'ru']),
+            w('tuicha', 'grande', 'tuicha', ['tui', 'cha']), w('michĩ', 'chico', 'michĩ', ['mi', 'chĩ'])],
+          riddles: [
+            { word: w('jasy', 'la luna', 'jasy'), home: 1, lines: [clue('Ñu hovy mbytépe, kesu pehẽngue.', 'En medio de un campo azul, un pedazo de queso.')],
+              beside: { lembu: 1, jetapa: 1, manduvi: 1, 'karréta': 1, typycha: 1, haiha: 1, "so'o": 1, "guyra'i": 1, yvoty: 1, 'japepo': 1 } },
+            { word: w('lembu', 'el escarabajo', 'lembu'), home: 3, lines: [clue("Oveve, ha ndaha'éi guyra.", 'Vuela, y no es pájaro.'), clue("Omburea, ha ndaha'éi tóro.", 'Brama, y no es toro.'), clue("Oyvyjo'o, ha ndaha'éi tatu.", 'Cava la tierra, y no es tatú.')],
+              beside: { "guyra'i": 1, jetapa: 1, manduvi: 1, chipa: 1, 'karréta': 1, typycha: 1, haiha: 1, avati: 1, japepo: 1, yvoty: 1, panambi: 2, 'pandórga': 3 } },
+            { word: w('pandórga', 'la pandorga', 'pandórga'), lines: [clue('Ndaipepói ha oveve,', 'No tiene alas y vuela,'), clue("huguái ha ndaha'éi mymba.", 'tiene cola y no es un animal.')],
+              beside: { "guyra'i": 1, panambi: 1, jetapa: 1, manduvi: 1, chipa: 1, 'karréta': 1, lembu: 1, haiha: 1, japepo: 1, arai: 2, kuarahy: 2 } },
+            { word: w('jetapa', 'la tijera', 'jetapa'), home: 2, lines: [clue("Ñapo'ẽramo hesápe", 'Si le metemos los dedos en los ojos,'), clue('okaru.', 'come.', "Ñapo'ẽramo hesápe okaru.")],
+              beside: { haiha: 1, typycha: 1, avati: 1, pakova: 1, yvoty: 1, 'pandórga': 1, manduvi: 2, chipa: 2, 'karréta': 2, kuarahy: 2 } },
+            { word: w('chipa', 'la chipa', 'chipa'), home: 4, lines: [clue("Peteĩ kuñataĩ sa'yju", 'Una señorita pálida'), clue('oike kotýpe', 'entra en la pieza'), clue('ha osẽ hova pytã.', 'y sale con la cara colorada.')],
+              beside: { "so'o": 1, lembu: 1, jetapa: 1, 'karréta': 1, japepo: 1, ama: 1, 'narã': 3, "mandi'o": 3, 'pandórga': 3 } },
+            { word: w('manduvi', 'el maní', 'manduvi'), lines: [clue("Jajopy ipy'ápe", 'Le apretamos la panza'), clue('ha okapu.', 'y revienta.', "Jajopy ipy'ápe ha okapu.")],
+              beside: { 'karréta': 1, jetapa: 1, kuarahy: 1, jasy: 1, typycha: 1, haiha: 1, yvoty: 1, 'narã': 2, ita: 2, chipa: 2 } },
+            { word: w('karréta', 'la carreta', 'karréta'), home: 5, lines: [clue('Inambi rehe oguatáva.', 'Camina con las orejas.')],
+              beside: { yvoty: 1, typycha: 1, jetapa: 1, manduvi: 1, chipa: 1, haiha: 1, japepo: 1, 'pandórga': 1, kavaju: 1, lembu: 1, ama: 1 } },
+            { word: w('kuarahy', 'el sol', 'kuarahy'), lines: [clue("Ko'ẽvo opu'ã", 'Al amanecer se levanta'), clue('ha pyhare oke.', 'y a la noche duerme.')],
+              beside: { jetapa: 1, manduvi: 1, chipa: 1, 'karréta': 1, typycha: 1, haiha: 1, japepo: 1, pakova: 1, avati: 1, arai: 2 } }],
+          things: [w("guyra'i", 'el pajarito', 'guyra'), w('panambi', 'la mariposa', 'panambi'), w('arai', 'la nube', 'arai'), w('ama', 'la lluvia', 'ama'), w('haiha', 'el lápiz', 'haiha'), w('typycha', 'la escoba', 'typycha'), w('japepo', 'la olla', 'japepo'),
+            w('yvoty', 'la flor', 'yvoty'), w('avati', 'el maíz', 'avati'), w('pakova', 'la banana', 'pakova'), w('narã', 'la naranja', 'narã'), w("mandi'o", 'la mandioca', "mandi'o"), w("so'o", 'la carne', "so'o"), w('ita', 'la piedra', 'ita'),
+            w('kavaju', 'el caballo', 'kavaju'), w('tatu', 'el tatú', 'tatu')],
+          alive: ['lembu', "guyra'i", 'panambi', 'kavaju', 'tatu'],
+          riddleAsks: [{ gn: 'Ñu hovy mbytépe, kesu pehẽngue.', es: 'En medio de un campo azul, un pedazo de queso.', right: 'jasy', foils: ['manduvi', 'jetapa'] },
+            { gn: "Ñapo'ẽramo hesápe okaru.", es: 'Si le metemos los dedos en los ojos, come.', right: 'jetapa', foils: ['manduvi', 'karréta'] },
+            { gn: "Oyvyjo'o, ha ndaha'éi tatu.", es: 'Cava la tierra, y no es tatú.', right: 'lembu', foils: ['tatu', 'jetapa'] }],
+          games: { all: ['meet', 'riddle', 'mine'] } },
+        lyric({ gn: "Ñe'ẽpoty", es: 'Una poesía',
+          words: [w('yvytu', 'viento', 'yvytu', ['y', 'vy', 'tu']), w('oñani', 'corre', 'oñani', ['o', 'ña', 'ni']), w('omimbi', 'brilla', 'mbyja-omimbi', ['o', 'mi', 'mbi']), w('oke', 'duerme', 'ake', ['o', 'ke']), w('oveve', 'vuela', 'oveve', ['o', 've', 've'])],
+          text: text('poem', [
+            line('Yvytúicha oñani,', 'y·vy·TÚI·cha o·ña·NI', 'Corre como el viento (mové rápido las manos),', 'mborevi', { pic: 'yvytu' }),
+            line('mbyjáicha omimbi;', 'mby·JÁI·cha o·mi·MBI', 'brilla como una estrella (abrí y cerrá las manos);', 'nde', { cloze: 1, pic: 'mbyja' }),
+            line('mitãicha oke,', 'mi·TÃI·cha o·KE', 'duerme como un niño (apoyá la cara en las manos),', 'mborevi', { pic: 'mitã' }),
+            line('guyráicha oveve.', 'guy·RÁI·cha o·ve·VE', 'vuela como un pájaro (mové los brazos como alas).', 'nde', { cloze: 1, pic: 'guyra' })
+          ], { who: { gn: 'Mávapa?', es: '¿Quién es?', name: 'Ñandu Guasu yvagapegua!', nameEs: '¡El gran ñandú del cielo!', pic: 'mbyja-ñandu' },
+            asks: [{ line: 0, gn: 'Ha upéi?', es: '¿Y después?', right: 'omimbi', foils: ['oveve', 'oke'], said: { gn: 'mbyjáicha omimbi;', es: 'brilla como una estrella;' } },
+              { line: 2, gn: "Mba'éichapa oke?", es: '¿Cómo duerme?', right: 'mitã', foils: ['mbyja', 'guyra'] },
+              { line: 2, gn: 'Ha upéi?', es: '¿Y después?', right: 'oveve', foils: ['oñani', 'omimbi'], said: { gn: 'guyráicha oveve.', es: 'vuela como un pájaro.' } }] }),
+          verse: { ask: { who: { gn: 'Mávapa?', es: '¿Quién?' }, a: { gn: "Mba'épa ojapo?", es: '¿Qué hace?' }, b: { gn: 'Ha upéi?', es: '¿Y después?' } },
+            who: [{ id: 'karumbe', gn: 'karumbe', es: 'la tortuga', pic: 'karumbe' }, { id: 'anguja', gn: 'anguja', es: 'el ratón', pic: 'anguja' }, { id: 'mborevii', gn: "mborevi'i", es: "Mborevi'i", pic: "mborevi'i" }],
+            a: [{ id: 'wind', gn: 'yvytúicha oñani', es: 'corre como el viento', short: 'corre', pic: 'yvytu' }, { id: 'rhea', gn: 'ñandu guasúicha oguata', es: 'camina como el ñandú', short: 'camina', pic: 'ñandu guasu' }, { id: 'monkey', gn: "ka'ícha opopo", es: 'salta como el mono', short: 'salta', pic: "ka'i-walk" }],
+            b: [{ id: 'star', gn: 'mbyjáicha omimbi', es: 'brilla como una estrella', short: 'brilla', pic: 'mbyja' }, { id: 'toad', gn: 'kururúicha ovu', es: 'se infla como el sapo', short: 'se infla', pic: 'kururu' }, { id: 'stone', gn: 'itáicha okirirĩ', es: 'se calla como una piedra', short: 'se calla', pic: 'ita' }],
+            end: [{ id: 'child', gn: 'mitãicha oke', es: 'duerme como un niño', pic: 'mitã' }, { id: 'bird', gn: 'guyráicha oveve', es: 'vuela como un pájaro', pic: 'guyra' }] },
+          games: { all: ['meet', 'say', 'verse'] } })
+      ] }
     ] },
     g4: { units: [
       soon(1, "Kuatiañe'ẽ", 'Cartas y esquelas'),

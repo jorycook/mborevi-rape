@@ -519,6 +519,7 @@ if (!ONLY.length) {
       right: (v) => (v.making ? [v.options[1].pick] : []), wrong: () => null,
       at: (v, f) => v.options.findIndex((o) => o.pick === f), good: (v, b) => !b.c.state.act === false
     }),
+    verse: () => tales.make(),
     check: (s) => ({
       right: (v, b) => { const q = b.c.qList[b.c.state.r], x = q.kind === 'rhyme' ? q.rhyme.right : q.kind === 'line' ? q.line.right : q; return v.options.filter((o) => (q.kind === 'letter' ? o.text === q.letter.right : o.key === x.picKey)).map((o) => o.pick); },
       wrong(v, b) { const r = this.right(v, b)[0]; return (v.options.find((o) => o.pick !== r && o.off !== 'true') || {}).pick; },
@@ -537,7 +538,7 @@ if (!ONLY.length) {
   const tick = (b, v) => { const x = b.c.state; run(50); return b.c.state === x ? v : b.draw(); };
   /* (the games that ask one thing after another: a word built or a story put in order is one round of many taps) */
   const all = list.filter(([, , g]) => !/^(build|sentence|order|steps)$/.test(g)).concat(
-    ...NIGHTS.map((s) => TRACKS.map((t) => K.games(s, t).filter((g) => g === 'wh' || g === 'make').map((g) => [s, t, g]))).flat(), STARS.flatMap((s) => TRACKS.map((t) => [s, t, 'check'])));
+    ...NIGHTS.map((s) => TRACKS.map((t) => K.games(s, t).filter((g) => /^(wh|make|verse)$/.test(g)).map((g) => [s, t, g]))).flat(), STARS.flatMap((s) => TRACKS.map((t) => [s, t, 'check'])));
   const count = {};
   all.forEach(([s, t, game]) => {
     if (TRACKS.indexOf(t) !== (NIGHTS.indexOf(s) + STARS.indexOf(s) + 2) % 3) return;
@@ -546,7 +547,7 @@ if (!ONLY.length) {
       const b = open(game === 'check' ? 'Check' : SCREEN(game), s, t, { game: game === 'check' ? null : game, salt: 'd' });
       hand(300);
       let v = settle(b);
-      for (let k = 0; k < 12 && !v.finished && !(game === 'make' && !v.making); k++) {
+      for (let k = 0; k < 12 && !v.finished && !(/^(make|verse)$/.test(game) && !v.making); k++) {
         const right = P.right(v, b)[0], at = right && P.at(v, right), was = question(b);
         if (!check(where + ': its right answer can be told', !!right, was)) break;
         /* (the first question: a slip mended at once, 250 ms later) */
@@ -577,7 +578,7 @@ if (!ONLY.length) {
       b.close();
     });
   });
-  check('fingers that go on tapping were tried on every game that asks one thing after another', ['pick', 'read', 'recall', 'place', 'use', 'rhyme', 'catch', 'yesno', 'letters', 'house', 'jars', 'day', 'stars', 'why', 'wh', 'make', 'check'].every((g) => count[g] > 20), count);
+  check('fingers that go on tapping were tried on every game that asks one thing after another', ['pick', 'read', 'recall', 'place', 'use', 'rhyme', 'catch', 'yesno', 'letters', 'house', 'jars', 'day', 'stars', 'why', 'wh', 'make', 'verse', 'check'].every((g) => count[g] > 20), count);
 
   /* …and on what is put together: the finger on the last piece of the word, the sentence, the story or the recipe puts
      none in the next one, right or wrong */
@@ -757,7 +758,7 @@ if (!ONLY.length) {
   if (!ONLY.length) check('a late voice was tried in every game with rounds', tried > 300, tried);
 }
 
-const missing = Object.keys(C.GAMES).filter((g) => !played[g] && ['meet', 'say', 'story', 'song', 'twister', 'tale', 'wh', 'make'].indexOf(g) < 0);
+const missing = Object.keys(C.GAMES).filter((g) => !played[g] && ['meet', 'say', 'story', 'song', 'twister', 'tale', 'wh', 'make', 'who', 'riddle', 'mine', 'verse'].indexOf(g) < 0);
 if (!ONLY.length) check('every game was played', missing.length === 0, missing);
 check('every way to play has a night', list.length > 200 && STARS.length > 20, [list.length, STARS.length]);
 console.log(Object.keys(played).sort().map((g) => g + ' ' + played[g]).join(', ') + ': games played to their end with every answer right, and again with every round missed twice');

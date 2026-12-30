@@ -87,7 +87,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <sc-for list="{{ grp.items }}" as="it" hint-placeholder-count="4">
 <div style="display: flex; flex-direction: column; gap: 6px; margin-top: {{ it.top }}">
 <sc-if value="{{ it.head }}" hint-placeholder-val="{{ false }}">
-<h3 style="margin: 6px 0 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">ENTRE LOS DOS</h3>
+<h3 style="margin: 6px 0 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">{{ it.headText }}</h3>
 </sc-if>
 <div style="min-height: 60px; box-sizing: border-box; padding: 4px 6px 4px 4px; border-radius: 18px; background: {{ it.bg }}; border: 2px solid #E4DCF2; display: flex; align-items: center; gap: 10px">
 <div aria-hidden="true" style="width: 52px; height: 52px; flex-shrink: 0; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
@@ -108,13 +108,16 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <sc-if value="{{ it.isLine }}" hint-placeholder-val="{{ false }}">
 <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#6B4FD8" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v10H10l-4 4v-4H4z" fill="#EDE6FF"/></svg>
 </sc-if>
+<sc-if value="{{ it.no }}" hint-placeholder-val="{{ false }}">
+<div style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 24px; font-weight: 800; line-height: 1; color: #6B4FD8">{{ it.no }}</div>
+</sc-if>
 </div>
 <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
 <sc-if value="{{ it.role }}" hint-placeholder-val="{{ false }}">
 <div style="align-self: flex-start; padding: 1px 8px; border-radius: 10px; background: {{ it.roleBg }}; font-size: 13px; font-weight: 800; color: #2A1B3D; line-height: 1.35">{{ it.role }}</div>
 </sc-if>
-<div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-size: 18px; font-weight: 700; line-height: 1.2">{{ it.gn }}</div>
-<div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.3">{{ it.es }}</div>
+<div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-size: 18px; font-weight: 700; line-height: 1.2; white-space: pre-line">{{ it.gn }}</div>
+<div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.3; white-space: pre-line">{{ it.es }}</div>
 </div>
 <sc-if value="{{ it.can }}" hint-placeholder-val="{{ true }}">
 <button type="button" onClick="{{ it.listen }}" aria-label="{{ it.aria }}" style="width: 64px; height: 64px; margin: -8px; flex-shrink: 0; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: center">
@@ -131,6 +134,18 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 </sc-for>
 </section>
 </sc-if>
+<sc-if value="{{ grp.old.on }}" hint-placeholder-val="{{ false }}">
+<section aria-label="{{ grp.old.aria }}" style="box-sizing: border-box; padding: 12px 14px; border-radius: 20px; border: 2px solid #3B2418; background: #FFF3C4; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0">
+<h2 style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #6B4FD8">{{ grp.old.kicker }}</h2>
+<sc-for list="{{ grp.old.lines }}" as="l" hint-placeholder-count="4">
+<div>
+<div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-size: 18px; font-weight: 700; line-height: 1.25">{{ l.gn }}</div>
+<div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.3">{{ l.es }}</div>
+</div>
+</sc-for>
+<div style="font-size: 14px; font-weight: 700; color: #4A3D72; line-height: 1.35">Estribillo de «<span lang="gn">{{ grp.old.gn }}</span>», de {{ grp.old.by }}, con la ortografía de hoy.</div>
+</section>
+</sc-if>
 </sc-for>
 
 </div>
@@ -145,7 +160,10 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    who prepares a lesson or a night. A night's lines said between two (a dialogue, a poem or a song in turns) come
    after its words as they are said, all of them and in their order, under «ENTRE LOS DOS»: each says whose it is, the
    grown-up's («Vos», with the part to play: Mborevi'i's, the teacher's or the friend's) or the child's («La niña o
-   el niño»); lines the child says alone are listed as the words are. A word or line with a voice clip has a button that
+   el niño»); lines the child says alone are listed as the words are. A night's riddles come after its words, how one
+   begins and then each whole, by its number, to be told at home; their answers stand apart, after all the unit has
+   («LAS RESPUESTAS», by the same numbers). After a unit that has one (tp-grades.js: old), an old poem to be read
+   aloud, with who wrote it, in a card of its own: it has no voice. A word or line with a voice clip has a button that
    plays it (through the same voice the games use, so it follows the voice switch: while the voice is off the buttons
    go, and the screen says so); one whose clip is still waiting for a Guarani speaker's approval says «sin voz todavía»,
    and so does each of a grade whose voice file has failed (tpCourse.lost), under a note that says so as the path does.
@@ -162,6 +180,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
    nde in a song) */
 const PART = { mborevi: 'Vos, de Mborevi\'i', "mbo'ehára": 'Vos, de maestra o maestro', 'irũ': 'Vos, de amiga o amigo' };
 const CHILD = 'La niña o el niño';
+const TALK = 'ENTRE LOS DOS', RIDDLES = 'ADIVINANZAS, PARA DECIR EN CASA', ANSWERS = 'LAS RESPUESTAS';
 class Component extends DCLogic {
 constructor(props) {
 super(props);
@@ -172,7 +191,7 @@ componentDidMount() {
 const S = window.tpSound;
 if (S && typeof S.need === 'function') this.lists(this.view()).grades.forEach((g) => S.need(g));
 }
-componentWillUnmount() { this.gone = true; this.timers.forEach((t) => clearTimeout(t)); }
+componentWillUnmount() { this.gone = true; if (this.seq && this.seq.stop) this.seq.stop(); this.timers.forEach((t) => clearTimeout(t)); }
 view() {
 const C = window.tpCourse;
 if (this.props.app) return this.props.app;
@@ -215,23 +234,33 @@ const nightsOf = (u) => sessions.filter((s) => s.unit === u.n && s.kind === 'nig
 const units = C.units(g).filter((u) => (!only || u.n === only) && nightsOf(u).length);
 (only ? units : latest(units, (u) => Math.max(...nightsOf(u).map(when)))).forEach((u) => {
 const nights = only ? nightsOf(u) : latest(nightsOf(u), when);
-const items = [];
+const items = [], answers = [];
 const add = (gn, es, pic) => {
 const k = C.fold(gn);
 if (!k || seen[k]) return;
 seen[k] = 1;
 items.push({ gn: C.norm(gn), es, pic, key: 'w:' + k, id: k });
 };
-/* a night: its words, then what is said in it */
+/* a night: its words, its riddles, then what is said in it */
 const night = (s) => {
 (s.data.words || []).forEach((w) => { add(w.gn, w.es, w.pic || w.gn); if (w.use) add(w.use.full, w.use.fullEs, w.pic || w.gn); });
+const told = C.riddlesOf ? C.riddlesOf(s) : [];
+if (told.length) items.push(Object.assign({ pic: null, id: s.id + ' riddles', head: true, headText: RIDDLES }, C.LINES.riddle.open));
+told.forEach((r, i) => {
+/* (a clip may say the line before it too: that one is not said twice) */
+const says = r.lines.filter((l, k) => !(r.lines[k + 1] && r.lines[k + 1].key.indexOf(l.key.slice(0, -1)) === 0));
+items.push({ gn: r.lines.map((l) => l.gn).join('\n'), es: r.lines.map((l) => l.es).join('\n'), pic: null, no: String(i + 1), id: s.id + ' riddle ' + i, key: says[0].key, says });
+answers.push({ gn: r.word.gn, es: r.word.es, pic: r.word.picKey, key: r.word.key, id: s.id + ' answer ' + i, head: !i, headText: ANSWERS, role: String(i + 1) });
+});
 const say = s.data.say || [];
 const his = (l) => !!PART[l.who];
 if (!say.some(his) || say.every(his)) { say.forEach((l) => add(l.gn, l.es, l.pic || null)); return; }
 const whole = say.map((l) => C.fold(l.gn)).join('|');
 if (talks[whole]) return;
 talks[whole] = 1;
-say.forEach((l, i) => items.push({ gn: C.norm(l.gn), es: l.es, pic: l.pic || null, key: 'w:' + C.fold(l.gn), id: s.id + ' ' + i, head: i === 0, role: PART[l.who] || CHILD, child: !his(l) }));
+/* (after a poem that does not say whom it speaks of, that is asked and told) */
+const him = C.textOf && (C.textOf(s) || {}).who;
+say.concat(him ? [{ gn: him.gn, es: him.es, who: 'mborevi' }, { gn: him.name, es: him.nameEs, pic: him.pic }] : []).forEach((l, i) => items.push({ gn: C.norm(l.gn), es: l.es, pic: l.pic || null, key: 'w:' + C.fold(l.gn), id: s.id + ' ' + i, head: i === 0, headText: TALK, role: PART[l.who] || CHILD, child: !his(l) }));
 };
 nights.forEach((s) => {
 const at = items.length;
@@ -239,6 +268,7 @@ night(s);
 if (at && items[at]) items[at].first = true;
 });
 if (!items.length) return;
+items.push(...answers);
 if (used.indexOf(g) < 0) used.push(g);
 groups.push({ grade: g, unit: u, items });
 });
@@ -254,26 +284,33 @@ const only = app.words || 0;
 const me = app.players && app.players.list.length > 1 ? app.players.me : null;
 const L = this.lists(app);
 const row = (g) => (it) => {
-const voiced = C.voiced({ gn: it.gn }) && !(C.lost && C.lost({ grade: g, voice: app.voice }, it.key));
+const has = it.says ? it.says.every((l) => C.voicedKey(l.key)) : C.voiced({ gn: it.gn });
+const voiced = has && !(C.lost && C.lost({ grade: g, voice: app.voice }, it.key));
 const playing = this.state.said && this.state.on === it.id;
 return {
 gn: it.gn, es: it.es,
-head: !!it.head, top: it.first ? '10px' : '0', role: it.role || '', roleBg: it.child ? '#FFE7A3' : '#EDE6FF',
-hasPic: !!it.pic, isLine: !it.pic,
+head: !!it.head, headText: it.headText || '', top: it.first ? '10px' : '0', role: it.role || '', roleBg: it.child ? '#FFE7A3' : '#EDE6FF',
+hasPic: !!it.pic, isLine: !it.pic && !it.no, no: it.no || '',
 pic: C.pic(it.pic || ''),
 can: voiced && !quiet,
-held: !voiced, none: !C.voiced({ gn: it.gn }),
+held: !voiced, none: !has,
 bg: playing ? '#CFE6FF' : '#FFFFFF',
 btnBg: playing ? '#8EC5FF' : '#FFD34E',
-aria: 'Escuchar: ' + it.gn,
-listen: () => { this.setState({ on: it.id }); C.listen(this, it.key); }
+aria: 'Escuchar: ' + it.gn.replace(/\n/g, ' '),
+listen: () => {
+if (this.seq && this.seq.stop) this.seq.stop();
+this.setState({ on: it.id });
+if (!it.says || it.says.length < 2) { C.listen(this, it.key); return; }
+C.listenSeq(this, it.says, { gap: 500, onItem: (j, how) => this.setState({ said: how !== 'end', voiced: how === 'playing' }), onEnd: () => this.setState({ said: false }) });
+}
 };
 };
+const NONE = { on: false, aria: '', kicker: '', lines: [], gn: '', by: '' };
 const groups = L.groups.map((x) => {
 const meta = C.meta(x.grade);
 const gn = C.norm(x.unit.gn || '');
 return {
-tips: false, list: true,
+tips: false, list: true, old: NONE,
 kicker: (meta.label + ' · unidad ' + x.unit.n).toUpperCase(),
 gn,
 es: (gn ? ' · ' : '') + (x.unit.es || ''),
@@ -285,7 +322,7 @@ items: x.items.map(row(x.grade))
 });
 /* is there a talk to say between two? (Preescolar's units but the first have none, nor have some of 1.º and 2.º
    grado) */
-const talks = groups.some((x) => x.items.some((i) => i.head));
+const talks = groups.some((x) => x.items.some((i) => i.headText === TALK));
 /* in a unit opened to see its words: how many have no voice yet, each counted once (not those whose file failed: they
    have theirs) */
 const dumb = only ? [].concat(...groups.map((x) => x.items)).filter((i) => i.none).map((i) => C.fold(i.gn)).filter((k, i, all) => all.indexOf(k) === i).length : 0;
@@ -293,11 +330,15 @@ const dumb = only ? [].concat(...groups.map((x) => x.items)).filter((i) => i.non
    can run beside this board, keeps none); each is in its unit's list too, where its speaker lights that line alone */
 const again = C.missedWords && !only ? [].concat(...L.all.map((g) => C.missedWords(app, g).map((w) => ({ gn: w.gn, es: w.es, pic: w.picKey, key: 'w:' + C.fold(w.gn), id: 'again ' + g + ' ' + C.fold(w.gn), g })))) : [];
 const repeat = again.length ? [{
-tips: false, list: true, kicker: 'PARA REPASAR', gn: 'Jahecha jey', aria: 'Para repasar, Jahecha jey',
+tips: false, list: true, old: NONE, kicker: 'PARA REPASAR', gn: 'Jahecha jey', aria: 'Para repasar, Jahecha jey',
 es: again.length > 1 ? ' · Las que todavía le cuestan. Mborevi\'i se las pregunta primero, y salen de acá cuando las elige bien a la primera.'
 : ' · La que todavía le cuesta. Mborevi\'i se la pregunta primero, y sale de acá cuando la elige bien a la primera.',
 items: again.map((it) => row(it.g)(it))
 }] : [];
+/* a unit's old poem, in a card after its list */
+const olds = L.groups.map((x) => (x.unit.old ? [{ tips: false, list: false, items: [], old: {
+on: true, kicker: 'UNA POESÍA DE ' + x.unit.old.year + ', PARA LEER EN VOZ ALTA', aria: 'Una poesía de ' + x.unit.old.year,
+lines: x.unit.old.lines.map((l) => ({ gn: l.gn, es: l.es })), gn: x.unit.old.gn, by: x.unit.old.by } }] : []));
 /* over the words when they do not play, why: the voice is off; or, on the site, the voice file of a grade of theirs
    failed (the path's card says it with the same words), until it comes. An older copy of it may have them all */
 const silent = (g) => L.groups.some((x) => x.grade === g && x.items.some((it) => C.lost({ grade: g }, it.key)));
@@ -320,7 +361,7 @@ go: () => window.print()
 },
 groups, again: repeat[0] || null,
 /* what the screen shows, in order: the words to go over, the units, and last the tips on saying them */
-parts: repeat.concat(groups, [{ tips: true, list: false, items: [] }]),
+parts: repeat.concat(...groups.map((x, i) => [x, ...olds[i]]), [{ tips: true, list: false, old: NONE, items: [] }]),
 /* with several children on the phone, whose words these are: their animal, by the title (an older engine tells none) */
 whose: { on: !!me, art: me ? me.art : C.pic(''), aria: me ? 'Juega ' + me.es : '' },
 empty: !groups.length,

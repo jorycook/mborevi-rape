@@ -30,6 +30,12 @@
      earlier one, so that the question word tells it off: half the time then, and never more. And whoever has played
      it before and knows one picture that is never the right one there (the scared face) keeps off that one too: said
      here so that it does not grow.
+   - Who it is (Who): the lights that a clue puts out are to be touched, and whoever touches them in an order of its own,
+     the best of all the orders there are, finds an animal without one wrong touch less than one time in four; whoever
+     thinks of what the clues are mostly about (wings, flying) and hears none, hardly ever.
+   - The riddles (Riddle): whoever touches a picture as soon as the six are up, one not right before, one seen before and
+     not right yet, the one seen most, one never seen, one that is the answer to some riddle of the night, or an animal.
+     On the first evening the order is always the same: there each riddle after the first is held by itself.
    It prints each rule's share. Usage: node tests/test-guess.js */
 const child = require('./child.js');
 const { C, open, steps, TRACKS } = child;
@@ -196,6 +202,68 @@ nights.filter((s) => s.data.stars).forEach((s) => {
   }
   Object.keys(RULES).concat('one not lit yet').forEach((r) => { if (!(of(name, r) <= 100 / 3)) problems.push(name + ': ' + r + ', ' + of(name, r).toFixed(1) + ' %, where chance is ' + (100 / M.length).toFixed(1)); });
 });
+/* who it is: the lights that every clue puts out, touched by a child that hears no clue. What counts is an animal found
+   without one wrong touch, as the board counts it; the evening is a later one (the first is always the same, and a child
+   that plays it for the first time has nothing to go by) */
+const perms = (l) => (l.length < 2 ? [l] : l.flatMap((x, i) => perms(l.filter((_, j) => j !== i)).map((q) => [x].concat(q))));
+nights.filter((s) => s.data.who).forEach((s) => {
+  const name = s.id + ', who it is', W = C.whoOf(s), names = W.list.map((a) => C.fold(a.gn)), chains = {};
+  const has = (re) => names.filter((n) => W.says.some((x) => { const y = re.test(x.gn) && C.whoSays(W, n, x); return y && y.gn === x.gn; }));
+  const wing = has(/^Ipepo\.$/), fly = has(/^Oveve\.$/);
+  if (wing.length < 2 || fly.length < 2 || fly.length >= wing.length) problems.push(name + ': who has wings (' + wing.join(', ') + ') and who flies (' + fly.join(', ') + ') was not read');
+  const HABIT = { 'any that is lit': (l) => l, 'those with no wings first': (l) => l.filter((x) => wing.indexOf(x) < 0), 'those with wings first': (l) => l.filter((x) => wing.indexOf(x) >= 0),
+    'those that fly first': (l) => l.filter((x) => fly.indexOf(x) >= 0), 'the last ones found first': (l, was) => l.filter((x) => was.indexOf(x) >= 0), 'the last ones found last': (l, was) => l.filter((x) => was.indexOf(x) < 0) };
+  for (let k = 0; k < DEALS; k++) {
+    const was = [];
+    C.whoPlan(s, 'guess' + k).asks.forEach((a) => {
+      const outs = a.clues.map((c) => c.out), key = JSON.stringify(outs);
+      chains[key] = (chains[key] || 0) + 1;
+      Object.keys(HABIT).forEach((h) => {
+        /* the chance that it touches all that a clue puts out, and nothing else, one clue after another */
+        let lit = names, p = 1;
+        outs.forEach((out) => { let left = lit, need = out; while (need.length && p) { const some = HABIT[h](left, was), l = some.length ? some : left, good = l.filter((x) => need.indexOf(x) >= 0); p *= good.length / l.length; if (good.length) { need = need.filter((x) => x !== good[0]); left = left.filter((x) => x !== good[0]); } } lit = lit.filter((x) => out.indexOf(x) < 0); });
+        add(name, h, p);
+      });
+      was.push(C.fold(a.who.gn));
+    });
+    dealt++;
+  }
+  Object.keys(HABIT).forEach((h) => { if (!(of(name, h) <= 10)) problems.push(name + ': ' + h + ', ' + of(name, h).toFixed(1) + ' % of the animals without one wrong touch'); });
+  const wins = (order, outs) => { let lit = order; return outs.every((out) => { const all = lit.slice(0, out.length).every((x) => out.indexOf(x) >= 0); lit = lit.slice(out.length); return all; }); };
+  /* (the same few chains of clues come again and again: each is tried once, and counts as often as it came) */
+  const met = Object.keys(chains).map((c) => [JSON.parse(c), chains[c]]), all = met.reduce((n, c) => n + c[1], 0);
+  const best = perms(names).map((o) => [met.reduce((n, c) => n + (wins(o, c[0]) ? c[1] : 0), 0) / all, o]).sort((a, b) => b[0] - a[0])[0];
+  add(name, 'the best order of all (' + best[1].join(', ') + ')', best[0]);
+  if (!(100 * best[0] <= 25)) problems.push(name + ': always in the order ' + best[1].join(', ') + ', ' + (100 * best[0]).toFixed(1) + ' % of the animals without one wrong touch');
+});
+/* the riddles: the first touch, as soon as the six pictures are up */
+const ANIMALS = /^(lembu|guyra|panambi|kavaju|tatu|vaka|jagua|ryguasu|karumbe|mbói|guasu|kururu|anguja|pira)$/;
+nights.filter((s) => s.data.riddles).forEach((s) => {
+  const alive = (s.data.alive || []).map(C.fold), pics = {};
+  const HABIT = { 'chance': (l) => l, 'one not right before': (l, h) => l.filter((x) => !h.right[x.name]), 'one seen, not right yet': (l, h) => l.filter((x) => h.seen[x.name] && !h.right[x.name]),
+    'the one seen most': (l, h) => { const m = l.filter((x) => !h.right[x.name]), n = Math.max(...m.map((x) => h.seen[x.name] || 0)); return m.filter((x) => (h.seen[x.name] || 0) === n); },
+    'one never seen': (l, h) => l.filter((x) => !h.seen[x.name]), 'the answer to a riddle': (l, h) => l.filter((x) => x.answer && !h.right[x.name]),
+    'an animal': (l, h) => l.filter((x) => ANIMALS.test(x.picKey) && !h.right[x.name]), 'no animal': (l, h) => l.filter((x) => !ANIMALS.test(x.picKey) && !h.right[x.name]) };
+  [['', {}], [', the first evening, Guarani new', { first: true, track: 'L2' }], [', the first evening, Guarani at home', { first: true, track: 'L1' }]].forEach(([when, o]) => {
+    const name = s.id + ', the riddles' + when, place = {};
+    for (let k = 0; k < DEALS; k++) {
+      const h = { right: {}, seen: {} };
+      C.riddlePlan(s, 'guess' + k, o).asks.forEach((a, i) => {
+        a.cards.forEach((c) => { pics[c.name] = c.picKey; });
+        Object.keys(HABIT).forEach((r) => {
+          const some = HABIT[r](a.cards, h), l = some.length ? some : a.cards, p = l.some((x) => !x.out) ? 1 / l.length : 0, at = r + ', riddle ' + (i + 1);
+          add(name, r, p); place[at] = (place[at] || 0) + p / DEALS;
+        });
+        a.cards.forEach((c) => { h.seen[c.name] = (h.seen[c.name] || 0) + 1; }); h.right[a.name] = true;
+      });
+      dealt++;
+    }
+    Object.keys(HABIT).forEach((r) => { if (!(of(name, r) <= 36)) problems.push(name + ': ' + r + ', ' + of(name, r).toFixed(1) + ' %, where chance is ' + of(name, 'chance').toFixed(1)); });
+    if (when) Object.keys(place).forEach((at) => { if (!/riddle 1$/.test(at) && !(100 * place[at] <= 50.5)) problems.push(name + ': ' + at + ', ' + (100 * place[at]).toFixed(1) + ' %'); });
+  });
+  /* (the lessons say which of its pictures are animals: the deal weighs that habit by them) */
+  Object.keys(pics).forEach((n) => { if (ANIMALS.test(pics[n]) !== (alive.indexOf(n) >= 0)) problems.push(s.id + ': «' + n + '» ' + (alive.indexOf(n) >= 0 ? 'is said to be an animal' : 'is an animal, and the lessons do not say so (alive)')); });
+});
 /* the map: each tale's questions in the order they are asked, as the board deals their cards */
 let mapped = 0;
 nights.filter((s) => TRACKS.some((t) => child.games(s, t).indexOf('wh') >= 0)).forEach((s) => {
@@ -230,6 +298,7 @@ nights.filter((s) => TRACKS.some((t) => child.games(s, t).indexOf('wh') >= 0)).f
 });
 if (!mapped) problems.push('no map was played');
 if (!Object.keys(share).some((k) => /, the rhymes · /.test(k)) || !share['use · chance']) problems.push('no rhymes, or no tasks, were played');
+if (!Object.keys(share).some((k) => /, who it is · /.test(k)) || !Object.keys(share).some((k) => /, the riddles · /.test(k))) problems.push('nobody was looked for, or no riddle was told');
 if (dealt < 3 * DEALS || again < 500) problems.push('only ' + dealt + ' deals and ' + again + ' words asked again');
 
 const names = [...new Set(Object.keys(share).map((k) => k.split(' · ')[0]))];

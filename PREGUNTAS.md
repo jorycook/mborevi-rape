@@ -117,9 +117,31 @@ tenga una.
     y!»** («¡Tiene sed! ¡Quiere tomarse toda el agua!»). ¿Está bien dicho? ¿Y en su lugar alguien cuenta de ese ñandú de
     estrellas?
 
+## Las adivinanzas y las poesías, en 3.º grado
+
+45. De un animal, la aplicación nombra solo lo que tiene: **«Ipepo.»** («Tiene alas.»), **«Huguái.»** («Tiene cola.»),
+    **«Ipy irundy.»** («Tiene cuatro patas.»). ¿Se entiende así, o hay que decir *«Ipepóva»*, *«Oguereko ipepo»* y
+    *«Hetyma irundy»*? Y el ñandú, ¿tiene «huguái»? ¿Y la víbora?
+46. Para adivinar quién es se pregunta **«Guasu piko?»** («¿Es el venado?»). ¿Suena bien, o se entiende «¿es grande?»?
+    De la mariposa, ¿se preguntaría *«Panambípa?»*?
+47. La adivinanza de la carreta: **«Inambi rehe oguatáva.»** («Camina con las orejas.»). ¿Las niñas y los niños de hoy
+    entienden que las orejas son las ruedas?
+48. La del escarabajo: ¿**«Oveve, ha ndaha'éi guyra.»** o *«Oveve, péro ndaguyrái»*? Y después, ¿**«Omburea, ha ndaha'éi
+    tóro.»** está bien, o el escarabajo *«okororõ»*?
+49. La de la luna: **«Ñu hovy mbytépe, kesu pehẽngue.»** («En medio de un campo azul, un pedazo de queso.»). ¿La escuchó
+    alguna vez? La encontramos en una sola página.
+50. En la de la chipa, **«Peteĩ kuñataĩ sa'yju»** entra en la pieza y sale con la cara colorada. ¿Puede molestar a una
+    nena pálida de la clase?
+51. A quien inventa una adivinanza se le dice **«Ejapo peteĩ maravichu»**. ¿Está bien, o es *«Eity ne maravichu»*?
+52. Cuatro líneas que no dicen de quién hablan: **«Yvytúicha oñani,»** **«mbyjáicha omimbi;»** **«mitãicha oke,»**
+    **«guyráicha oveve.»** ¿Suenan a poesía? Y la respuesta, el ñandú de estrellas, **«Ñandu Guasu yvagapegua!»**: ¿se
+    dice así, o al lado de un pájaro suena a iglesia? (La otra que pensamos: *«Yvága Ñandu Guasu!»*.)
+53. En la poesía que arma cada uno, un ratón camina como el ñandú, **«ñandu guasúicha oguata»**, y se infla como el
+    sapo, **«kururúicha ovu»**. ¿Solo hace reír, o así se burla la gente de alguien?
+
 ## Lo que no preguntamos
 
-45. ¿Hay algo más en la aplicación que no se diga así, esté mal escrito o tenga doble sentido? Alcanza con copiar la
+54. ¿Hay algo más en la aplicación que no se diga así, esté mal escrito o tenga doble sentido? Alcanza con copiar la
     frase, o con una foto de la pantalla.
 
 ## La voz

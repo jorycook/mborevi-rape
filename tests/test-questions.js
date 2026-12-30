@@ -16,6 +16,8 @@ const said = new Set(), seen = new Set();
 const walk = (o) => {
   if (!o || typeof o !== 'object' || seen.has(o)) return;
   seen.add(o);
+  /* (whom a poem speaks of has its name and that name's Spanish) */
+  if (o.nameEs) said.add(o.name.normalize('NFC'));
   for (const [k, v] of Object.entries(o)) { if (k === 'gn' && typeof v === 'string') said.add(v.normalize('NFC')); else walk(v); }
 };
 [window.__tpGrades, window.tpCourse.GAMES, window.tpCourse.TEXT_UI].forEach(walk);

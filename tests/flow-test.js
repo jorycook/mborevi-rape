@@ -113,8 +113,16 @@ function playGame(scr) {
     else if (scr === 'Why') { (r.v.whys || []).forEach((o) => { tick(); o.pick(); }); flush(); }
     /* the tales' map: every answer of the question tapped (a miss sends to the page that tells it) */
     else if (scr === 'Map') { (r.v.options || []).forEach((o) => { tick(); o.pick(); }); flush(); }
-    /* the story to make: a card for each of its four choices, then each page told, by Mborevi'i and by the child */
-    else if (scr === 'Make') { tick(); if (r.v.making) r.v.options[0].pick(); else r.v.forward(E); flush(); }
+    /* who it is: every window tapped, then on to the next animal */
+    else if (scr === 'Who') { (r.v.options || []).forEach((o) => { tick(); o.pick(); }); flush(); r.v.next(); }
+    /* the riddles: every picture tapped (the first tap turns them up), then «Upéi» */
+    else if (scr === 'Riddle') { if (r.v.guessing) (r.v.options || []).forEach((o) => { tick(); o.pick(); }); else { tick(); r.v.next.tap(); } flush(); }
+    /* the child's own riddle: who hides, a clue, yes or no, whichever is there to be touched (a false clue is refused,
+       and the next one tried), and on from the riddle's paper */
+    else if (scr === 'Mine') { tick(); if (r.v.paper.on) r.v.next.go(); else if (r.v.options.length) r.v.options[guard % r.v.options.length].pick(); flush(); }
+    /* the story to make: a card for each of its four choices, then each page told, by Mborevi'i and by the child; and
+       the poem: three choices, told, and said by the child */
+    else if (scr === 'Make' || scr === 'Verse') { tick(); if (r.v.making) r.v.options[0].pick(); else r.v.forward(E); flush(); }
   }
   r.v = r.c.renderVals();
   if (!r.v.finished) problems.push('did not finish ' + scr + ' at ' + app.state.cur);

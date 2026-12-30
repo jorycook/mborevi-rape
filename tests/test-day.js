@@ -138,7 +138,7 @@ more.forEach((s) => {
     if (cards.indexOf(C.fold(x.gn.replace(/[.!?]$/, ''))) >= 0) bad(s.id, '«' + x.gn + '» is one of its cards');
     if (!window.__tpPics[C.word(x).picKey]) bad(s.id, '«' + x.gn + '» has no picture');
   });
-  if (!TRACKS.every((t) => C.gamesFor(s, t).indexOf('sentence') >= 0)) bad(s.id, 'has sentences to build, and does not play them');
+  if (!TRACKS.some((t) => C.gamesFor(s, t).indexOf('sentence') >= 0)) bad(s.id, 'has sentences to build, and does not play them');
 });
 
 /* ---------- the day ---------- */

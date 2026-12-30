@@ -38,6 +38,10 @@ const STEPS = [
      stars, and its big star */
   ['g3u05n1', 'tale', 'L2', '', 'Story'], ['g3u05n1', 'why', 'BI', '', 'Why'], ['g3u05n2', 'wh', 'L2', '', 'Map'],
   ['g3u05n3', 'stars', 'L1', 'off', 'Stars'], ['g3u05c', '', 'L2', '', 'Check'],
+  /* its unit 6: who it is, the riddles, one of the child's own, the poem line by line, one of the child's own, and its
+     big star */
+  ['g3u06n1', 'who', 'L2', '', 'Who'], ['g3u06n2', 'riddle', 'BI', '', 'Riddle'], ['g3u06n2', 'mine', 'L2', '', 'Mine'],
+  ['g3u06n3', '', 'L2', '', 'Meet'], ['g3u06n3', 'verse', 'L1', 'off', 'Verse'], ['g3u06c', '', 'L2', '', 'Check'],
   /* the words from before that a night opens with, heard and read */
   ['g1u02n3', 'recall', 'L2', '', 'Pick'], ['g1u04n1', 'recall', 'L1', '', 'Pick']
 ];
@@ -57,7 +61,7 @@ const inNode = () => [].concat(
   }));
 const site = (name, env) => Object.assign(node(RENDER + name, env), { served: true });
 const inScreens = () => [].concat(
-  ['unit6', 'ends', 'tales', 'legends', 'g3', 'jars', 'day', 'screens', 'boards', 'words', 'heads'].map((pass) => site('overflow.js --' + pass)),
+  ['unit6', 'ends', 'riddles', 'tales', 'legends', 'g3', 'jars', 'day', 'screens', 'boards', 'words', 'heads'].map((pass) => site('overflow.js --' + pass)),
   [site('fits.js')],
   [1, 2, 3, 4, 5].map((k) => Object.assign(site('walk-site.js', { SITE: '1', PART: String(k) }), { more: ', night ' + k + ' of 5', bad: /^(stopped|pageerror)/m })),
   [site('site-images.js --check'), node('tests/test-clips.js')]);
@@ -67,7 +71,7 @@ const inSite = () => [...new Set((fs.readFileSync(RENDER + 'site-checks.js', 'ut
 
 /* the ones that take longest go first, so that none of them is left to run alone at the end */
 const LONG = ['test-games', 'test-help', 'test-roles', 'test-ear', 'test-players', 'test-mix', 'test-lost', 'test-bigstar', 'test-u6-say', 'test-yesno', 'test-tales',
-  '--unit6', '--ends', 'fits.js', '--jars', '--day', '--legends', '--tales', '--g3', 'walk-site.js', '--screens',
+  '--unit6', '--ends', 'fits.js', '--riddles', '--jars', '--day', '--legends', '--tales', '--g3', 'walk-site.js', '--screens',
   'part 22', 'part 31', 'part 34', 'part 81', 'part 12', 'part 79', 'part 33', 'part 13', 'part 78'];
 const rank = (t) => { const k = LONG.findIndex((x) => (t.name + (t.more || '')).indexOf(x) >= 0); return k < 0 ? LONG.length : k; };
 const screens = has('--screens') || has('--site');

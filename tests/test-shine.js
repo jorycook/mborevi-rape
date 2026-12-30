@@ -6,6 +6,10 @@
      landed, on no other grade and no other star; the shapes are the star game's own (Stars: PART, the eye, the feathers),
      its five other stars are on it, and the Cross's three by its head; the ring and the glow rest, the new star keeps its
      face; and the line under the button says when the sky has the whole rhea at nightfall, never that it is there tonight.
+   - Awake, she does the poem that is of her, once its night was played: each line said and written with its Spanish, in
+     its order, one after another, and done at once, each by a movement of its own that shows with reduced motion too;
+     written long enough to be read where it cannot be heard; the card is as high all along, and the count is back at the
+     end; the button answers all the while, and once it is left nothing more is said; a board on its own says nothing.
    - No screen promises a grade whose nights are not written yet: the button says «El cielo: hacia» only of one that can
      be played.
    - The grown-ups' screen has a card for a grade played through, and for no other (nor with every star lit and a night
@@ -75,6 +79,84 @@ if (!over) {
   if (/hacia/.test(es) && !C.gradeReady(C.nextGrade(nan))) bad(nan, 'its button promises «' + es + '»');
 }
 
+/* the poem of the rhea, line by line */
+const last = C.sessions(nan).filter((s) => s.kind === 'check').pop();
+let poems = 0;
+if (over) TRACKS.forEach((track) => {
+  const { said, cuts, ended } = child, full = C.sample(nan, track, C.sessions(nan).length), own = { done: full.done, checks: full.checks, cur: null };
+  const night = C.sessions(nan).filter((s) => C.textOf(s) && C.textOf(s).who).pop(), lines = C.textLines(night), keys = lines.map((l) => 'w:' + C.fold(l.gn));
+  const does = (v) => JSON.stringify([v.bird.body, v.bird.near, v.bird.far, v.bird.legs, v.bird.wing, v.bird.raised, v.bird.air, v.bird.lid, v.bird.rayW]);
+  /* (what stands still: the movement taken away) */
+  const stands = (v) => JSON.stringify([v.bird.legs, v.bird.raised, v.bird.air, v.bird.lid, v.bird.rayW]);
+  [{ tag: '' }, { tag: ', reduced motion', still: true }, { tag: ', voice off', voice: false }, { tag: ', no clips', clips: false }].forEach((o) => {
+    const where = last.id + ' ' + track + o.tag, heard = o.voice !== false && o.clips !== false;
+    calm(!!o.still);
+    const b = child.open('Shine', last, track, Object.assign({}, own, o)), seen = [];
+    let v = b.draw(), t = 0, count = '', high = '';
+    const at0 = child.now();
+    for (let i = 0; i < 400; i++) {
+      v = child.pass(b, 100);
+      if (v.verse.on && (!seen.length || seen[seen.length - 1].gn !== v.verse.gn)) seen.push({ gn: v.verse.gn, es: v.verse.es, does: does(v), stands: stands(v), wing: v.bird.raised, from: child.now(), said: said[said.length - 1], face: v.fresh.o });
+      if (v.verse.on) seen[seen.length - 1].to = child.now();
+      if (v.verse.on === v.verse.off) bad(where, 'its card shows the count and the poem at once, or neither');
+      if (v.verse.high !== '92px') bad(where, 'its card is ' + v.verse.high + ' high at least, not as high all along');
+      if (seen.length === lines.length && !v.verse.on) break;
+      t = child.now() - at0;
+    }
+    poems++;
+    if (seen.map((x) => x.gn).join('|') !== lines.map((l) => C.norm(l.gn)).join('|')) { bad(where, 'it writes ' + JSON.stringify(seen.map((x) => x.gn))); b.close(); return; }
+    seen.forEach((x, i) => {
+      if (x.es !== lines[i].es.replace(/ \([^)]*\)/g, '') || /[()]/.test(x.es)) bad(where, 'line ' + (i + 1) + ' is «' + x.es + '» in Spanish');
+      if (heard && x.said !== keys[i]) bad(where, 'line ' + (i + 1) + ' is written, and what is said is ' + x.said);
+      if (x.to - x.from < (heard ? 400 : 2400)) bad(where, 'line ' + (i + 1) + ' stands for ' + (x.to - x.from) + ' ms');
+      seen.slice(0, i).forEach((y, k) => { if (y.does === x.does) bad(where, 'lines ' + (k + 1) + ' and ' + (i + 1) + ' are done the same way'); });
+    });
+    /* the runner, the star, the sleeper and the bird in the air, as they stand: the first alone as she always does */
+    if (new Set(seen.slice(1).map((x) => x.stands)).size !== 3) bad(where, 'with motion off two of the last three lines look alike: ' + seen.map((x) => x.stands).join(' '));
+    if (seen.map((x) => (x.wing === 'none' ? 0 : 1)).join() !== '0,0,0,1') bad(where, 'its wing is raised for the last line alone, moving or not: ' + seen.map((x) => x.wing).join(', '));
+    if (seen.map((x) => x.face).join() !== '0,1,1,0') bad(where, 'the new star\'s own face, while she moves away from it: ' + seen.map((x) => x.face).join());
+    if (heard ? said.filter((k) => keys.indexOf(k) >= 0).join() !== keys.join() : said.length) bad(where, 'it says ' + said.join(', '));
+    if (cuts.length) bad(where, 'a line cuts another: ' + cuts.join('; '));
+    if (seen[0].from - at0 < 2500) bad(where, 'the poem begins ' + (seen[0].from - at0) + ' ms after the star came');
+    if (v.verse.on || !v.verse.off || does(v) !== JSON.stringify(['none', 'tp-kick 1200ms ease-in-out 500ms 2', 'none', 'none', 'tp-lift 1200ms ease-in-out 1500ms', 'none', 0, 0, 0.7])) bad(where, 'after the poem: ' + does(v));
+    b.close();
+  });
+  calm(false);
+  /* left in the middle of a line: its button answers, and nothing more is said, nor drawn */
+  {
+    const where = last.id + ' ' + track + ', left during the poem', b = child.open('Shine', last, track, own);
+    let v = b.draw();
+    for (let i = 0; i < 200 && !v.verse.on; i++) v = child.pass(b, 100);
+    child.pass(b, 300);
+    const stops = [], S = child.S, stop = S.stop;
+    S.stop = () => { stops.push(1); return stop(); };
+    child.hand(700); b.draw().cta.go(E);
+    if (ended.join() !== 'go Sky') bad(where, 'the button does ' + ended.join());
+    b.close();
+    S.stop = stop;
+    if (!stops.length) bad(where, 'the line goes on by itself');
+    const n = said.length, was = b.c.state;
+    run(20000);
+    if (said.length !== n || b.c.state !== was) bad(where, 'it goes on: ' + said.slice(n).join(', '));
+  }
+  /* the poem's night not played (its big star lit by a grown-up's leave): she wakes, and says nothing of it */
+  {
+    const done = Object.assign({}, own.done);
+    delete done[night.id];
+    const b = child.open('Shine', last, track, Object.assign({}, own, { done })), v = child.pass(b, 20000);
+    if (!v.bird.on || v.verse.on || v.verse.high !== 'auto' || said.some((k) => keys.indexOf(k) >= 0)) bad(last.id + ' ' + track + ', the poem not played', 'it says ' + said.join(', '));
+    b.close();
+  }
+  /* on its own, a board makes no sound */
+  {
+    const c = new Shine({ app: C.view(Object.assign({}, full, { home: nan, cur: null, screen: 'Shine' })) });
+    said.length = 0; c.renderVals(); c.componentDidMount(); run(1000); c.renderVals(); run(20000);
+    if (said.length || c.renderVals().verse.on) bad('Shine on its own', 'says ' + said.join(', '));
+    c.componentWillUnmount();
+  }
+});
+if (over && poems < 12) bad('Shine', 'the poem was followed ' + poems + ' times');
+
 /* the bird's shapes are the star game's */
 {
   const S = file('Stars'), H = file('Shine'), bird = (/<g data-bird=""[^>]*>([\s\S]*?)<path d="\{\{ bird\.small \}\}"/.exec(H) || [])[1] || '';
@@ -111,7 +193,8 @@ C.ORDER().filter((g) => C.gradeReady(g)).forEach((g) => TRACKS.forEach((track) =
   const v = see(st), label = C.meta(next).label, can = C.gradeReady(next);
   if (!v.over.on || v.over.title !== 'Ya jugó todo ' + C.meta(g).label || v.rim.dash !== 'none') bad(where, 'its card says «' + v.over.title + '», its outline ' + v.rim.dash);
   if ((v.over.line.indexOf(label + ' todavía no tiene noches.') >= 0) === can || (v.over.line.indexOf('de ahí a ' + label) >= 0) !== can) bad(where, 'of ' + label + ' it says «' + v.over.line + '»');
-  const asks = /de a (tres|cinco)\./.exec(v.over.line);
+  const asks = /de a (tres|cinco)\./.exec(v.over.line), own = C.units(g).filter((u) => (u.nights || []).some((x) => (x.words || []).length)).pop().home || '';
+  if (own && v.over.line.slice(-own.length) !== own) bad(where, 'what its last unit has for the home is not said: «' + v.over.line + '»');
   if (!!asks === can || (asks && asks[1] !== (C.recallMost(g) === 5 ? 'cinco' : 'tres'))) bad(where, 'of the words asked again it says «' + v.over.line + '»');
   const last = C.units(g).filter((u) => (u.nights || []).some((x) => (x.words || []).length)).pop().n;
   v.over.go(E);
@@ -119,6 +202,6 @@ C.ORDER().filter((g) => C.gradeReady(g)).forEach((g) => TRACKS.forEach((track) =
 }));
 if (cards < 9) bad('the grown-ups\' card', 'only ' + cards + ' grades played through were looked at');
 
-console.log(stars + ' celebrations of a big star, the rhea awake on ' + woke + ' of them; ' + cards + ' cards of a grade played through');
+console.log(stars + ' celebrations of a big star, the rhea awake on ' + woke + ' of them, her poem followed ' + poems + ' times; ' + cards + ' cards of a grade played through');
 console.log(problems.length ? 'PROBLEMS:\n  ' + problems.join('\n  ') : 'no problems');
 process.exit(problems.length ? 1 : 0);

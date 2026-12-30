@@ -19,17 +19,19 @@ global.window = global; global.document = { addEventListener() {} }; global.navi
 const P = require('path').resolve(__dirname, '..', '..', 'project') + '/';
 ['tp-sound.js', 'tp-course.js', 'tp-grades.js', 'tp-pics.js', 'tp-sky.js'].forEach((f) => require(P + f));
 const C = window.tpCourse;
-const out = []; const seen = {};
+const out = [], seen = {}, card = {}; // (card: the Spanish of each word that a night of the grade teaches, by grade and key)
 /* what a night's games deal and say that is no card of it: other words with the letters asked (night.more, and
    night.jars.more in the fireflies' jars), the sentences of the day (night.day), those to build (night.sentences), what the
    star game asks about each part of the rhea (night.stars), and what is done and why in the why game (night.whys) */
-const others = (n) => [].concat(n.more || [], (n.jars || {}).more || [], n.day || [], n.sentences || [], n.stars || [], ...(n.whys || []).map((x) => [x, x.said]));
+const others = (n) => [].concat(n.more || [], (n.jars || {}).more || [], n.day || [], n.sentences || [], n.stars || [], ...(n.whys || []).map((x) => [x, x.said]),
+  (n.who || {}).list || [], (n.who || {}).says || [], (n.who || {}).asks || [], n.riddleAsks || [], ...(n.riddles || []).map((x) => [x.word].concat(x.lines.map((l) => (l.say ? { gn: l.say, es: l.es } : l)))),
+  ...(n.verse ? [Object.keys(n.verse.ask).map((k) => n.verse.ask[k]), n.verse.who, n.verse.a, n.verse.b, n.verse.end] : []));
 /* each key once per grade; a poem's line that was listed before as a phrase, or a rhyme word listed before as a word,
    keeps its end there too (one clip) */
 function add(grade, key, text, kind, es, more) {
   const id = grade + '|' + key;
   if (seen[id]) { if (more && more.end && !seen[id].end) seen[id].end = more.end; return; }
-  seen[id] = Object.assign({ grade, key, text: C.norm(text), kind, es: es || '' }, more);
+  seen[id] = Object.assign({ grade, key, text: C.norm(text), kind, es: (kind === 'word' && card[id]) || es || '' }, more);
   out.push(seen[id]);
 }
 /* a poem line's last word (a rhyme word's: the word), as its clip must end with it: folded (lower case, one puso),
@@ -38,6 +40,8 @@ const lastWord = (t) => { const ws = C.fold(t).replace(/[.,;:!?¿¡…"«»()]/g
 const VOICE_ES = { hello: "¡Hola! Me llamo Mborevi'i.", good: '¡Muy bien!', again: 'Probá otra vez.', star: 'Ganaste una estrella.', big: '¡La estrella grande brilla!', joy: '¡Felicitaciones!', first: '¿Qué pasó primero?', steps: '¿Qué hacemos primero?',
   yes: 'Sí.', no: 'No.', turn: '¡Ahora vos!', recall: C.RECALL.es, who: C.PLAYERS.es };
 C.grades().forEach((g) => {
+  /* a word that a night teaches has that card's Spanish, though a sentence of an earlier night says it too */
+  C.sessions(g.code).forEach((s) => { if (s.ready && s.kind === 'night') (s.data.words || []).forEach((w) => { const id = g.code + '|w:' + C.fold(w.gn); card[id] = card[id] || w.es; }); });
   C.sessions(g.code).forEach((s) => {
     if (!s.ready) return;
     if (s.kind === 'night') {
@@ -55,6 +59,8 @@ C.grades().forEach((g) => {
       (text.lines || []).forEach((l) => add(g.code, 'w:' + C.fold(l.gn), l.gn, 'line', l.es, text.kind === 'poem' ? { end: lastWord(l.gn) } : {}));
       /* a question whose Guarani is not written yet (its Spanish shows alone on the big star) has nothing to voice */
       (text.asks || []).forEach((a) => { if (a.gn) add(g.code, 'w:' + C.fold(a.gn), a.gn, 'phrase', a.es); });
+      /* whom a poem speaks of, asked and told once it has been said (text.who) */
+      if (text.who) [[text.who.gn, text.who.es], [text.who.name, text.who.nameEs]].forEach((x) => add(g.code, 'w:' + C.fold(x[0]), x[0], 'phrase', x[1]));
       /* a thing's use, its task without the thing and whole, and the question the big star asks about it or about a
          recipe's step */
       (s.data.words || []).forEach((w) => { if (w.use) [[w.use.gn, w.use.es], [w.use.full, w.use.fullEs]].forEach((x) => add(g.code, 'w:' + C.fold(x[0]), x[0], 'phrase', x[1])); });
@@ -79,6 +85,11 @@ C.grades().forEach((g) => {
         [make.end, make.fin, make.tell].forEach((x) => say(x));
       }
       /* what a game says as its last scene ends, on a night that plays it on some track */
+      /* the lines of the riddles' games that are no line of a lesson, and Mborevi'i's guesses (C.LINES, C.mineAsk) */
+      Object.keys(C.LINES).forEach((k) => {
+        if (!['L1', 'L2', 'BI'].some((t) => C.gamesFor(s, t).indexOf(k) >= 0)) return;
+        Object.keys(C.LINES[k]).map((x) => C.LINES[k][x]).concat(k === 'mine' ? C.mineOf(s).list.map(C.mineAsk) : []).forEach((l) => add(g.code, l.key, l.gn, 'phrase', l.es));
+      });
       Object.keys(C.GAME_END).forEach((k) => {
         if (!['L1', 'L2', 'BI'].some((t) => C.gamesFor(s, t).indexOf(k) >= 0)) return;
         [C.GAME_END[k].first, C.GAME_END[k]].filter(Boolean).forEach((end) => add(g.code, 'w:' + C.fold(end.gn), end.gn, 'phrase', end.es));

@@ -725,7 +725,7 @@ on: true, title: 'Ya jugó todo ' + meta.label, lists,
 line: [
 onward ? 'En el camino, el botón lleva al cielo de los grados, y de ahí a ' + C.meta(up).label + '.' : up && C.gradeReady && !C.gradeReady(up) ? C.meta(up).label + ' todavía no tiene noches.' : '',
 asks ? 'Su camino le vuelve a preguntar las palabras, de a ' + (['', 'una', 'dos', 'tres', 'cuatro', 'cinco'][asks] || asks) + '.' : '',
-(C.unit(g, last.n) || {}).home || ''
+(C.unit(g, Number(last.n)) || {}).home || ''
 ].filter(Boolean).join(' '),
 link: 'Las palabras de la unidad ' + last.n + ', para leer juntos',
 go: (e) => { if (act) { e.preventDefault(); this.leave('over', () => act.words(Number(last.n))); } }

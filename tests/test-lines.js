@@ -193,9 +193,9 @@ nights.filter(({ s }) => s.data.letters && s.data.letters !== 'first').forEach((
 
 /* ---------- the Spanish of what is said ----------
    Each word, line, answer and card of the nights has the Spanish that the listening page (voces/clips.json) gives its
-   clip, where whoever listens reads it beside the voice. Capitals, marks and what stands before a noun («el ñandú»,
-   «en el campo») make no difference. These say it otherwise on purpose: what is said, its Spanish in the lessons and
-   there, and why */
+   clip, where whoever listens reads it beside the voice. Capitals, marks, what stands before a noun («el ñandú», «en el
+   campo») and the movement that a poem's line is said with, in brackets before its comma, make no difference. These
+   say it otherwise on purpose: what is said, its Spanish in the lessons and there, and why */
 const OTHERWISE = [
   ["Mba'éichapa?", '¿Cómo estás?', '¡Hola! ¿Cómo estás?', 'it greets and it asks: here it is the question'],
   ['Che réra…', 'Me llamo…', 'Me llamo… (decí tu nombre)', 'what the child does then is told once, with its line'],
@@ -210,7 +210,13 @@ const OTHERWISE = [
   ["Ikane'õgui.", 'Porque están cansadas.', 'Porque está cansado.', 'the stars again'],
   ["Vare'águi.", 'Porque tienen hambre.', 'Porque tiene hambre.', 'the stars again'],
   ["ovy'a", 'está contenta', 'está contento', 'of the Moon'],
-  ['ipochy', 'está enojada', 'está enojado', 'of the Moon']
+  ['ipochy', 'está enojada', 'está enojado', 'of the Moon'],
+  ['Ipepo', 'tiene alas', 'su ala', 'a clue names a part alone, and says so that somebody has it'],
+  ['Ipepo.', 'Tiene alas.', 'su ala', 'a clue again'],
+  ['Huguái.', 'Tiene cola.', 'su cola', 'a clue again'],
+  ['Tuicha.', 'Es grande.', 'grande', 'a clue is said of somebody, and Guarani needs no «es»'],
+  ['Michĩ.', 'Es chico.', 'chico', 'a clue again'],
+  ['Mávapa?', '¿Quién es?', '¿Quién?', 'the game asks who is meant, and Guarani needs no «es»']
 ];
 {
   const PAGE = 'voces/clips.json', there = {}, met = new Set();
@@ -219,7 +225,7 @@ const OTHERWISE = [
   clips.forEach((c) => {
     if (c.status !== 'alt') there[c.key] = String(c.es).split(' · ')[0]; /* (a note on the clip comes after the dot) */
   });
-  const bare = (es) => es.toLowerCase().replace(/[.!?¡¿]/g, '').replace(/^(en |al? )?((el|la|los|las|un|una) )?/, '');
+  const bare = (es) => es.replace(/ \([^()]*\)(?=[,;.]$)/, '').toLowerCase().replace(/[.,;!?¡¿]/g, '').replace(/^(en |al? )?((el|la|los|las|un|una) )?/, '');
   /* what the nights say otherwise than the page, OTHERWISE apart */
   const others = () => {
     const found = [];

@@ -46,10 +46,15 @@
   var PUSO = /[’‘ʼ´`ʹʻ]/g;
   C.norm = function (s) { var t = String(s == null ? '' : s); if (t.normalize) t = t.normalize('NFC'); return t.replace(PUSO, "'"); };
   C.fold = function (s) { return C.norm(s).toLowerCase().replace(/\s+/g, ' ').replace(/^[\s¿¡"«]+|[\s.,;:!?"»]+$/g, ''); };
+  /* (one divider for all the words: to make it takes much longer than to divide) */
+  var DIVIDER = null;
   C.chars = function (s) {
     var t = C.norm(s);
     if (typeof Intl !== 'undefined' && Intl.Segmenter) {
-      try { return Array.from(new Intl.Segmenter('gn', { granularity: 'grapheme' }).segment(t), function (x) { return x.segment; }); } catch (e) {}
+      try {
+        DIVIDER = DIVIDER || new Intl.Segmenter('gn', { granularity: 'grapheme' });
+        return Array.from(DIVIDER.segment(t), function (x) { return x.segment; });
+      } catch (e) {}
     }
     return t.match(/[\s\S][̀-ͯ]*/g) || [];
   };
@@ -384,6 +389,13 @@
     var at = function (w) { return lately[C.fold(w.gn)] || 0; };
     var due = function (w) { return (over || w.ago >= C.RECALL.after) && !asked[C.fold(w.gn)]; };
     var rest = longAgo(pool, state, g), out = [], shown = {};
+    /* (a grade played through has no later night to bring its last words back: of those that never came back, the latest
+       night's first) */
+    if (over) {
+      var never = rest.filter(function (w) { return !asked[C.fold(w.gn)]; });
+      rest = never.map(function (w, i) { return { w: w, i: i }; }).sort(function (a, b) { return a.w.ago - b.w.ago || a.i - b.i; }).map(function (x) { return x.w; })
+        .concat(rest.filter(function (w) { return never.indexOf(w) < 0; }));
+    }
     var take = function (list, most) {
       list.forEach(function (w) { if (out.length < most && out.indexOf(w) < 0 && !shown[w.picKey]) { shown[w.picKey] = 1; out.push(w); } });
     };
@@ -481,7 +493,16 @@
        the bird is awake. why, another: somebody does something (the mouse hides), and the child says why: tired, hungry
        or afraid (the MEC's «relaciones de causa y efecto») */
     why: { gn: "Mba'érepa?", es: '¿Por qué?', screen: 'Why', skill: 'ahendu', pic: 'g:why' },
-    stars: { gn: 'Ñandu Guasu', es: 'El ñandú de estrellas', screen: 'Stars', skill: 'ahendu', pic: 'g:stars' }
+    stars: { gn: 'Ñandu Guasu', es: 'El ñandú de estrellas', screen: 'Stars', skill: 'ahendu', pic: 'g:stars' },
+    /* 3.º grado's descriptions, riddles and poems (unit 6, «Ñe'ẽpoty ha maravichu»; the MEC's «descripciones»,
+       «adivinanzas» and «poesías», understood and made; docs/g3-unit6-check.json). Four boards of their own. who: what
+       is said of one of six animals («Oveve.») puts out the lights of those it cannot be, until one is left. riddle:
+       riddles as they are told, clue after clue, solved among six pictures. mine: the child hides an animal and gives
+       the clues, and Mborevi'i guesses. verse: a poem of the child's own, its lines chosen among some */
+    who: { gn: 'Mávapa?', es: '¿Quién es?', screen: 'Who', skill: 'ahendu', pic: 'g:who' },
+    riddle: { gn: 'Maravichu', es: 'Adivinanzas', screen: 'Riddle', skill: 'ahendu', pic: 'g:riddle' },
+    mine: { gn: 'Ejapo peteĩ maravichu', es: 'Hacé una adivinanza', screen: 'Mine', skill: "añe'ẽ", pic: 'g:mine' },
+    verse: { gn: "Ejapo peteĩ ñe'ẽpoty", es: 'Hacé una poesía', screen: 'Verse', skill: "añe'ẽ", pic: 'g:verse' }
   };
   /* the four abilities of the MEC programs, said the way a child says them */
   C.SKILLS = {
@@ -505,7 +526,8 @@
     day: { gn: 'Tandepyhare porãite!', es: '¡Que tengas buenas noches!' },
     stars: { gn: 'Irundy mbyja ojoko iñakã!', es: '¡Cuatro estrellas le sostienen la cabeza!',
       first: { gn: "Hoy'use! Hoy'upase opaite y!", es: '¡Tiene sed! ¡Quiere tomarse toda el agua!' } },
-    why: { gn: "Che avei chekane'õma!", es: '¡Yo también ya estoy cansado!' }
+    why: { gn: "Che avei chekane'õma!", es: '¡Yo también ya estoy cansado!' },
+    who: { gn: 'Ipepo ha ndovevéi.', es: 'El ñandú tiene alas y no vuela… ¿Y el del cielo?' }
   };
   /* a game's name on a night: the one the night has for it (names: the map of the legends asks why and how somebody
      feels, not where nor when), else its own. The place game, on the night that is all orders («Epu'ã, eguapy»), is
@@ -1043,6 +1065,8 @@
       else if (g === 'make' && !makeOf(s)) list[i] = 'say';
       else if ((g === 'use' && usesOf(s, oral).length < 3) || (g === 'house' && turnsOf(s, oral).length < 2)) list[i] = heard >= 2 ? 'pick' : oral ? 'pairs' : 'read';
       else if ((g === 'jars' && jarsPlan(s, '').asks.length < 4) || (g === 'day' && dayPlan(s, '').asks.length < 4) || (g === 'stars' && starsPlan(s, '').wake < 5) || (g === 'why' && whysPlan(s, '').asks.length < 4)) list[i] = heard >= 2 ? 'pick' : oral ? 'pairs' : 'read';
+      else if ((g === 'who' && whoPlan(s, '').asks.length < C.WHO) || (g === 'riddle' && riddlesOf(s).length < C.RIDDLES)) list[i] = heard >= 2 ? 'pick' : oral ? 'pairs' : 'read';
+      else if ((g === 'mine' && !mineOf(s)) || (g === 'verse' && !verseOf(s))) list[i] = 'say';
       else if (g === 'steps' && stepsOf(s).length < 3) list[i] = 'pairs';
       else if (g === 'sentence' && sentencesOf(s).length < 2) list[i] = buildable >= 2 ? 'build' : 'pairs';
     }
@@ -1064,7 +1088,7 @@
      telling, and lacks those that came since (SINCE); with no App at all (a board on its own, the canvas's frames, the
      tests) every screen is there. The night's game stays the same: its star is kept under its own name (finish), and it
      is there to play again once the new App has come. */
-  var SINCE = ['House', 'Map', 'Make', 'Jars', 'Day', 'Stars', 'Why'];
+  var SINCE = ['House', 'Map', 'Make', 'Jars', 'Day', 'Stars', 'Why', 'Who', 'Riddle', 'Mine', 'Verse'];
   C.screenOf = function (g, s) {
     var to = (GAMES[g] || {}).screen || 'Tonight';
     if (C.screens ? C.screens.indexOf(to) >= 0 : SINCE.indexOf(to) < 0 || !window.__tpSite) return to;
@@ -1553,12 +1577,266 @@
     return { words: words, asks: order };
   }
   C.whysPlan = whysPlan;
+
+  /* ---------- who is it, riddles, and a poem of the child's own (3.º grado unit 6) ----------
+     The game «Mávapa?» (data.who): six animals at the lit windows of a house, and one of them is meant. What is said of
+     it («Oveve.») puts out the lights of those of whom it is not true, until one is left.
+     - list: the animals (words); first: the three of the first evening with their sentences ({ who, says });
+     - says: the sentences, { gn, es, pair, pic, not, bare, own, word, yes, no, or }: pair, the same for those that speak
+       of one matter (it flies, it does not fly; two feet, four, none); pic, the part or the deed it speaks of, crossed
+       out where the sentence says no (not); word, the word of the lessons a miss brings back; yes and no, the animals of
+       whom it is true, and of whom it is not. Of one in neither list people may disagree (has the rhea a tail?): such a
+       sentence is never said while that one's light is on. or: the pair that answers for an animal of whom no sentence of
+       this one is true (a snake has no short legs: it has none). bare: a part named alone, which by itself is «its wing»
+       and only beside another sentence «it has wings»: never the first to be said. own: of words that come a night
+       later: only the child's own riddle uses it (C.mineOf).
+     C.whoOf gives it with its clips and pictures, the animals by their names folded; null for a night with none. */
+  function whoOf(s) {
+    var n = s && (s.data || s), d = n && n.who;
+    if (!d || !(d.list || []).length) return null;
+    return { list: d.list.map(shown), first: d.first || [],
+      says: d.says.map(function (x) {
+        return Object.assign(said(x), { pair: x.pair, or: x.or || '', word: x.word || '', not: !!x.not, bare: !!x.bare, own: !!x.own, pic: C.pic(x.pic), yes: x.yes.map(C.fold), no: x.no.map(C.fold) });
+      }) };
+  }
+  C.whoOf = whoOf;
+  /* What these games say that is no line of a lesson, by game and by what it is for, each with its clip's key (w:…, in
+     the voice of the grade that plays them). who: the question, and what Mborevi'i says as he puts out a light; riddle:
+     how every riddle begins, the key that asks for its next clue, a guess that may still be right, and the key of who
+     gives up; mine: how the child's riddle begins, Mborevi'i who gives up, and who was hidden, coming out */
+  C.LINES = {
+    who: { ask: said({ gn: 'Mávapa?', es: '¿Quién es?' }), out: said({ gn: 'Embogue tesape', es: 'Apagá la luz' }) },
+    riddle: { open: said({ gn: "Maravichu, maravichu, mba'émotepa?", es: 'Adivina, adivinador, ¿qué será?' }), more: said({ gn: 'Ha upéi?', es: 'Otra pista' }),
+      may: said({ gn: 'Jahecháta!', es: '¡Ya vamos a ver!' }), lost: said({ gn: 'Ndaikuaái.', es: 'No sé.' }) },
+    mine: { open: said({ gn: "Maravichu, maravichu, mba'émotepa?", es: 'Adivina, adivinador, ¿qué será?' }), lost: said({ gn: 'Ndaikuaái.', es: 'No sé.' }), here: said({ gn: "Ko'ápe aime!", es: '¡Acá estoy!' }) }
+  };
+  function isIn(list, x) { return list.indexOf(x) >= 0; }
+  /* what is true of an animal in the matter a sentence speaks of: the sentence itself, or its contrary; null where
+     people may disagree */
+  C.whoSays = function (w, name, x) {
+    var of = function (pair) { return w.says.filter(function (y) { return y.pair === pair && isIn(y.yes, name); })[0]; };
+    return isIn(x.yes, name) ? x : of(x.pair) || (x.or && of(x.or)) || null;
+  };
+  /* every way to tell an animal from the other five in two or three sentences: each true of it, each certain of all
+     whose lights are still on, and each puts out one light at least: [[{ say, lit, out }, …], …] */
+  function whoChains(w, name) {
+    var out = [];
+    (function go(lit, chain) {
+      if (lit.length === 1) { out.push(chain); return; }
+      if (chain.length > 2) return;
+      w.says.forEach(function (x) {
+        if (!isIn(x.yes, name) || x.own || (x.bare && !chain.length) || chain.some(function (c) { return c.say.pair === x.pair; })) return;
+        if (!lit.every(function (a) { return isIn(x.yes, a) || isIn(x.no, a); })) return;
+        var gone = lit.filter(function (a) { return isIn(x.no, a); });
+        if (gone.length) go(lit.filter(function (a) { return !isIn(gone, a); }), chain.concat([{ say: x, lit: lit, out: gone }]));
+      });
+    })(w.list.map(function (a) { return C.fold(a.gn); }), []);
+    return out;
+  }
+  C.whoChains = whoChains;
+  /* A play: three animals, each with one of its ways by lot; on the first evening those of the lesson, whose sentences
+     are the night's cards. Later some secret begins with a yes and some with a no, and one at most takes three sentences
+     (the lot is drawn again until it is so). The windows are dealt anew each time. { who (C.whoOf), cards, asks: [{ who,
+     clues }] } */
+  C.WHO = 3;
+  function whoPlan(s, seed, first) {
+    var w = whoOf(s), by = {}, asks = [];
+    if (!w) return { who: null, cards: [], asks: [] };
+    w.list.forEach(function (a) { by[C.fold(a.gn)] = a; });
+    var led = first ? w.first : [], names = led.length ? led.map(function (x) { return C.fold(x.who); }) : [];
+    for (var lot = 0; lot < 20; lot++) {
+      var of = String(seed) + (lot || ''), them = led.length ? names : C.shuffle(Object.keys(by), of + 'who').slice(0, C.WHO);
+      asks = them.map(function (name, i) {
+        var all = whoChains(w, name), says = led[i] ? led[i].says.map(C.fold).join('|') : '';
+        var own = says && all.filter(function (c) { return c.map(function (x) { return C.fold(x.say.gn); }).join('|') === says; })[0];
+        return { who: by[name], clues: own || C.shuffle(all, of + 'way' + i)[0] || [] };
+      }).filter(function (a) { return a.clues.length; });
+      var no = asks.filter(function (a) { return a.clues[0].say.not; }).length;
+      if (led.length || (no > 0 && no < asks.length && asks.filter(function (a) { return a.clues.length > 2; }).length < 2)) break;
+    }
+    return { who: w, cards: C.shuffle(w.list, String(seed) + 'windows'), asks: asks };
+  }
+  C.whoPlan = whoPlan;
+
+  /* The game «Maravichu» (data.riddles, data.things): riddles as they are told, one clue after another, and six pictures.
+     - riddles: { word, lines, beside, home }: the answer; the riddle's clues, { gn, es, say } (say: what the voice says
+       where that is more than the line written, a word too short to be said by itself); the pictures that may stand
+       beside the answer, each with the clue from which it can no longer be meant (1 to 3): those of other riddles of
+       the night, and things (data.things: words met before that are no riddle's answer). They stand in the order of the
+       first evening where Guarani is a second language; home: its place where it is spoken at home (1 to 5);
+     - alive: which of them all are animals (an animal alone among things would be found without listening: guessed);
+     - riddleAsks: what the big star asks of them ({ gn, es, right, foils }: a riddle, or a clue, in one breath).
+     What a riddle says and what it means are drawn by the board (tools/art/riddles.js), by the answer's name.
+     C.riddlesOf gives them with clips and pictures. */
+  function riddlesOf(s) {
+    var n = s && (s.data || s);
+    return ((n && n.riddles) || []).map(function (x) {
+      return { name: C.fold(x.word.gn), word: shown(x.word), beside: x.beside, home: x.home || 0,
+        lines: x.lines.map(function (l) { return l.say ? Object.assign(said(l), { key: 'w:' + C.fold(l.say) }) : said(l); }) };
+    });
+  }
+  C.riddlesOf = riddlesOf;
+  /* How well a child does who hears nothing and touches by a habit: a picture seen before in this play that was not right
+     yet; the one seen most; one never seen; one that is the answer of some riddle; an animal (alive: their names). At
+     each place the answer is one of so many that the habit leaves: the best habit at its best place (after the first,
+     where nothing was seen yet), and the best one over the whole play, added */
+  function guessed(asks, alive) {
+    var seen = {}, was = {}, top = 0, over = [0, 0, 0, 0, 0];
+    asks.forEach(function (r, i) {
+      var left = r.cards.filter(function (c) { return !was[c.name]; });
+      var most = Math.max.apply(null, left.map(function (c) { return seen[c.name] || 0; }));
+      [left.filter(function (c) { return seen[c.name]; }), left.filter(function (c) { return (seen[c.name] || 0) === most; }),
+        left.filter(function (c) { return !seen[c.name]; }), left.filter(function (c) { return c.answer; }),
+        left.filter(function (c) { return isIn(alive, c.name); })].forEach(function (some, k) {
+        var of = some.length ? some : r.cards, p = of.some(function (c) { return !c.out; }) ? 1 / of.length : 0;
+        over[k] += p / asks.length;
+        if (i && p > top) top = p;
+      });
+      r.cards.forEach(function (c) { seen[c.name] = (seen[c.name] || 0) + 1; });
+      was[r.name] = 1;
+    });
+    return top + Math.max.apply(null, over);
+  }
+  /* A play: five riddles; on the first evening the lesson's five in their order, later by lot, two at least of those the
+     first evening did not ask. Six pictures each: the answer and five that may stand beside it, never one that was an
+     answer before in this play; one or two of them possible after the first clue, where the riddle has such, the others
+     of the riddles still to be asked first, and one or two things that are no answer. The whole play is dealt twenty
+     times, and that deal is kept in which no habit finds the answers (guessed). asks: { …riddle, cards: [{ …word, name,
+     answer, out }] }, out: the clue from which it is wrong (0: the answer) */
+  C.RIDDLES = 5;
+  function riddlePlan(s, seed, opts) {
+    var o = opts || {}, all = riddlesOf(s), n = s && (s.data || s), by = {}, best = null, least = 0;
+    all.forEach(function (r) { by[r.name] = Object.assign({ name: r.name, answer: true }, r.word); });
+    ((n && n.things) || []).forEach(function (w) { var k = C.fold(w.gn); if (!by[k]) by[k] = Object.assign({ name: k, answer: false }, shown(w)); });
+    var home = all.filter(function (r) { return r.home; }).sort(function (a, b) { return a.home - b.home; });
+    var led = (o.track === 'L1' && home.length >= C.RIDDLES ? home : all).slice(0, C.RIDDLES), picked = led;
+    if (!o.first) {
+      var other = C.shuffle(all.filter(function (r) { return led.indexOf(r) < 0; }), String(seed) + 'other').slice(0, 2);
+      picked = C.shuffle(other.concat(C.shuffle(all.filter(function (r) { return other.indexOf(r) < 0; }), String(seed) + 'riddles')).slice(0, C.RIDDLES), String(seed) + 'turn');
+    }
+    var deal = function (lot) {
+      var was = {};
+      return picked.map(function (r, i) {
+        var at = {}, of = String(seed) + lot, rnd = C.rng(of + 'cards' + i), out = [];
+        Object.keys(r.beside).forEach(function (x) { at[C.fold(x)] = r.beside[x]; });
+        var can = Object.keys(at).filter(function (k) { return by[k] && !was[k] && k !== r.name; });
+        var late = C.shuffle(can.filter(function (k) { return at[k] > 1; }), of + 'late' + i);
+        var soon = C.shuffle(can.filter(function (k) { return at[k] < 2; }), of + 'soon' + i);
+        var take = function (list) { var k = list.filter(function (x) { return !isIn(out, x); })[0]; if (k) out.push(k); return !!k; };
+        out = late.slice(0, rnd() < 0.6 ? 2 : 1);
+        var strange = rnd() < 0.5 ? 2 : 1, ours = function (k) { return by[k].answer; }, theirs = function (k) { return !by[k].answer; };
+        while (out.length < 5) {
+          var some = out.filter(theirs).length < strange;
+          if (!(some ? take(soon.filter(theirs)) || take(soon) : take(soon.filter(ours)) || take(soon)) && !take(late)) break;
+        }
+        was[r.name] = 1;
+        return Object.assign({}, r, { cards: C.shuffle([r.name].concat(out), of + 'deal' + i).map(function (k) { return Object.assign({}, by[k], { out: k === r.name ? 0 : at[k] }); }) });
+      });
+    };
+    for (var lot = 0; all.length && lot < 20; lot++) {
+      var asks = deal(lot), much = guessed(asks, ((n && n.alive) || []).map(C.fold));
+      if (!best || much < least) { best = asks; least = much; }
+    }
+    return { asks: best || [] };
+  }
+  C.riddlePlan = riddlePlan;
+
+  /* A riddle of the child's own («Ejapo peteĩ maravichu»): the child chooses who hides, one of the six of «Mávapa?», and
+     what is said of it, with the sentences of that game (C.mineOf: the night's, or those of the unit's night that has
+     them); Mborevi'i does not see who hides, and guesses. */
+  function mineOf(s) {
+    var own = whoOf(s);
+    if (own || !s || s.kind !== 'night') return own;
+    var u = C.unit(s.grade, s.unit), found = null;
+    ((u && u.nights) || []).forEach(function (x) { found = found || whoOf(x); });
+    return found;
+  }
+  C.mineOf = mineOf;
+  /* what Mborevi'i asks as he guesses: «Karumbe piko?», is it the tortoise? */
+  C.mineAsk = function (a) { return said({ gn: a.gn.charAt(0).toUpperCase() + a.gn.slice(1) + ' piko?', es: '¿Es ' + a.es + '?' }); };
+  /* whom the sentences said so far still fit, by name: none of them is false of it */
+  C.mineLeft = function (w, given) {
+    return w.list.map(function (a) { return C.fold(a.gn); }).filter(function (a) { return !given.some(function (x) { return isIn(x.no, a); }); });
+  };
+  /* The sentences to choose the next clue from: three of what has not been spoken of yet, two true and one false (one
+     true and one false where there is no more). None of them is in doubt for whoever may still be meant, and each can be
+     heard, as can what is true instead of the false one («Michĩ.» has no clip yet, so nobody small is spoken of by
+     size), but where none of them has a clip: there they are all written; the first true one puts somebody out,
+     wherever there is such a one. [{ say, ok }] */
+  function heard(w, x) {
+    var clip = function (y) { return C.voicedKey('w:' + C.fold(y.gn)); };
+    return clip(x) || !w.says.some(clip);
+  }
+  C.mineRows = function (w, name, given, seed) {
+    var left = C.mineLeft(w, given), of = function (pair, yes) { return w.says.filter(function (y) { return y.pair === pair && isIn(yes ? y.yes : y.no, name) && heard(w, y); })[0]; };
+    var sure = function (x) { return !!x && left.every(function (a) { return isIn(x.yes, a) || isIn(x.no, a); }); };
+    var tells = function (pair) { return left.filter(function (a) { return isIn(of(pair, true).no, a); }).length; };
+    var pairs = [];
+    w.says.forEach(function (x) {
+      if (!isIn(pairs, x.pair) && !given.some(function (y) { return y.pair === x.pair; }) && sure(of(x.pair, true))) pairs.push(x.pair);
+    });
+    pairs = C.shuffle(pairs, String(seed) + 'rows').sort(function (a, b) { return (tells(b) ? 1 : 0) - (tells(a) ? 1 : 0); });
+    var rows = pairs.slice(0, 1).map(function (p) { return of(p, true); });
+    /* the false one of another matter, where one is left, or of the same */
+    var lie = pairs.slice(1).filter(function (p) { return of(p, false); }).pop() || pairs.filter(function (p) { return of(p, false); })[0];
+    var other = pairs.slice(1).filter(function (p) { return p !== lie; })[0];
+    if (other) rows.push(of(other, true));
+    if (lie) rows.push(of(lie, false));
+    return C.shuffle(rows, String(seed) + 'order').map(function (x) { return { say: x, ok: isIn(x.yes, name) }; });
+  };
+  /* Whom Mborevi'i guesses, by name: one the clues still fit and whom he has not named, another than the one that hides
+     while there is such a one, since a riddle found at once would be no riddle; the right one when it alone is left. ''
+     with more than one left after his last clue (C.MINE), and one time in two after the one before it: he does not know,
+     and the child has won. (Two clues leave one animal alone in most riddles: were he to go on every time, a child would
+     hardly ever see him give up) */
+  C.MINE = 3;
+  C.mineGuess = function (w, name, given, named, seed) {
+    var left = C.mineLeft(w, given).filter(function (a) { return !isIn(named, a); });
+    if (left.length > 1 && (given.length >= C.MINE || (given.length === C.MINE - 1 && C.rng(String(seed) + 'lost')() < 0.5))) return '';
+    return C.shuffle(left.filter(function (a) { return a !== name || left.length < 2; }), String(seed) + 'guess')[0] || name;
+  };
+  /* the sentence that, said last, leaves the one that hides alone; null when it is alone already, or no one sentence
+     does (what it says of itself as it comes out, so that the riddle has one answer when it is told at home) */
+  C.mineLast = function (w, name, given) {
+    var left = C.mineLeft(w, given), best = null, most = 0;
+    if (left.length < 2) return null;
+    w.says.forEach(function (x) {
+      if (!isIn(x.yes, name) || !heard(w, x) || given.some(function (y) { return y.pair === x.pair; })) return;
+      if (!left.every(function (a) { return isIn(x.yes, a) || isIn(x.no, a); })) return;
+      var out = left.filter(function (a) { return isIn(x.no, a); }).length;
+      if (out > most) { most = out; best = x; }
+    });
+    return best;
+  };
+
+  /* A poem of the child's own (data.verse): who it is about, two lines chosen among three each, and the two that end it,
+     each a thing somebody does as somebody else does it («yvytúicha oñani», runs like the wind). who: words with the id
+     of the hero the board draws; a, b: { id, gn, es, pic, short }; end: { id, gn, es, pic } twice. C.verseOf gives it with
+     clips and pictures; C.madeVerse the four lines of a choice, the first with its capital and each with its stop */
+  function verseOf(s) {
+    var n = s && (s.data || s), v = n && n.verse;
+    if (!v) return null;
+    var line = function (x) { return Object.assign(said(x), { id: x.id, pic: C.pic(x.pic), short: x.short || '' }); };
+    return { ask: { who: said(v.ask.who), a: said(v.ask.a), b: said(v.ask.b) }, who: v.who.map(function (x) { return Object.assign(shown(x), { id: x.id }); }), a: v.a.map(line), b: v.b.map(line), end: v.end.map(line) };
+  }
+  C.verseOf = verseOf;
+  C.madeVerse = function (v, pick) {
+    var of = function (k) { return v[k].filter(function (x) { return x.id === pick[k]; })[0]; };
+    var a = of('a'), b = of('b');
+    if (!a || !b || !of('who')) return [];
+    var up = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
+    return [Object.assign({}, a, { gn: up(a.gn) + ',', es: up(a.es) + ',' }), Object.assign({}, b, { gn: b.gn + ';', es: b.es + ';' }),
+      Object.assign({}, v.end[0], { gn: v.end[0].gn + ',', es: v.end[0].es + ',' }), Object.assign({}, v.end[1], { gn: v.end[1].gn + '.', es: v.end[1].es + '.' })];
+  };
+
   /* what the big star asks after a line (C.asksOf): what a task needs, what comes next, when it is done, or why */
   C.ASK_UI = {
     need: { gn: "Mba'épa reikotevẽ?", es: '¿Qué necesitás?' },
     next: { gn: 'Ha upéi?', es: '¿Y después?' },
     when: { gn: "Araka'épa?", es: '¿Cuándo?' },
-    why: { gn: "Mba'érepa?", es: '¿Por qué?' }
+    why: { gn: "Mba'érepa?", es: '¿Por qué?' },
+    who: { gn: 'Mávapa?', es: '¿Quién es?' },
+    thing: { gn: "Mba'épa?", es: '¿Qué es?' }
   };
   /* the parts of a day as the answers of that question, each with its picture */
   var HOURS = [{ gn: 'pyhareve', es: 'a la mañana', pic: 'ára-pyhareve' }, { gn: "ka'aru", es: 'a la tarde', pic: "ára-ka'aru" },
@@ -1603,6 +1881,16 @@
       return { text: false, lines: day, asks: day.map(function (x, i) {
         var h = HOURS.map(shown);
         return { line: i, gn: C.ASK_UI.when.gn, es: C.ASK_UI.when.es, right: h[DAY.indexOf(x.when)], foils: h.filter(function (o, k) { return k !== DAY.indexOf(x.when); }) };
+      }) };
+    }
+    /* who it is, of one of the six animals of «Mávapa?»; what it is, of a riddle or a clue in one breath: the pictures by
+       the names they have in the game */
+    var of = whoOf(s), who = of && n.who.asks || [], what = n.riddleAsks || [], named = {};
+    if (who.length || what.length) {
+      ((of && of.list) || []).concat(riddlesOf(s).map(function (r) { return r.word; }), (n.things || []).map(shown)).forEach(function (w) { named[C.fold(w.gn)] = w; });
+      return { text: false, lines: who.concat(what), asks: who.concat(what).map(function (x, i) {
+        var ask = i < who.length ? C.ASK_UI.who : C.ASK_UI.thing;
+        return { line: i, gn: ask.gn, es: ask.es, right: named[C.fold(x.right)], foils: x.foils.map(function (gn) { return named[C.fold(gn)]; }) };
       }) };
     }
     var tale = taleOf(s), pages = tale && tale.asks.length ? tale.pages : [], why = whysOf(s);
@@ -1997,7 +2285,7 @@
     var from = asksOf(night);
     if (!from) return null;
     var asks = line != null ? from.asks.filter(function (a) { return a.line === line; }).slice(0, 1)
-      : from.text ? from.asks.slice(0, 1) : C.shuffle(from.asks, String(seed) + 'k');
+      : C.shuffle(from.asks, String(seed) + 'k');
     if (from.two && line == null) {
       var why = C.rng(String(seed) + 'two')() < 0.5, like = function (is) { return asks.filter(function (a) { return !!a.why === is; }); };
       asks = like(why).concat(like(!why));
@@ -2386,7 +2674,8 @@
   C.UP = { Grade: 'Welcome', Home: 'Grade', Ready: 'Home', Tonight: 'Main', Sky: 'Main', Grownups: 'Main', Words: 'Grownups',
     Check: 'Main', Shine: 'Main', Meet: 'Tonight', Pick: 'Tonight', Pairs: 'Tonight', Build: 'Tonight', Say: 'Tonight',
     Letters: 'Tonight', Story: 'Tonight', Order: 'Tonight', YesNo: 'Tonight', Catch: 'Tonight', House: 'Tonight', Jars: 'Tonight',
-    Day: 'Tonight', Stars: 'Tonight', Why: 'Tonight', Map: 'Tonight', Make: 'Tonight' };
+    Day: 'Tonight', Stars: 'Tonight', Why: 'Tonight', Who: 'Tonight', Riddle: 'Tonight', Mine: 'Tonight', Verse: 'Tonight',
+    Map: 'Tonight', Make: 'Tonight' };
   /* Does the path show a unit reopened to play again (or one a grown-up opened, once all of it is done)? Back puts it
      down. A unit a grown-up opened that is not all done is the path itself, today and the next time the app opens: Back
      leaves there, as on any path, and only its card's «Volver al camino» puts it away (a child who leaves the app with
@@ -3217,6 +3506,11 @@
             if (!to) bare = true; else if (to !== key) w.pic = to;
           });
           (n.say || []).forEach(function (p) { if (p.pic) p.pic = had(p.pic); });
+          /* (what else a game cannot do without: the animals, the answers and the things beside them, a poem's choices) */
+          var v = n.verse || {};
+          [].concat((n.who || {}).list || [], (n.riddles || []).map(function (r) { return r.word; }), n.things || [], v.who || [], v.a || [], v.b || [], v.end || []).forEach(function (w) {
+            if (!had(w.pic || w.gn)) bare = true;
+          });
         });
         if (bare) u.nights = u.nights.map(function () { return {}; });
       });

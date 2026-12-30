@@ -1366,7 +1366,9 @@ const LAYOUT = {
   // jetapa: open scissors, the blades up, a screw where they cross
   const pv = [50, 54];
   const half = (s) => turn(`M${50 - 6 * s} 58L${50 - 6 * s} 20C${50 - 5 * s} 10 ${50 + 1 * s} 6 ${50 + 4 * s} 4L${50 + 5 * s} 58L${50 + 9 * s} 72L${50 + 1 * s} 72Z`, pv[0], pv[1], -17 * s);
-  const rings = C(29, 81, 14) + C(29, 81, 7.5) + C(71, 81, 14) + C(71, 81, 7.5);
+  /* (open rings: the hole goes round the other way) */
+  const hole = (x, y, r) => `M${n(x - r)} ${n(y)}a${n(r)} ${n(r)} 0 1 1 ${n(2 * r)} 0a${n(r)} ${n(r)} 0 1 1 ${n(-2 * r)} 0Z`;
+  const rings = C(28, 81, 15) + hole(28, 81, 8) + C(72, 81, 15) + hole(72, 81, 8);
   pic('jetapa', [['#FF5C8A', rings], ['#C9CDE0', half(-1)], ['#E4E7F4', half(1)]], { ink: C(50, 53, 3) });
 }
 {
@@ -1636,12 +1638,13 @@ const LAYOUT = {
   const head = C(56, 24, 14.5);
   const hair = 'M42 24C40 12 49 6 57 8C63 4 72 11 71 23C68 17 62 15 57 17C52 15 45 17 42 24Z';
   const shirt = 'M46 38L62 38C66 40 68 44 67 48L62 65L41 65L43 48C43 43 43 40 46 38Z';
-  const shorts = 'M41 62L62 62L74 72L68 80L53 72L38 82L31 75Z';
-  const legs = 'M74 70L80 73L78 90L88 90C90 93 88 95 86 95L72 95L73 78L67 80ZM31 74L38 82L22 88L14 97C11 98 9 95 10 93L17 82Z';
-  const arms = 'M62 42L68 40L76 52L87 46C90 45 92 49 90 51L76 60C73 61 72 60 71 58ZM45 41L50 46L36 54L30 65C28 68 24 66 25 63L31 50Z';
-  const f = face(60, 26, 0.6);
-  pic('oñani', [['#E0A47A', legs + arms], ['#3FA7F5', shorts], ['#FFD34E', shirt], ['#E0A47A', head], ['#3B2A4A', hair]], {
-    ink: f.ink, white: f.white, pink: f.pink, line: 'M57.4 30.4q3.4 3.4 6.8 0M4 40H20M2 54H16M8 26H26',
+  const shorts = 'M41.5 61H62L74.5 65.2L70.4 78.4L53.5 73L42.4 81.9L32.2 71.6Z';
+  const legs = 'M61.3 63.9L81.8 70.4A4.3 4.3 0 0 1 84.7 75.3L81.7 90.8A4.3 4.3 0 0 1 73.3 89.2L75.6 77.4L58.7 72.1ZM48.9 71.2L35.9 83.2A4.3 4.3 0 0 1 33.8 84.2L15.8 87.7A4.3 4.3 0 0 1 14.2 79.3L31 76L43.1 64.8Z';
+  const arms = 'M65.5 42.3L74.2 50.2L81.7 44.6A5.8 5.8 0 1 1 86.6 50.2L76.2 58A3.7 3.7 0 0 1 71.5 57.7L60.5 47.7ZM48.7 48.3L34.5 55.4L29.5 62.2A5.8 5.8 0 1 1 23.1 58.3L29 50.3A3.7 3.7 0 0 1 30.3 49.2L45.3 41.7Z';
+  const shoes = 'M77.5 86.9C80 86.9 81.5 88 82 88.5H90A4 4 0 0 1 90 96.5H77.5C74.5 96.5 72.9 94.2 72.9 91.5C72.9 88.9 75 86.9 77.5 86.9ZM17.3 84.6L11.6 94.8A4 4 0 0 1 4.4 91.2L8.6 82.2A4.6 4.6 0 1 1 17.3 84.6Z';
+  const f = kidFace(56, 24, 14.5, { dx: 3, dy: 1.8 });
+  pic('oñani', [['#E0A47A', legs + arms], ['#E8463F', shoes], ['#3FA7F5', shorts], ['#FFD34E', shirt], ['#E0A47A', head], ['#3B2A4A', hair]], {
+    ink: f.ink + laugh(59.5, 30.4, 3.8, 4.6), pink: f.pink, line: 'M4 40H20M2 54H16M8 26H26',
   });
 }
 {
@@ -2898,6 +2901,212 @@ lessonScenes().forEach((sc) => SCENE_RELS[sc.ref].forEach((rel) => drawScene(sc.
   }
 }
 
+/* ---------- poems, riddles and how somebody is (3.º grado, unit 6): what the riddles tell of, the moon awake, the legs
+   that are long and those that are short, and the signs of the unit's games ---------- */
+{
+  /* pandórga: a kite of four papers that leans on the wind, and its tail, a wave that dies away */
+  const a = (-55 * Math.PI) / 180, u = [Math.cos(a), Math.sin(a)], v = [-u[1], u[0]];
+  const at = (x, y) => [59 + x * v[0] + y * u[0], 35 + x * v[1] + y * u[1]];
+  const top = at(0, 34), left = at(-28, 7), right = at(28, 7), low = at(0, -34), mid = at(0, 7), q = [low, [36, 76], [30, 78], [7, 92]];
+  const on = (t) => [0, 1].map((i) => (1 - t) ** 3 * q[0][i] + 3 * (1 - t) ** 2 * t * q[1][i] + 3 * (1 - t) * t * t * q[2][i] + t ** 3 * q[3][i]);
+  const tail = 'M' + Array.from({ length: 41 }, (_, k) => {
+    const t = k / 40, m = on(t), g = on(Math.min(1, t + 0.01)), h = on(Math.max(0, t - 0.01)), dx = g[0] - h[0], dy = g[1] - h[1], l = Math.hypot(dx, dy);
+    const s = Math.sin(t * Math.PI * 3) * 5 * Math.min(1, t * 4);
+    return n(m[0] - (dy / l) * s) + ' ' + n(m[1] + (dx / l) * s);
+  }).join('L');
+  pic('pandórga', [['#FF8FC0', inked(tail, 5)], ['#FF5C5C', P([top, mid, left])], ['#FFD34E', P([top, right, mid])], ['#5AB8FF', P([mid, right, low])], ['#7CC765', P([left, mid, low])]]);
+}
+{
+  /* lembu, the beetle, from above: the hard wings that meet, the head with its horns, six legs */
+  const legs = inked('M34 46L16 36L11 26', 5.4) + inked('M66 46L84 36L89 26', 5.4) + inked('M31 60L12 61L5 70', 5.4) + inked('M69 60L88 61L95 70', 5.4) + inked('M36 76L22 85L20 95', 5.4) + inked('M64 76L78 85L80 95', 5.4);
+  pic('lembu', [['#3A2A5C', legs], ['#7A5AA8', 'M50 10C60 10 66 17 66 25C61 30 56 32 50 32C44 32 39 30 34 25C34 17 40 10 50 10Z'],
+    ['#5B4390', 'M50 38C70 38 78 52 77 66C76 82 65 93 50 93C35 93 24 82 23 66C22 52 30 38 50 38Z'], ['#7A5AA8', 'M50 26C64 26 73 33 74 44C67 49 59 51 50 51C41 51 33 49 26 44C27 33 36 26 50 26Z']],
+    { line: 'M50 52V92M41 11C38 5 33 4 29 7M59 11C62 5 67 4 71 7', white: C(43, 20.6, 4.2) + C(57, 20.6, 4.2) + 'M31 62C32 56 35 53 40 52C36 57 34.6 63 34.6 70C32 69 30.6 66 31 62Z', ink: C(43, 21, 2.5) + C(57, 21, 2.5), lineW: 3 });
+}
+/* the moon awake (the word's own is asleep, and a riddle says that she gets up at night) */
+pic('jasy-opay', [['#FFE7A3', 'M62 14C40 16 26 34 28 56C30 76 48 90 68 88C56 82 48 68 48 52C48 36 54 22 62 14Z']],
+  { ink: C(38.2, 50, 3.8), white: C(39.5, 48.4, 1.4), pink: E(33.8, 59.4, 3.6, 2.3), line: 'M37.4 62.6q3.8 4 7.6 .8', lineW: 2.8 });
+{
+  /* hetyma puku, hetyma mbyky, its legs are long, are short: a heron and a sausage dog, pale, their legs in colour and
+     beside them an arrow as long as they are (none of the six of «who is it?»: these are its signs too) */
+  const PALE = '#F6F3FF', NAMED = '#E4620A';
+  const span = (x, a, b) => ['#FFD34E', `M${x} ${a}l8.4 9.8h-5.4V${n(b - 9.8)}h5.4L${x} ${b}l-8.4 -9.8h5.4V${n(a + 9.8)}h-5.4Z`];
+  /* (a leg of the heron's, with its knee and three toes; one of the dog's, with its paw; one on its far side) */
+  const long = (x) => `M${n(x - 3.4)} 42h6.8v20.5q2.4 3.5 0 7v12.6l6.5 7.3a3.1 3.1 0 0 1 -4.6 4.2l-2.2 -2.5v2.4a3.1 3.1 0 0 1 -6.2 0v-2.4l-2.2 2.5a3.1 3.1 0 0 1 -4.6 -4.2l6.5 -7.3v-12.6q-2.4 -3.5 0 -7Z`;
+  pic('hetyma puku', [[NAMED, long(25) + long(53)], [PALE, 'M4 41C14 28 28 19.5 42 19.5C48 19.5 53 20.5 56 22.5C52.5 17 53.5 9.5 58 6.5C61.5 3.5 67 3.5 70 6.5L95.5 13L70.5 17.5C67.5 19 64.5 19.5 62.5 19C62.5 24 66.5 27 66.5 34C66.5 44 52 51 36 49.5C22 48.5 12 45.5 4 41Z'], span(86, 46, 97)],
+    { ink: C(65.5, 10.5, 2.2), line: 'M20 35q12 9 27 -3', lineW: 3 });
+  const short = (x) => `M${n(x - 5.7)} 60h11.4v18.2q3 1 3 3.9q0 3.5 -3.6 3.5h-9.8q-3.6 0 -3.6 -3.5q0 -2.9 2.6 -3.9Z`, far = (x) => `M${n(x - 4.2)} 60h8.4v17.6a3 3 0 0 1 -3 3h-2.4a3 3 0 0 1 -3 -3Z`;
+  pic('hetyma mbyky', [['#BC4A08', far(33.6) + far(48.8)], [NAMED, short(16.8) + short(66)],
+    [PALE, 'M14.5 41.2C11 37 8.6 31.5 8.2 26A3.2 3.2 0 0 0 1.8 26.2C2 33 4.6 40 9.8 45.6C6.6 56 10 69 22 69H61C66 69 70 66.8 72.6 63.2C77.6 56.8 81 49 83 41.8L90.5 42.4C95.5 42.6 97.6 38.5 96.9 35.5C96 31 91 30.5 85.5 29.8C85 22 79.5 16.6 73 16.6C65.5 16.6 60.6 22 60.6 29C59.5 33.5 56 37.5 51.5 39.5H22C19.5 39.5 17 40.2 14.5 41.2Z'],
+    ['#D9D0F0', 'M65 20C72 20 74 28 72 37C70 46 65 52 60 50C55 47 56 37 59 28.5C60 23 62 20 65 20Z'], span(89.6, 61, 87)],
+    { ink: C(80.5, 27.5, 2.6) + E(95, 32.5, 3.6, 3), line: 'M91 36.8q-3.5 2.6 -7 .4M26 63.4C28.4 57.6 25.8 52 19.8 50.8M15 85.4v-3M19 85.4v-3M64.2 85.4v-3M68.2 85.4v-3', lineW: 2.8 });
+}
+{
+  /* What a clue speaks of (3.º grado, unit 6: «Mávapa?» and the child's own riddle): a pale animal, and in colour only
+     the part that is meant, as on the cards ipepo, huguái and ipy. None of the game's six is here, for it would give
+     itself away. The lower right corner is for the red «no» (the legs, long or short, are above) */
+  const PALE = '#F6F3FF', NAMED = '#E4620A';
+  {
+    /* a wing, alone, for a bird with it would be one of the six: a row of long feathers, over it one of short ones, the
+       bend of the shoulder at the upper left. A row is its feathers' tips and the notches between them */
+    const row = (from, tips, notches, to) => from + tips.map((t, i) => {
+      const a = notches[i - 1], b = notches[i], up = a ? `C${n((a[0] + t[0]) / 2)} ${n(a[1] - 1)} ${n(t[0] - 5)} ${n(t[1] - 3)} ${t[0]} ${t[1]}` : '';
+      return up + (b ? `C${n(t[0] - 5)} ${n(t[1] + 8)} ${n(b[0] + 9)} ${n(b[1] - 1)} ${b[0]} ${b[1]}` : '');
+    }).join('') + to;
+    pic('clue:wing', [
+      ['#FA9040', row('M17 93C6 78 -1 46 9 24C16 8 34 4 52 4C68 4 84 6 97 10', [[97, 10], [96, 29], [89, 47], [78, 62], [64, 75], [47, 85]], [[81, 24], [77, 41], [68, 56], [56, 69], [41, 79]], 'C38 90 28 96 17 93Z')],
+      [NAMED, row('M9.7 79C3.6 62.6 1.5 40.5 9 24C16 8 34 4 52 4C59 5 64 9 68 15', [[68, 15], [66, 30], [58, 44], [48, 56], [35, 67]], [[52, 25], [49, 38], [40, 50], [29, 60]], 'C29 75 19 80 9.7 79Z')]],
+      { line: 'M81 24C75 25 70 25 65 23M77 41C71 41 66 39 62 37M68 56C62 55 57 52 54 49M56 69C50 67 46 64 43 61M41 79C37 77 34 75 31 73M52 25C44 26 38 24 33 20M49 38C42 38 36 35 31 31M40 50C34 49 29 45 25 41M29 60C25 58 21 55 18 51', lineW: 2.8 });
+  }
+  const cloud = (x, y, k) => `M${n(x)} ${n(y)}c${n(-9 * k)} 0 ${n(-9 * k)} ${n(-11 * k)} ${n(-k)} ${n(-11 * k)}c${n(k)} ${n(-9 * k)} ${n(15 * k)} ${n(-9 * k)} ${n(17 * k)} ${n(-k)}c${n(9 * k)} ${n(-k)} ${n(10 * k)} ${n(12 * k)} ${n(k)} ${n(12 * k)}Z`;
+  /* it flies: a bird from below over the clouds, and its wings beat */
+  pic('clue:fly', [['#FFFFFF', cloud(15, 95, 1.36) + cloud(66, 95.6, 1.24)], [NAMED, 'M50 3.2C54.8 7 55.8 12.8 55.8 18.6C69.2 11.8 84.6 14.7 95.1 28.2C80.7 27.2 68.2 30.1 58.6 37.8L56.7 48.3L63.4 61.8L50 54.1L36.6 61.8L43.3 48.3L41.4 37.8C31.8 30.1 19.3 27.2 4.9 28.2C15.4 14.7 30.8 11.8 44.2 18.6C44.2 12.8 45.2 7 50 3.2Z']],
+    { line: 'M10 38q0 7 5 11M90 38q0 7 -5 11M21.4 37.4q1 5 5 8M78.6 37.4q-1 5 -5 8', lineW: 3.4 });
+  /* four feet: a cow from the front, so that its four legs with their hooves stand side by side */
+  const leg = (x, y, w, foot, t) => `M${n(x - w / 2)} ${y}h${w}V${n(foot - t)}l1.8 ${t}h${n(-w - 3.6)}l1.8 ${-t}Z`;
+  pic('clue:four', [[NAMED, leg(38.4, 48, 12, 84, 8.6) + leg(61.6, 48, 12, 84, 8.6) + leg(17, 44, 16, 96, 11) + leg(83, 44, 16, 96, 11)],
+    [PALE, 'M7 42C7 22 24 5 50 5C76 5 93 22 93 42C93 52.6 90 58 83.4 58C77 58 73.6 54.4 72.4 50C63 54 37 54 27.6 50C26.4 54.4 23 58 16.6 58C10 58 7 52.6 7 42Z'],
+    [PALE, 'M38 19C33 17.4 24.6 18.6 20.6 25.6C25.6 31 31.4 31.4 35.4 28.4C35 34 34.6 38 34.6 43C34.6 51.8 41 57 50 57C59 57 65.4 51.8 65.4 43C65.4 38 65 34 64.6 28.4C68.6 31.4 74.4 31 79.4 25.6C75.4 18.6 67 17.4 62 19C58 15.4 42 15.4 38 19Z']],
+    { ink: C(43.4, 32, 2.9) + C(56.6, 32, 2.9) + E(45.8, 46.4, 1.6, 2.1) + E(54.2, 46.4, 1.6, 2.1), line: 'M34.8 42.4C39.6 38.4 60.4 38.4 65.2 42.4M9 85h16M75 85h16M32.4 75.4h12M55.6 75.4h12', lineW: 2.8 });
+  /* two feet: a hen from the front, who shows both of them with all their toes */
+  const foot = (x) => `M${n(x - 4.4)} 51h8.8v23.6l10.6 8.8a4.3 4.3 0 0 1 -5.6 6.6l-5 -4.4v7.8a4.4 4.4 0 0 1 -8.8 0v-7.8l-5 4.4a4.3 4.3 0 0 1 -5.6 -6.6l10.6 -8.8Z`;
+  pic('clue:foot', [[NAMED, foot(23.4) + foot(61.6)],
+    [PALE, 'M42.5 13C57.5 13 68 23 69.5 36.5C76 39.5 79.5 46.5 78 54C73.5 54 70 52.6 67.5 50.6C63 59 54 64 42.5 64C31 64 22 59 17.5 50.6C15 52.6 11.5 54 7 54C5.5 46.5 9 39.5 15.5 36.5C17 23 27.5 13 42.5 13Z'],
+    [PALE, 'M31 15.6C26.5 8 33.5 3.4 37.5 8C38.1 1.6 46.9 1.6 47.5 8C51.5 3.4 58.5 8 54 15.6C47.5 12.2 37.5 12.2 31 15.6ZM42.5 41C47 41 50 43 50 45.6C50 49 45 53.8 42.5 55C40 53.8 35 49 35 45.6C35 43 38 41 42.5 41Z']],
+    { ink: E(31.5, 38, 3, 3.7) + E(53.5, 38, 3, 3.7), pink: E(25.6, 45.6, 3.4, 2.3) + E(59.4, 45.6, 3.4, 2.3), lineW: 2.8 });
+  /* (the land tortoise with the four feet that the clue counts: her own picture, from the side, shows two) */
+  {
+    const T = PICS.karumbe, own = T.f.map((x) => [x.fill, x.d]), foot4 = (x, w, h) => RR(x, 70, w, h, 5.6);
+    pic('karumbe-walk', [['#6F5A44', foot4(36, 12, 17) + foot4(73, 11, 16)], ['#8A6F55', foot4(18, 13, 19) + foot4(55, 13, 19) + 'M16 70L5 76L18 78Z']].concat(own.slice(1)), { ink: T.ink, white: T.white, pink: T.pink, line: T.line });
+  }
+  /* a tail: a fox looks round at its own, bushy, as large as itself, and light at the tip */
+  pic('clue:tail', [[PALE, 'M70 36C83 40 94 57 94 76C94 88 87 94 75 94H56C45 94 41 87 42 78C44 58 55 42 70 36Z'],
+    [PALE, 'M50.5 8L61 16.4C65 14.8 71 14.8 75.4 16.4L87 8C89.4 15.6 89 24 86 30C84 41 76 47.4 67.6 47.4C64 47.4 60.6 45.8 58 43.6L47.6 39C45.2 37.8 45.2 34.4 47.4 33.4L52 31C48.6 24.6 48 16 50.5 8Z'],
+    [NAMED, 'M63 92C47 97 24 95.6 12 81C0 67 1 45 13 28C18.5 21 21.5 14.5 21 5.6C33 12 40 24 39 37C38.5 48 34 54 37.5 62C41 70 53 71 62 72C72 73 73 88 63 92Z'], ['#FFFFFF', 'M13 28C18.5 21 21.5 14.5 21 5.6C30.6 10.7 37 19.4 38.7 29.4L30.4 33.4L24.4 27.6L18.4 34.4Z']],
+    { ink: C(61.4, 30, 2.8) + C(76, 30, 2.8) + E(48, 36.2, 3.1, 2.7), pink: E(66.6, 38, 3.2, 2.3), line: 'M54 41.4q4.2 2.4 7.6 -.2', lineW: 2.8 });
+}
+{
+  /* tuicha, michĩ: the same elephant and the same mouse, in colour the one that is meant, and an arrow to it. Big: the
+     whole elephant, on its four legs. Small: the mouse from near, and an elephant that the picture is too small for
+     (neither is one of the game's six: these are its signs too) */
+  const PALE = '#F6F3FF', NAMED = '#E4620A';
+  const arrow = (x, y, w, h) => ['#FFD34E', `M${n(x - w * 0.42)} ${n(y - h)}H${n(x + w * 0.42)}V${n(y - w)}H${n(x + w)}L${x} ${y}L${n(x - w)} ${n(y - w)}H${n(x - w * 0.42)}Z`];
+  /* the mouse from the side, its snout at the left, s times 45 long, its feet on y: its shape, its face, its tail */
+  const mouse = (x, y, s) => { const at = (d) => W(PATH.move(T(d), { s, tx: x, ty: y })), r = (v) => n(v * s);
+    return { shape: at('M1.4 -11.6C5 -16.6 8.6 -19 12.2 -19.8C9.8 -27 15 -32.4 20.4 -31.4C26 -30.4 27.6 -24 24.4 -20.2C31.6 -18.6 37 -11.4 36.4 -5C36 -1.6 34 0 31 0H10C7.6 0 7 -2 8.8 -3.2L10.6 -4.6C7 -5.2 3.4 -7 1.2 -9.2A1.7 1.7 0 0 1 1.4 -11.6ZM6.4 -17.2C1 -20.4 1.4 -28.6 7.6 -29.4C10 -29.6 12 -28.6 12.8 -27C11.6 -24.8 11.4 -22.4 12.2 -19.8C10 -19.2 8.2 -18.4 6.4 -17.2Z'),
+      ink: C(x + 10.8 * s, y - 13 * s, n(1.75 * Math.sqrt(s))) + E(x + 1.6 * s, y - 10.6 * s, r(2), r(1.9)), pink: C(x + 19 * s, y - 25.2 * s, r(3.4)) + E(x + 14.8 * s, y - 8.6 * s, r(2.2), r(1.5)), tail: at('M35.8 -2.4C43 -1.4 46.6 -8 42.8 -12.6') }; };
+  {
+    const m = mouse(72.6, 96, 0.58);
+    pic('tuicha', [['#BC4A08', 'M20.6 76h9.4v16.6h-9.4ZM36.4 76h9.4v16.6h-9.4Z'],
+      [NAMED, 'M4.4 92V60C2.6 43 14 35.2 30 35C34 30.5 41 27.5 49.5 27.5C57 27.5 62.5 31.5 64.3 37.5C64.3 29.5 62 21.5 55.5 20.2A4.5 4.5 0 0 1 57.6 11.5C67.5 13 71.5 23 73 34C74.5 46.5 69.5 55.5 61.5 56L58.8 58.5V92Q58.8 96 54.8 96H47.6Q43.6 96 43.6 92V81C37 83 27 83 19.6 81V92Q19.6 96 15.6 96H8.4Q4.4 96 4.4 92Z'],
+      [NAMED, 'M44.5 31C34 25 22 31 22 44C22 56 31 64 38.5 59C44.5 55 46.5 44 44.5 31Z'], [PALE, m.shape], arrow(26, 25.4, 11.6, 25)],
+      { ink: C(56, 42, 2.6) + m.ink, pink: m.pink + E(61, 48.6, 2.8, 2), line: 'M51 57q3 3 6.5 1.5M4.6 49C.6 52 -.2 58.4 1 64' + m.tail, lineW: 2.8 });
+  }
+  {
+    const m = mouse(52.4, 89, 0.88);
+    pic('michĩ', [['#BFE6FF', RR(4, 4, 92, 92, 10)], ['#BFE3A0', 'M4 63H96V86A10 10 0 0 1 86 96H14A10 10 0 0 1 4 86Z'],
+      [PALE, 'M4 23C10 18 18 15 26 15C32 8 42 6 49 10C54 13 56.6 18 57 24C60.6 23.6 62 19.6 60 16C57.6 11.6 63.6 8 66.6 12C71.6 19.6 67 33 57 33.4C57 41 53 46.4 45 47.4V84Q45 88 41 88H31Q27 88 27 84V71C19 74 11 74 4 71Z'],
+      [PALE, 'M31 15.6C21 10.4 8.6 17 8.4 31C8.2 44 18 53 26 47.4C32 43.4 33.6 31 31 15.6Z'], [NAMED, m.shape], arrow(79, 55, 11, 30)],
+      { ink: C(43.4, 25, 2.8) + m.ink, pink: m.pink + E(49, 34.6, 3.2, 2.2), line: 'M38.4 40.6q4 3.4 8.4 1.6' + m.tail, lineW: 2.6 });
+  }
+}
+{
+  /* what somebody does: oveve, a bird over the clouds; ndovevéi, the same bird with the red «no» of the cards */
+  const cloud = (x, y, k) => `M${n(x)} ${n(y)}c${n(-9 * k)} 0 ${n(-9 * k)} ${n(-11 * k)} ${n(-k)} ${n(-11 * k)}c${n(k)} ${n(-9 * k)} ${n(15 * k)} ${n(-9 * k)} ${n(17 * k)} ${n(-k)}c${n(9 * k)} ${n(-k)} ${n(10 * k)} ${n(12 * k)} ${n(k)} ${n(12 * k)}Z`;
+  const inside = (d) => W(PATH.move(T(d), { s: 0.9, tx: 1.6, ty: 1 }));
+  const bird = [['#BFE6FF', RR(4, 4, 92, 92, 10)], ['#3FA7F5', inside('M52 46C44 34 44 20 54 12C58 24 66 32 70 44ZM36 47L13.4 45.6C14.8 49.6 16.4 52.6 18.8 55.2L11.4 62C18 65.6 26 67.2 34 66.6Z')],
+    ['#6EC6FF', inside('M26 58C26 46 40 40 54 42C64 34 80 38 82 50C82 64 66 70 50 70C36 70 26 66 26 58Z')],
+    ['#3FA7F5', inside('M40 52C32 42 28 30 34 18C44 26 54 36 60 50C54 58 46 58 40 52Z')], ['#FFB547', inside('M82 46L94 50L82 55Z')]];
+  const flies = (clouds, badge, white) => [bird.concat(badge), { ink: C(66.4, 44.2, 2.8), white: clouds + white, pink: E(62, 50.5, 2.8, 1.8), line: 'M13 24h9M10.5 33h9' + clouds, lineW: 2.8 }];
+  pic('oveve', ...flies(cloud(20, 89, 1.15) + cloud(64, 90, 0.95), [], ''));
+  pic('ndovevéi', ...flies(cloud(20, 89, 1.15), [['#E8463F', C(76.6, 77, 15)]], inked('M70.6 71L82.6 83M82.6 71L70.6 83', 5.2)));
+}
+/* a question mark to be outlined, h tall, its line w wide, its top at (x, top): whole where it bends, its dot apart */
+const ask = (x, top, h, w, gap = 5.6) => {
+  const c = w / 2, r = n(0.62 * w), R = (h - 2 * r - gap - w) / 2.45, y = top + c + R, end = n(y + 1.45 * R), cap = (to) => `A${n(c)} ${n(c)} 0 0 1 ${n(to)} `;
+  return `M${n(x - R - c)} ${n(y)}A${n(R + c)} ${n(R + c)} 0 0 1 ${n(x + R + c)} ${n(y)}C${n(x + R + c)} ${n(y + 0.95 * R)} ${n(x + c)} ${n(y + 0.7 * R)} ${n(x + c)} ${end}${cap(x - c)}${end}`
+    + `C${n(x - c)} ${n(y + 0.35 * R)} ${n(x + R - c)} ${n(y + 0.7 * R)} ${n(x + R - c)} ${n(y)}A${n(R - c)} ${n(R - c)} 0 0 0 ${n(x - R + c)} ${n(y)}${cap(x - R - c)}${n(y)}Z` + C(x, top + h - r, r);
+};
+/* a dark eye with a light in it: the ring of its light runs the other way, so that what lies below shows through */
+const spark = (x, y, r) => { const q = n(r / 3); return C(x, y, r) + `M${n(x + r * 0.36 - q)} ${n(y - r * 0.4)}a${q} ${q} 0 1 1 ${n(2 * q)} 0a${q} ${q} 0 1 1 ${n(-2 * q)} 0Z`; };
+/* somebody friendly who looks over a rim: a cub with round ears and the given coat, the middle of its face at (x, y),
+   k times as large, the rim at height rim: [its body, its two paws on the rim], its face */
+const cub = (coat, x, y, k, rim) => {
+  const at = (d) => W(PATH.move(T(d), { s: k, tx: x, ty: y })), h = (rim - y) / k, both = (f) => f(-1) + f(1), r = (v) => n(v * k);
+  const paw = (a) => `M${n(a - 7)} ${n(h - 0.6)}C${n(a - 7)} ${n(h - 8.4)} ${n(a + 7)} ${n(h - 8.4)} ${n(a + 7)} ${n(h - 0.6)}C${n(a + 7.6)} ${n(h + 4.4)} ${n(a + 3.4)} ${n(h + 5.8)} ${n(a + 2.2)} ${n(h + 4.6)}Q${n(a)} ${n(h + 7)} ${n(a - 2.2)} ${n(h + 4.6)}C${n(a - 3.4)} ${n(h + 5.8)} ${n(a - 7.6)} ${n(h + 4.4)} ${n(a - 7)} ${n(h - 0.6)}Z`;
+  return [[[coat, at(`M-17 ${n(h)}V20C-23 14 -24 4 -20.4 -5C-27 -8.6 -26 -22 -15.6 -21.6C-11.6 -21.4 -9 -18.8 -8.2 -16C-3 -17.6 3 -17.6 8.2 -16C9 -18.8 11.6 -21.4 15.6 -21.6C26 -22 27 -8.6 20.4 -5C24 4 23 14 17 20V${n(h)}Z`)], [coat, at(both((q) => paw(14 * q)))]],
+    { ink: both((q) => spark(x + 9 * k * q, y - 0.6 * k, r(4.2))) + E(x, y + 5.2 * k, r(2.7), r(2)), pink: both((q) => E(x + 15.4 * k * q, y + 7.8 * k, r(3.4), r(2.4)) + C(x + 15.8 * k * q, y - 13.4 * k, r(4))), line: at('M-4.8 9.4Q0 14 4.8 9.4') }];
+};
+/* a flower with five round petals, its middle at (x, y), s times as large */
+const blossom = (x, y, s) => {
+  const at = (a) => `${n(x + 5 * s * Math.sin((a * Math.PI) / 180))} ${n(y - 5 * s * Math.cos((a * Math.PI) / 180))}`;
+  return 'M' + at(-36) + [36, 108, 180, 252, 324].map((a) => `A${n(3.1 * s)} ${n(3.1 * s)} 0 0 1 ` + at(a)).join('') + 'Z';
+};
+{
+  /* ndaha'éi, it is not: three birds and a butterfly, and the butterfly has the red «no»: it is not one of them (as the
+     riddle says of the beetle: it flies, and is no bird). The birds look away, so that none of them pecks at it */
+  {
+    const put = (d, tx, ty, s = 1, sx = 1) => W(PATH.move(T(d), { sx: s * sx, sy: s, tx, ty })), birds = [[26.4, 24.6], [75.6, 24.6], [26.4, 74]], all = (d) => birds.map(([x, y]) => put(d, x, y, 0.9)).join('');
+    const x = 71.6, y = 72, wing = 'M0 -4C2 -15 15 -20 19.6 -13.6C22.6 -8 15 -1 4 0C13 0 18.6 6 15.6 12C12.4 18 4 14.6 0 5Z';
+    pic("ndaha'éi", [['#6EC6FF', all('M20 -5L9.5 -1.5C6 -4 4 -6 2.6 -8.6C0 -14.4 -5 -16.4 -9.6 -15.4C-15 -14.2 -17.6 -9.4 -16.6 -4.4C-18.4 4.6 -12.4 12.6 -2.4 12.6C5.6 12.6 11 9.6 13.4 4.6L21 4Z')],
+      ['#FFB547', all('M-16.4 -11.4L-24.6 -7.4L-16.4 -3.6Z')], ['#FF8FC0', put(wing, x, y) + put(wing, x, y, 1, -1)],
+      ['#8E6BE0', put('M-2.6 -8.4A5.2 5.2 0 1 1 2.6 -8.4C4 -4 3.6 8 0 12.4C-3.6 8 -4 -4 -2.6 -8.4Z', x, y)], ['#E8463F', C(88.4, 87.4, 11.6)]],
+      { ink: birds.map(([a, b]) => C(a - 8.6, b - 7.8, 1.9)).join('') + C(x - 1.9, y - 13.2, 1.2) + C(x + 1.9, y - 13.2, 1.2), white: C(x - 12, y - 9.6, 2.5) + C(x + 12, y - 9.6, 2.5) + C(x - 10, y + 8.4, 2) + inked('M83.7 82.7L93.1 92.1M93.1 82.7L83.7 92.1', 4),
+        line: all('M6.6 .6C4.6 7.6 -5.4 7.6 -8 .4M.6 13V17.6M-5 12.6V17.6') + `M${n(x - 1.6)} ${n(y - 18)}q-1.4 -4 -4.6 -4.6M${n(x + 1.6)} ${n(y - 18)}q1.4 -4 4.6 -4.6`, lineW: 2.4 });
+  }
+  /* ndaipepói, it has no wings: a pale bird lifts its wing, the one in colour (that of the signs), as on ipepo, and the
+     red «no» of the cards. (A wing alone would be one cut off from somebody.) And the answers to a guess, no and yes
+     (the two buttons of g:yesno) */
+  const wing = PICS['clue:wing'], up = (d) => W(PATH.move(PATH.turn(T(d), 50, 50, -6), { s: 0.72, tx: 26.4, ty: -1.6 }));
+  const foot = (x, y) => `M${x} ${y}V90.6M${n(x - 7)} 95.4L${x} 90.6L${n(x + 5)} 95.4M${n(x - 1.2)} 96L${x} 90.6`;
+  pic('ndaipepói', [['#F6F3FF', 'M18 26C26.4 25 32.6 30.4 33 38C33.4 45 34 49.6 38.4 54C49 59.6 67 58.6 83 53.2L93.4 50.4C94 57.4 91.6 62.4 88 66.6C82 79 68 84.6 51.6 84.6C32 84.6 18 74.2 17 58.2C16.6 51 15 47.4 11.4 44.4L2.4 41.4L9.4 35.8C9.6 30.4 13 26.6 18 26Z'],
+    ...wing.f.map((l) => [l.fill, up(l.d)]), ['#E8463F', C(82.4, 81, 15)]], { ink: C(17.6, 36, 2.8), pink: E(22, 43.2, 2.7, 1.9), line: up(wing.line) + foot(38, 84) + foot(57, 85), white: inked('M76.4 75L88.4 87M88.4 75L76.4 87', 5.2) });
+  pic('nahániri', [['#A93A1C', C(50, 55, 40)], ['#E8463F', C(50, 47, 40)]], { white: inked('M35 32L65 62M65 32L35 62', 12.6) });
+  pic('héẽ', [['#3B7A44', C(50, 55, 40)], ['#7CC765', C(50, 47, 40)]], { white: inked('M31 48.6L44.6 62.6L70 32', 12.6) });
+  /* maravichu, a riddle: what somebody tells, dark as the night it is told in, and out of it looks somebody friendly,
+     with the question */
+  const [hidden, face] = cub('#A794F2', 33.4, 47.4, 1, 78);
+  pic('maravichu', [['#2E2170', 'M74 4H26C13 4 4 13 4 26V56C4 69 13 78 26 78H55L78 96L75 77C88 76 96 69 96 56V26C96 13 87 4 74 4Z'], ...hidden, ['#FFD34E', ask(77, 13, 50, 9)]],
+    { ...face, white: STAR(34, 14.6, 4, 0.5) + STAR(62, 66, 3.4, 0.5) + STAR(12.6, 16.6, 3, 0.5) });
+}
+/* yvytu, the wind: a cloud, its cheek round with air, purses its lips and blows, and two leaves fly in what comes out.
+   (One cheek, from the side: a mouth between two of them is a snout) */
+pic('yvytu', [['#DCEBFF', 'M18 78C7 79 1.5 68 7 60C0 52 5 41 15 41.5C14 29 27 21 38 27.5C46 19 60 23.4 62 35C67 38 69.6 43 69.4 48.6C74.4 47 78.6 49.6 77.8 53.2C77.4 55.4 75.6 56.6 73.6 56.7C75.6 57 77.4 58.4 77 60.8C76.2 64 72.6 64.4 69.4 63.4C70.6 72.4 60 80 48 77.4C39 80.4 27 80.5 18 78Z'],
+  ['#7CC765', 'M74.1 22.8C74 11.8 84.8 5.5 92.4 10.1C92.5 21 83.6 27.6 74.1 22.8ZM68.1 91.5C73.3 83.6 85.3 84.3 90.4 91.1C84.1 99.8 72.9 100.2 68.1 91.5Z']],
+  { ink: spark(45, 42.6, 3.9) + spark(60, 42.6, 3.9), pink: E(51.4, 58.8, 9.2, 7.6), line: 'M83 49.8C86 47.2 93 47.2 95.5 41.8C98 35.2 91.5 30.8 87.5 35.2M84.4 56.8H97.5M83 63.8C86 65.8 91.5 66.4 94 71.8C96 77.8 89.5 81.4 86 77.4M71.8 26L78.4 20.2M64.4 92.8L73 91.7', lineW: 3 });
+{
+  /* the signs of the unit's games */
+  const NIGHT = '#33247A', YELLOW = '#FFD34E';
+  /* who is it? a house at night: its windows are dark, and from the one that is lit somebody friendly looks out */
+  {
+    const dark = [[61, 37.6, 28, 31], [11, 76, 20, 13], [69, 76, 20, 13]], [[body], face] = cub('#B06A3A', 32.6, 56, 0.6, 68.6);
+    pic('g:who', [[NIGHT, RR(4, 4, 92, 92, 12)], ['#8FC7B8', 'M4 31H96V84A12 12 0 0 1 84 96H16A12 12 0 0 1 4 84Z'], ['#C4513F', 'M47 8.4Q50 6.4 53 8.4L95.6 31H4.4ZM41 96V80Q41 75.4 45.6 75.4H54.4Q59 75.4 59 80V96Z'],
+      ['#4A3F94', dark.map(([x, y, w, h]) => RR(x, y, w, h, 1.6)).join('')], ['#FFE97A', RR(11, 37.6, 43, 31, 1.6)], body],
+      { ...face, ink: face.ink + C(54.8, 86.4, 1.5), white: STAR(14, 14, 4.2, 0.5) + STAR(86, 13.6, 4.2, 0.5) + STAR(28, 10.4, 2.4, 0.5), line: face.line + dark.map(([x, y, w, h]) => `M${n(x + w / 2)} ${y}v${h}M${x} ${n(y + h / 2)}h${w}`).join(''), lineW: 2.2 });
+  }
+  /* a riddle: the cub of maravichu looks out of its window at night, and the question */
+  {
+    const [hidden, face] = cub('#A794F2', 34.4, 58, 1.04, 96);
+    pic('g:riddle', [[NIGHT, RR(4, 4, 92, 92, 22)], ...hidden, [YELLOW, ask(76.6, 14, 53, 9.4, 6.4)]], { ...face, white: STAR(20, 21, 4.6, 0.5) + STAR(46, 18, 4, 0.5) + STAR(76, 82, 3.8, 0.5), lineW: 3 });
+  }
+  /* a riddle of the child's own: a cub plays peek-a-boo, by day, behind a hedge in flower, and asks */
+  {
+    const [[body, paws], face] = cub('#E9A960', 32.8, 39.4, 1, 65.4), at = [[16.6, 84.4], [47, 81.6], [75.4, 83.6]];
+    pic('g:mine', [['#B8F0E0', RR(4, 4, 92, 92, 18)], body, ['#5FAE5A', 'M4 73C5 64 14 61 20 65C24 57 38 57 42 63.4C47 57.6 59 59 62 66C67 60.6 78 62 80.6 69C86 65.4 94 67 96 73V78A18 18 0 0 1 78 96H22A18 18 0 0 1 4 78Z'],
+      ['#FF8FC0', at.map(([x, y]) => blossom(x, y, 1)).join('')], paws, ['#FFFFFF', 'M71 10H82.6C88.2 10 90.6 12.6 90.6 18V36.6C90.6 42.2 88.2 44.6 82.6 44.6H75L61.6 52.4L65.6 43.6C63.4 42.6 62.4 40.2 62.4 36.6V18C62.4 12.6 65.4 10 71 10Z']],
+      { ...face, ink: face.ink + ask(76.5, 15, 24.6, 4.8, 2.6), white: at.map(([x, y]) => C(x, y, 2.1)).join(''), line: face.line + 'M29 77.6l4.4 3M33 87l-4.4 2.4M61 75l-3.4 3.6M62 87.4l-4.6 1.6M88 76l-3.6 2.4' });
+  }
+  /* a poem of the child's own (ñe'ẽpoty, the flower of words): it recites, a hand on its heart and an arm out, and its
+     two verses end in the same flower, as they end in the same sound */
+  {
+    const x = 28.4, y = 42.6, r = 14.4, f = kidFace(x, y, r, { dx: 1.6, dy: 0.2, m: 3 }), ends = [[78.4, 21.8], [78.4, 40.8]];
+    pic('g:verse', [['#8E6BE0', RR(4, 4, 92, 92, 18)], ['#FFF7EC', 'M60 10.6H81C86.6 10.6 89.4 13.4 89.4 19V43.4C89.4 49 86.6 51.8 81 51.8H66L51.4 58L53.8 47.8C52 46.6 51.2 45.2 51.2 43V19C51.2 13.4 54.4 10.6 60 10.6Z'], ['#FF6FA8', ends.map(([a, b]) => blossom(a, b, 1.18)).join('')],
+      [YELLOW, 'M28.4 57.8C34.4 57.8 39.6 59.6 42.6 63.6L53.8 76L62.8 71.2A4.8 4.8 0 0 1 67.4 79.6L55.8 86A4.8 4.8 0 0 1 50 85L45.4 80C46 85.6 46.2 90.4 46.2 96H18.4L17.8 88C13 89.8 9.4 86.6 10.2 82.2L13 68.6C14.6 61.6 20.8 57.8 28.4 57.8Z'],
+      ['#E0A47A', C(x, y, r) + 'M29 74.6L32.6 73C32.2 70 36 68.4 37.4 71.2C42.2 70.2 44.4 74.8 41.4 78C39.2 80.8 35.8 82.2 32.2 83.2ZM71.5 66.6C69.6 65.6 69.1 61.7 66.4 62.2C61.6 62.9 66.4 67.5 66.4 69.5C66.4 71.6 65.4 73.2 65.8 75.6C66.6 80.7 73.1 82.6 76.6 79C77.7 77.9 77.8 76.2 78.7 75C80.9 74.3 89.2 72.6 85.4 68.8C84.8 68.2 83.8 68.2 83.1 67.9C85.3 63.6 83.3 62.2 79.1 63.4C78.9 62.3 78.7 60.5 77.3 60.3C72.8 59.2 73.9 64.7 71.5 66.6Z'], ['#3B2A4A', hairOn('mop', x, y, r)]],
+      { ink: f.ink + laugh(x + 1.8, y + 5, 4.2, 5.4), pink: f.pink, white: ends.map(([a, b]) => C(a, b, 2.5)).join(''), line: 'M57.6 18.8H65.6M57.6 25H62.4M57.6 37.8H65.6M57.6 44H62.4M21.6 69L18.8 79L29 75.2M17.8 88L32.2 83.2', lineW: 2.8 });
+  }
+}
+
 module.exports = { PICS, INK, C, E, RR, P, STAR, SCENE_RELS, compose, geom };
 /* The pictures that nothing but the scenes of the tales draws: they are written into the scenes' own board
    (project/Scene.dc.html), which comes once the app is there, and not into project/tp-pics.js, for which the first
@@ -2909,7 +3118,7 @@ const STAGE = [
   'tujami-okaru', 'karai', 'karai-eike', "karai-ka'ay", 'itajýra', "itajýra-ovy'a", "itajýra-ome'ẽ", 'tranquera',
   'yvoty-ñu', "jepe'a", 'mbarakaja-oguata', 'jaguarete-oguata', 'anguja-okañy', 'pakova-pire', 'avati-pehẽ',
   "ñandu guasu-opytu'u", 'mitã-ohendu', 'jarýi-oguapy', 'tata', 'anguja-oke', "ka'i-oguapy", "ñandu guasu-ho'u",
-  'yvoty-rakã', 'mbyja-omimbi', "pya'e", 'jasy-ohendu', "jasy-ovy'a", 'korasõ'];
+  'yvoty-rakã', "pya'e", 'jasy-ohendu', "jasy-ovy'a", 'korasõ'];
 /* what project/tp-pics.js holds: the pictures, and the relations each scene's ref allows (the place game shows them);
    and apart, as `stage`, the pictures that the scenes' board holds */
 function exportData() {
@@ -2935,6 +3144,10 @@ function exportJs(file) {
   const board = path.join(project, 'Scene.dc.html'), was = fs.readFileSync(board, 'utf8'), line = /^const OWN = .*;$/m;
   if (!line.test(was)) throw new Error('project/Scene.dc.html has no line «const OWN = …;» for its own pictures');
   fs.writeFileSync(board, was.replace(line, () => 'const OWN = ' + JSON.stringify(d.stage) + ';'));
+  /* the riddles' drawings (tools/art/riddles.js), in the board that alone draws them */
+  const riddles = path.join(project, 'Riddle.dc.html'), told = fs.readFileSync(riddles, 'utf8'), looks = /^const LOOKS = .*;$/m;
+  if (!looks.test(told)) throw new Error('project/Riddle.dc.html has no line «const LOOKS = …;» for its drawings');
+  fs.writeFileSync(riddles, told.replace(looks, () => 'const LOOKS = ' + JSON.stringify(require('./riddles.js').riddles(PICS)) + ';'));
   require('../files.js').write();
 }
 module.exports.exportJs = exportJs;

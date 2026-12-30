@@ -1,10 +1,19 @@
 /* A unit whose Guarani was settled before being built is as it was settled: the test of docs/<grade>-unit<n>-check.json
    for the units whose record has that shape (test-g3-unit2.js, which says what is held, and those after it). games:
-   the games that came with the unit, by the engine's names for them, whose titles the record settles too, and what
-   they say as their last scene ends (tpCourse.GAME_END).
+   the games that came with the unit, by the engine's names for them, whose titles the record settles too, what they
+   say (tpCourse.LINES), and what they say as their last scene ends (tpCourse.GAME_END).
    Usage: require('./settled.js')('g3', 2, ['tale', 'wh', 'make']), which prints how it went and exits with 1 on any
    problem. */
 const fs = require('fs');
+/* the unit as the app has it, without its pictures: its names, its nights, an old poem to be read at home, its games */
+const LEFT_OUT = { pic: 1, care: 1, scene: 1, n: 1 };
+const plain = (o) => Array.isArray(o) ? o.map(plain) : o && typeof o === 'object' ? Object.fromEntries(Object.keys(o).filter((k) => !LEFT_OUT[k]).map((k) => [k, plain(o[k])])) : o;
+const asIs = (C, unit, games) => Object.assign({ unit: Object.assign({ gn: unit.gn, es: unit.es }, unit.old ? { old: plain(unit.old) } : {}), nights: plain(unit.nights) },
+  { games: Object.fromEntries(games.map((k) => {
+    const says = (C.LINES || {})[k];
+    return [k, Object.assign({ gn: C.GAMES[k].gn, es: C.GAMES[k].es }, C.GAME_END[k] ? { end: C.GAME_END[k] } : {},
+      says ? { says: Object.fromEntries(Object.keys(says).map((x) => [x, { gn: says[x].gn, es: says[x].es }])) } : {})];
+  })) });
 module.exports = function settled(grade, n, games) {
   process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
   global.window = global; global.document = { addEventListener() {} }; global.navigator = {};
@@ -20,11 +29,8 @@ module.exports = function settled(grade, n, games) {
   if (lacks.length) { console.log('PROBLEMS:\n  ' + file + ' has no ' + lacks.map((k) => '«' + k + '»').join(', ') + ' (a list, but for made_by and final)'); process.exit(1); }
 
   /* ---------- the unit, as settled ---------- */
-  const LEFT_OUT = { pic: 1, care: 1, scene: 1, n: 1 };
-  const plain = (o) => Array.isArray(o) ? o.map(plain) : o && typeof o === 'object' ? Object.fromEntries(Object.keys(o).filter((k) => !LEFT_OUT[k]).map((k) => [k, plain(o[k])])) : o;
   const unit = window.__tpGrades[grade].units.find((u) => u.n === n);
-  const now = { unit: { gn: unit.gn, es: unit.es }, nights: plain(unit.nights),
-    games: Object.fromEntries(games.map((k) => [k, Object.assign({ gn: C.GAMES[k].gn, es: C.GAMES[k].es }, C.GAME_END[k] ? { end: C.GAME_END[k] } : {})])) };
+  const now = asIs(C, unit, games);
   R.same('', now, record.final, bad);
   const played = new Set(unit.nights.flatMap((n) => Object.values(n.games).flat()));
   games.forEach((k) => { if (!played.has(k)) bad('no night plays ' + k); });
@@ -33,22 +39,23 @@ module.exports = function settled(grade, n, games) {
   const strings = [];
   (function walk(o) {
     if (Array.isArray(o)) o.forEach(walk);
-    else if (o && typeof o === 'object') { if (typeof o.gn === 'string') strings.push(o.gn); Object.values(o).forEach(walk); }
+    else if (o && typeof o === 'object') { [o.gn, o.nameEs && o.name].forEach((x) => { if (typeof x === 'string') strings.push(x); }); Object.values(o).forEach(walk); }
   })(record.final);
-  const read = new Set(record.rechecks.filter((v) => v.verdict === 'ok').map((v) => R.bare(v.gn)));
+  const low = (s) => R.bare(s).toLowerCase();
+  const read = new Set(record.rechecks.filter((v) => v.verdict === 'ok').map((v) => low(v.gn)));
   /* a word taught before, whatever its capital, and a line that an earlier unit says, which its own record's readers
      read */
-  const taught = new Set(["Mborevi'i"]), lines = new Set(), low = (s) => R.bare(s).toLowerCase();
+  const taught = new Set(["mborevi'i"]), lines = new Set();
   C.ORDER().forEach((g) => C.units(g).forEach((u) => { if (g !== grade || u.n < n) (u.nights || []).forEach((n) => (n.words || []).forEach((w) => taught.add(low(w.gn)))); }));
   C.units(grade).filter((u) => u.n < n).forEach((u) => (function walk(o) {
     if (Array.isArray(o)) o.forEach(walk);
-    else if (o && typeof o === 'object') { if (typeof o.gn === 'string') lines.add(R.bare(o.gn)); Object.values(o).forEach(walk); }
+    else if (o && typeof o === 'object') { if (typeof o.gn === 'string') lines.add(low(o.gn)); Object.values(o).forEach(walk); }
   })(u.nights || []));
   const known = [];
   for (const s of new Set(strings)) {
     if (s !== s.normalize('NFC') || /[‘’ʼ`´]/.test(s)) bad('«' + s + '» is not NFC with the ASCII puso');
-    if (read.has(R.bare(s))) continue;
-    if (taught.has(low(s)) || lines.has(R.bare(s)) || [...read].some((r) => (' ' + r + ' ').indexOf(' ' + R.bare(s) + ' ') >= 0)) known.push(s); else bad('«' + s + '» is in the app, and no reader of the record read it');
+    if (read.has(low(s))) continue;
+    if (taught.has(low(s)) || lines.has(low(s)) || [...read].some((r) => (' ' + r + ' ').indexOf(' ' + low(s) + ' ') >= 0)) known.push(s); else bad('«' + s + '» is in the app, and no reader of the record read it');
   }
   for (const v of record.verdicts.concat(record.rechecks)) {
     /* (a line in Spanish alone, its id «u3.es.…», has no meaning to read back, nor any text to rest on) */
@@ -67,7 +74,7 @@ module.exports = function settled(grade, n, games) {
   const pairs = new Set();
   (function walk(o) {
     if (Array.isArray(o)) o.forEach(walk);
-    else if (o && typeof o === 'object') { if (typeof o.gn === 'string' && typeof o.es === 'string') { pairs.add(o.gn + ' · ' + o.es); pairs.add(o.es); } Object.values(o).forEach(walk); }
+    else if (o && typeof o === 'object') { if (typeof o.gn === 'string' && typeof o.es === 'string') { pairs.add(o.gn + ' · ' + o.es); pairs.add(o.es); } if (o.nameEs) pairs.add(o.name + ' · ' + o.nameEs); Object.values(o).forEach(walk); }
   })(now);
   for (const c of record.revised) {
     if (!c.why || !c.from.length || !c.to.length) bad('«revised»: ' + c.where + ' gives no reason, or not what changed');
@@ -91,3 +98,4 @@ module.exports = function settled(grade, n, games) {
   if (problems.length) { console.log(problems.length + ' problems:\n' + problems.join('\n')); process.exit(1); }
   console.log('no problems');
 };
+module.exports.asIs = asIs;

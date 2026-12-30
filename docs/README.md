@@ -14,7 +14,10 @@ string (`docs/g2-unit6-check.json`). 3.º grado's unit 1, its four games' names 
 of every string (`docs/g3-unit1-check.json`): fewer than 2.º grado's units had. Its unit 2, the names of its three games
 among it, had two drafts, a merge, three readings of every string, one more of the whole once it was settled, and
 another once it was built (`docs/g3-unit2-check.json`); so had units 3, 4 and 5 with their new games, but for the last
-reading (`docs/g3-unit3-check.json`, `docs/g3-unit4-check.json`, `docs/g3-unit5-check.json`).
+reading (`docs/g3-unit3-check.json`, `docs/g3-unit4-check.json`, `docs/g3-unit5-check.json`). Its unit 6 was written
+from three searches of what is in print (how an animal is described, riddles, poems), each gone over by another program;
+then came three readings of every string, one more of the whole once it was settled, and two of each string that came in
+after it (`docs/g3-unit6-check.json`).
 
 ```
 project/          the app as published on the canvas
@@ -70,6 +73,8 @@ docs/
   g3-unit3-check.json  the same for 3.º grado, unit 3 («Pundiekõi ha g̃»: the double letters and the g̃)
   g3-unit4-check.json  the same for 3.º grado, unit 4 («Ára ha ára»: a child's day, wishes and needs)
   g3-unit5-check.json  the same for 3.º grado, unit 5 («Mombe'upy»: legends), with who told each and what is ours in it
+  g3-unit6-check.json  the same for 3.º grado, unit 6 («Ñe'ẽpoty ha maravichu»: poems, riddles and what an animal is
+                    like), with where each riddle is told and the word still held («michĩ»)
   greetings-check.json  the same for the greetings and partings, the names of the grades and a few lines of the app's
                     own, with the sentences each rests on
   held-voice-check.json  the held clips round of 2026-12-13: how each of the 33 keys the listening page held back was

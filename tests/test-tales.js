@@ -46,7 +46,8 @@ const tales = nights.filter((s) => C.taleOf(s)), makes = nights.filter((s) => C.
 if (tales.length < 2 || !makes.length || !maps.length) { console.log('PROBLEMS:\n  the tales of 3.º grado\'s unit 2 are not written: ' + tales.length + ' tales, ' + makes.length + ' stories to make, ' + maps.length + ' maps'); process.exit(1); }
 const alike = (a, b) => a === b || C.LOOKALIKE.some((g) => g.indexOf(a) >= 0 && g.indexOf(b) >= 0);
 /* the pictures each word of the lessons has: a card that says one shows it too, and an hour's card may show the one
-   named after it («pyhareve», ára-pyhareve) */
+   named after it («pyhareve», ára-pyhareve); and what somebody of the tale does may have a picture of its own, named
+   after both («Oke.», karumbe-oke) */
 const shows = {};
 nights.forEach((s) => (s.data.words || []).forEach((w) => {
   (shows[C.fold(w.gn)] = shows[C.fold(w.gn)] || []).push(w.pic || w.gn, 'ára-' + w.gn);
@@ -56,7 +57,7 @@ const distinct = (where, cards) => {
     if (!window.__tpPics[o.picKey]) bad(where, 'the card «' + o.gn + '» has no picture (' + o.picKey + ')');
     if (!o.gn || !o.es) bad(where, 'a card without its words: ' + JSON.stringify([o.gn, o.es]));
     const own = shows[C.fold(o.gn)] || [o.picKey];
-    if (!own.includes(o.picKey)) bad(where, 'the card «' + o.gn + '» shows the picture of another word, ' + o.picKey);
+    if (!own.includes(o.picKey) && !o.picKey.endsWith('-' + C.fold(o.gn))) bad(where, 'the card «' + o.gn + '» shows the picture of another word, ' + o.picKey);
     cards.slice(0, i).forEach((x) => { if (alike(x.picKey, o.picKey) || C.fold(x.gn) === C.fold(o.gn)) bad(where, 'the cards «' + x.gn + '» and «' + o.gn + '» look alike'); });
   });
 };

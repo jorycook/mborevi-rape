@@ -3013,5 +3013,131 @@
   "L Mba'éichapa oñeñandu? @mba'éicha | mba'érepa, okyhyje, mba'éicha, ijajúra",
   "L okyhyje @okyhyje | okyhyje, ivare'a, ikane'õ",
   "L hetyma @hetyma | huguái, hetyma, ipy, tujami"
+ ],
+ "g3u06c L1 «»": [
+  "L jetapa @jetapa | jetapa, manduvi, karréta",
+  "R *karréra vosa @karréra vosa | iporã, karréra vosa, karameg̃ua",
+  "L Oveve @oveve | oveve, mbyja-omimbi, oñani",
+  "R *Apu'ã @apu'ã | ajahu, apu'ã, ajapova'erã",
+  "L mbói @mbói | mbói, guasu-walk, karumbe-walk"
+ ],
+ "g3u06c L1 «» none lit": [
+  "L jetapa @jetapa | jetapa, manduvi, karréta",
+  "R oke @ake | tuicha, ake, ndaipepói",
+  "L Oveve @oveve | oveve, mbyja-omimbi, oñani",
+  "R michĩ @michĩ | maravichu, michĩ, resa",
+  "L mbói @mbói | mbói, guasu-walk, karumbe-walk"
+ ],
+ "g3u06c L1 «a»": [
+  "R *karameg̃ua @karameg̃ua | karameg̃ua, anguja, mbói",
+  "L mitã @mitã | guyra, mbyja, mitã",
+  "L ñandu guasu @ñandu guasu | guyra, karumbe-walk, ñandu guasu",
+  "R *karréra vosa @karréra vosa | mbokaja, karréra vosa, andai",
+  "L jetapa @jetapa | manduvi, jetapa, karréta"
+ ],
+ "g3u06c L1 «a» none lit": [
+  "R maravichu @maravichu | maravichu, hetyma mbyky, hetyma puku",
+  "L mitã @mitã | guyra, mbyja, mitã",
+  "L ñandu guasu @ñandu guasu | guyra, karumbe-walk, ñandu guasu",
+  "R yvytu @yvytu | ndaipepói, yvytu, ndovevéi",
+  "L jetapa @jetapa | manduvi, jetapa, karréta"
+ ],
+ "g3u06c L1 «b»": [
+  "L karumbe @karumbe-walk | karumbe-walk, guasu-walk, ñandu guasu",
+  "L Oveve @oveve | mbyja-omimbi, oñani, oveve",
+  "L lembu @lembu | lembu, tatu, jetapa",
+  "R *Apu'ã @apu'ã | arambosa, apu'ã, ajapo-tembiaporã",
+  "R *typycha @typycha | jepohei, typycha, mbeju-1"
+ ],
+ "g3u06c L1 «b» none lit": [
+  "L karumbe @karumbe-walk | karumbe-walk, guasu-walk, ñandu guasu",
+  "L Oveve @oveve | mbyja-omimbi, oñani, oveve",
+  "L lembu @lembu | lembu, tatu, jetapa",
+  "R Ndovevéi @ndovevéi | hetyma mbyky, ndovevéi, michĩ",
+  "R okaru @karu | tuicha, karu, ndaha'éi"
+ ],
+ "g3u06c L2 «»": [
+  "L jetapa @jetapa | jetapa, manduvi, karréta",
+  "R *karréra vosa @karréra vosa | iporã, karréra vosa, karameg̃ua",
+  "L Oveve @oveve | oveve, mbyja-omimbi, oñani",
+  "R *Apu'ã @apu'ã | ajahu, apu'ã, ajapova'erã",
+  "L mbói @mbói | mbói, guasu-walk, karumbe-walk"
+ ],
+ "g3u06c L2 «» none lit": [
+  "L jetapa @jetapa | jetapa, manduvi, karréta",
+  "R oke @ake | tuicha, ake, ndaipepói",
+  "L Oveve @oveve | oveve, mbyja-omimbi, oñani",
+  "R michĩ @michĩ | maravichu, michĩ, resa",
+  "L mbói @mbói | mbói, guasu-walk, karumbe-walk"
+ ],
+ "g3u06c L2 «a»": [
+  "L *karameg̃ua @karameg̃ua | karameg̃ua, anguja, mbói",
+  "L mitã @mitã | guyra, mbyja, mitã",
+  "L ñandu guasu @ñandu guasu | guyra, karumbe-walk, ñandu guasu",
+  "R *karréra vosa @karréra vosa | mbokaja, karréra vosa, andai",
+  "L jetapa @jetapa | manduvi, jetapa, karréta"
+ ],
+ "g3u06c L2 «a» none lit": [
+  "L maravichu @maravichu | maravichu, hetyma mbyky, hetyma puku",
+  "L mitã @mitã | guyra, mbyja, mitã",
+  "L ñandu guasu @ñandu guasu | guyra, karumbe-walk, ñandu guasu",
+  "R yvytu @yvytu | ndaipepói, yvytu, ndovevéi",
+  "L jetapa @jetapa | manduvi, jetapa, karréta"
+ ],
+ "g3u06c L2 «b»": [
+  "L karumbe @karumbe-walk | karumbe-walk, guasu-walk, ñandu guasu",
+  "L Oveve @oveve | mbyja-omimbi, oñani, oveve",
+  "L lembu @lembu | lembu, tatu, jetapa",
+  "R *Apu'ã @apu'ã | arambosa, apu'ã, ajapo-tembiaporã",
+  "L *typycha @typycha | jepohei, typycha, mbeju-1"
+ ],
+ "g3u06c L2 «b» none lit": [
+  "L karumbe @karumbe-walk | karumbe-walk, guasu-walk, ñandu guasu",
+  "L Oveve @oveve | mbyja-omimbi, oñani, oveve",
+  "L lembu @lembu | lembu, tatu, jetapa",
+  "R Ndovevéi @ndovevéi | hetyma mbyky, ndovevéi, michĩ",
+  "L okaru @karu | tuicha, karu, ndaha'éi"
+ ],
+ "g3u06c BI «»": [
+  "L jetapa @jetapa | jetapa, manduvi, karréta",
+  "R *karréra vosa @karréra vosa | iporã, karréra vosa, karameg̃ua",
+  "L Oveve @oveve | oveve, mbyja-omimbi, oñani",
+  "R *Apu'ã @apu'ã | ajahu, apu'ã, ajapova'erã",
+  "L mbói @mbói | mbói, guasu-walk, karumbe-walk"
+ ],
+ "g3u06c BI «» none lit": [
+  "L jetapa @jetapa | jetapa, manduvi, karréta",
+  "R oke @ake | tuicha, ake, ndaipepói",
+  "L Oveve @oveve | oveve, mbyja-omimbi, oñani",
+  "R michĩ @michĩ | maravichu, michĩ, resa",
+  "L mbói @mbói | mbói, guasu-walk, karumbe-walk"
+ ],
+ "g3u06c BI «a»": [
+  "L *karameg̃ua @karameg̃ua | karameg̃ua, anguja, mbói",
+  "L mitã @mitã | guyra, mbyja, mitã",
+  "L ñandu guasu @ñandu guasu | guyra, karumbe-walk, ñandu guasu",
+  "R *karréra vosa @karréra vosa | mbokaja, karréra vosa, andai",
+  "L jetapa @jetapa | manduvi, jetapa, karréta"
+ ],
+ "g3u06c BI «a» none lit": [
+  "L maravichu @maravichu | maravichu, hetyma mbyky, hetyma puku",
+  "L mitã @mitã | guyra, mbyja, mitã",
+  "L ñandu guasu @ñandu guasu | guyra, karumbe-walk, ñandu guasu",
+  "R yvytu @yvytu | ndaipepói, yvytu, ndovevéi",
+  "L jetapa @jetapa | manduvi, jetapa, karréta"
+ ],
+ "g3u06c BI «b»": [
+  "L karumbe @karumbe-walk | karumbe-walk, guasu-walk, ñandu guasu",
+  "L Oveve @oveve | mbyja-omimbi, oñani, oveve",
+  "L lembu @lembu | lembu, tatu, jetapa",
+  "R *Apu'ã @apu'ã | arambosa, apu'ã, ajapo-tembiaporã",
+  "L *typycha @typycha | jepohei, typycha, mbeju-1"
+ ],
+ "g3u06c BI «b» none lit": [
+  "L karumbe @karumbe-walk | karumbe-walk, guasu-walk, ñandu guasu",
+  "L Oveve @oveve | mbyja-omimbi, oñani, oveve",
+  "L lembu @lembu | lembu, tatu, jetapa",
+  "R Ndovevéi @ndovevéi | hetyma mbyky, ndovevéi, michĩ",
+  "L okaru @karu | tuicha, karu, ndaha'éi"
  ]
 }

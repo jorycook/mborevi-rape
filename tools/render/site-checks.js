@@ -4917,7 +4917,8 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
     });
     await seeded(p, `return Object.assign(C.sample('g3', 'L2', 9), { home: 'g3' });`);
     /* (of each question map, the page with the most to read) */
-    for (const [id, game, state] of [['g1u02n1', 'letters'], ['g1u05n1', 'pick'], ['g2u06n3', 'song'], ['g3u01n1', 'meet'], ['g3u02n1', 'tale'], ['g3u02n2', 'wh', { t: 1, q: 1, open: true }], ['g3u05n2', 'wh', { t: 1, q: 2, open: true }], ['g3u04n1', 'steps'], ['g3u05n1', 'why'], ['g3u05n3', 'stars']]) {
+    for (const [id, game, state] of [['g1u02n1', 'letters'], ['g1u05n1', 'pick'], ['g2u06n3', 'song'], ['g3u01n1', 'meet'], ['g3u02n1', 'tale'], ['g3u02n2', 'wh', { t: 1, q: 1, open: true }], ['g3u05n2', 'wh', { t: 1, q: 2, open: true }], ['g3u04n1', 'steps'], ['g3u05n1', 'why'], ['g3u05n3', 'stars'],
+      ['g3u06n1', 'who'], ['g3u06n2', 'riddle'], ['g3u06n2', 'mine', { part: 'tell', who: 'karumbe' }], ['g3u06n3', 'verse'], ['g3u06n3', 'verse', { part: 'mine', pick: { who: 'mborevii', a: 'rhea', b: 'stone' } }]]) {
       await aA(p, 1); await go("app.act.go('Main');");
       await go(`const C = window.tpCourse; app.setState({ cur: '${id}', game: '${game}', screen: C.screenOf('${game}', C.session('${id}')), walk: null, warmed: '${id}' });`);
       if (state) { await p.evaluate(`((b) => { b.setState(${JSON.stringify(state)}); })(${BOARD('onBack')})`); await p.waitForTimeout(500); }
@@ -4968,7 +4969,11 @@ const copiesOf = (p) => p.evaluate(async (folder) => {
       ['g2u06n2', 'twister', { r: 1, stars: { 0: 1 } }], ...[0, 1, 2, 3, 4, 5].map((q) => ['g3u04n2', 'day', { q, right: true, said: true, voiced: true }]), ...[0, 1, 2].map((r) => ['g3u04n2', 'sentence', { r, done: true }]),
       ...[0, 1, 2, 3, 4, 5].map((q) => ['g3u05n1', 'why', { q, right: true, said: true, voiced: true }]), ['g3u05n1', 'why', { q: 0, wrong: [0], oops: true }], ['g3u05n1', 'why', { q: 5, finished: true, home: 3, bye: true }],
       ...[3, 4, 5].map((page) => ['g3u05n2', 'tale', { p: page }]),
-      ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map((q) => ['g3u05n3', 'stars', { q, right: true, said: true, voiced: true, awake: q > 4 }]), ['g3u05n3', 'stars', { q: 5, awake: true, said: true }], ...[1, 2].map((bye) => ['g3u05n3', 'stars', { q: 8, awake: true, finished: true, bow: true, bye }])];
+      ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map((q) => ['g3u05n3', 'stars', { q, right: true, said: true, voiced: true, awake: q > 4 }]), ['g3u05n3', 'stars', { q: 5, awake: true, said: true }], ...[1, 2].map((bye) => ['g3u05n3', 'stars', { q: 8, awake: true, finished: true, bow: true, bye }]),
+      ...[0, 1, 2].map((q) => ['g3u06n1', 'who', { q, k: 1, right: true, clear: true, put: true, sign: true }]), ['g3u06n1', 'who', { q: 2, finished: true, bye: true }],
+      ...[0, 1, 2, 3, 4].map((q) => ['g3u06n2', 'riddle', { q, when: 'told', up: true, given: 1, light: 0, named: true }]), ['g3u06n2', 'riddle', { q: 4, when: 'told', finished: true, chosen: 4, light: -2, named: true }],
+      ...['karumbe', 'ñandu guasu', "guyra'i"].map((who) => ['g3u06n2', 'mine', { part: 'tell', who }]), ['g3u06n2', 'mine', { part: 'lost', who: 'mbói', given: [], lost: true }],
+      ...[['karumbe', 'wind', 'star'], ['anguja', 'rhea', 'toad'], ['mborevii', 'monkey', 'stone']].flatMap(([who, a, b]) => ['told', 'mine', 'end'].map((part) => ['g3u06n3', 'verse', { part, p: part === 'told' ? 3 : -1, pick: { who, a, b }, star: part === 'end' }]))];
     const LARGE = [['g2u03n1', 'pick', { r: 0, wrong: [0, 1, 2] }], ['g1u06c', 'check', { r: 1, wrong: [0, 1, 2] }], ['g2u03n1', 'pick', { r: 0, said: true, voiced: false }], ['g2u05n2', 'place', { r: 0, said: true, voiced: false }]];
     for (const [size, by, list] of [[[390, 664], 1.15, SOME], [[390, 664], 1.3, SOME], [[360, 640], 1.5, LARGE], [[360, 640], 1.8, [['g2u06n2', 'twister', { r: 1, stars: { 0: 1 } }]]]]) for (const [id, game, state] of list) {
       await p.setViewportSize({ width: size[0], height: size[1] }); await aA(p, by); await go("window.__tpSalt = 'fit1'; app.act.go('Main');");

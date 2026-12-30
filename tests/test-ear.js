@@ -39,7 +39,8 @@ const timers = []; global.setTimeout = (fn) => { timers.push(fn); return 1; }; g
 const flush = () => { let n = 0; while (timers.length && n++ < 10000) timers.shift()(); };
 const load = (name) => { const s = fs.readFileSync('project/' + name + '.dc.html', 'utf8'); const js = /<script type="text\/x-dc" data-dc-script[^>]*>([\s\S]*?)<\/script>/.exec(s)[1]; return new Function(js + '\nreturn Component;')(); };
 const B = { Pick: load('Pick'), Check: load('Check'), YesNo: load('YesNo'), Catch: load('Catch'), Say: load('Say'), Letters: load('Letters'), Order: load('Order'), Build: load('Build'),
-  Meet: load('Meet'), Story: load('Story'), Pairs: load('Pairs'), Tonight: load('Tonight'), House: load('House'), Jars: load('Jars'), Day: load('Day'), Stars: load('Stars'), Why: load('Why'), Map: load('Map'), Make: load('Make') };
+  Meet: load('Meet'), Story: load('Story'), Pairs: load('Pairs'), Tonight: load('Tonight'), House: load('House'), Jars: load('Jars'), Day: load('Day'), Stars: load('Stars'), Why: load('Why'), Map: load('Map'), Make: load('Make'),
+  Who: load('Who'), Riddle: load('Riddle'), Mine: load('Mine'), Verse: load('Verse') };
 let now = 1e12; Date.now = () => now;
 const act = Object.assign({}, C.handlers(() => ({}), () => {}), { finish() {}, checked() {}, go() {}, open() {} });
 const SALTS = 8;
@@ -805,7 +806,7 @@ let crossed = 0;
         if (!has(key)) { crossed++; if (v.wave.mute !== 1 || v.wave.arcs !== 0 || v.listenAria !== 'Sin voz todavía: un grande lee la ' + (ask ? 'pregunta' : 'página') + ' en voz alta') say(game, 'the speaker of ' + key + ', which has no clip, is not crossed out (' + v.listenAria + ')'); }
         else if (v.wave.mute !== 0 || v.listenAria !== 'Ehendu: escuchá ' + (ask ? 'la pregunta' : 'esta página')) say(game, 'the speaker of ' + key + ', which has a clip, is crossed out');
       }
-      /* the questions of a tale, and the child's own tale: what the big speaker says */
+      /* the questions of a tale, and the child's own tale or poem: what the big speaker says */
       if (scr === 'Map') {
         const t = C.talesOf(s)[st.t], a = t.asks.filter((x) => x.wh === C.kindsOf(t)[st.q])[0], key = a.key, no = !has(key);
         if (no) crossed++;
@@ -813,8 +814,8 @@ let crossed = 0;
         v.look(); v = c.renderVals();
         if (/^Sin voz todavía/.test(v.page.aria) === has(t.pages[a.page - 1].key)) say(game, 'the page that tells it is labelled «' + v.page.aria + '»');
       }
-      if (scr === 'Make') {
-        const m = C.makeOf(s), lines = v.making ? [m.ask[C.MAKE[st.i]]] : C.madeTale(m, st.pick)[st.p].lines, no = !lines.some((x) => has(x.key));
+      if (scr === 'Make' || scr === 'Verse') {
+        const m = C.makeOf(s), p = C.verseOf(s), lines = v.making ? [m ? m.ask[C.MAKE[st.i]] : p.ask[['who', 'a', 'b'][st.i]]] : m ? C.madeTale(m, st.pick)[st.p].lines : C.madeVerse(p, st.pick), no = !lines.some((x) => has(x.key));
         if (no) crossed++;
         if ((v.wave.mute === 1) !== no || (v.wave.arcs === 0) !== no || /^Sin voz todavía/.test(v.listenAria) !== no) say(game, 'the speaker of ' + lines.map((x) => x.key).join(' and ') + (no ? ', without a clip, is not crossed out' : ', with a clip, is crossed out') + ' (' + v.listenAria + ')');
       }
@@ -843,13 +844,18 @@ let crossed = 0;
       if (scr === 'Stars') { const a = c.plan().asks[st.q || 0]; if (a && !has(a.ask.key) && !st.right && !st.waking && (v.wave.mute !== 1 || v.ask.a + v.ask.b + v.ask.c !== C.norm(a.ask.gn))) say(game, 'asks «' + a.ask.gn + '», which has no clip, by ear'); }
       /* why: and so is a deed */
       if (scr === 'Why') { const a = c.plan().asks[st.q || 0]; if (a && !has(a.ask.key) && !st.right && (v.wave.mute !== 1 || v.order.a + v.order.b + v.order.c !== C.norm(a.ask.gn))) say(game, 'asks «' + a.ask.gn + '», which has no clip, by ear'); }
+      /* who it is, and a riddle: and so is a clue */
+      if (scr === 'Who') { const a = c.at().clue; if (a && !has(a.say.key) && !st.right && (v.wave.mute !== 1 || v.order.a + v.order.b + v.order.c !== C.norm(a.say.gn))) say(game, 'tells «' + a.say.gn + '», which has no clip, by ear'); }
+      if (scr === 'Riddle') { const a = c.plan().asks[st.q || 0], l = a && a.lines[st.show || 0]; if (l && v.guessing && st.when === 'ask' && !st.asked && !has(l.key) && (v.wave.mute !== 1 || (v.order.a + v.order.b + v.order.c).indexOf(C.norm(l.gn)) < 0)) say(game, 'gives «' + l.gn + '», which has no clip, by ear'); }
+      /* the child's own riddle: a sentence with none has its sign from the start, and its speaker crossed out */
+      if (scr === 'Mine') v.rows.forEach((x) => { const no = !has(W(x.gn)); if (no) crossed++; if ((x.mute === 1) !== no || (no && !x.shown)) say(game, 'the speaker on «' + x.gn + '»' + (no ? ', which has no clip, is not crossed out, or has no sign' : ', which has a clip, is crossed out')); });
       now += 1000;
       if (scr === 'Meet' || scr === 'Say') v.next();
       else if (scr === 'Pick' || scr === 'Check') v.options.forEach((o) => o.pick());
       else if (scr === 'Build' || scr === 'Letters') v.keys.forEach((k) => k.tap());
       else if (scr === 'Story') { if (v.last) break; if (v.guessing) { v.guesses[0].pick(); flush(); v = c.renderVals(); } v.forward(E); }
       else if (scr === 'Map') v.options.forEach((o) => o.pick());
-      else if (scr === 'Make') { if (v.making) v.options[(i * 7) % v.options.length].pick(); else v.forward(E); }
+      else if (scr === 'Make' || scr === 'Verse') { if (v.making) v.options[(i * 7) % v.options.length].pick(); else v.forward(E); }
       else if (scr === 'YesNo') v.answers.forEach((o) => o.pick());
       else if (scr === 'Catch') v.stars.forEach((o) => o.pick());
       else if (scr === 'Order') v.cards.forEach((o) => o.pick());
@@ -858,6 +864,9 @@ let crossed = 0;
       else if (scr === 'Day') v.times.forEach((o) => { now += 1000; o.pick(); });
       else if (scr === 'Stars') v.stars.forEach((o) => { now += 1000; o.pick(); });
       else if (scr === 'Why') v.whys.forEach((o) => { now += 1000; o.pick(); });
+      else if (scr === 'Who') { v.options.forEach((o) => { now += 1000; o.pick(); }); v.next(); }
+      else if (scr === 'Riddle') { if (v.guessing) v.options.forEach((o) => { now += 1000; o.pick(); }); else v.next.tap(); }
+      else if (scr === 'Mine') { if (v.paper.on) v.next.go(); else if (v.options.length) v.options[(i * 7) % v.options.length].pick(); }
       else if (scr === 'Pairs') { const n = v.cards.length; for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) { v = c.renderVals(); v.cards[a].flip(); v = c.renderVals(); v.cards[b].flip(); flush(); } }
       flush(); v = c.renderVals();
     }

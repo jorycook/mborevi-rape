@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Hacé una poesía</title>
+<script src="./support.js"></script>
+<script src="./tp-sound.js"></script>
+<script src="./tp-course.js"></script>
+<script src="./tp-grades.js"></script>
+<script src="./tp-pics.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&amp;family=Baloo+2:wght@600;700;800&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:#2A1B3D;text-decoration:none}a:hover{color:#2A1B3D}
+button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([aria-disabled='true']),a:active:not([aria-disabled='true']){transform:translateY(2px) scale(.98)}
+/* the title, where the App moves the focus on a new screen: the keyboard's ring goes round it and the line under it */
+@supports selector(:has(*)){[data-ring="head"]>h1:focus-visible{outline:none}[data-ring="head"]:has(>h1:focus-visible){outline:2px solid currentColor;outline-offset:3px;border-radius:10px;z-index:2;pointer-events:none}}
+@keyframes tp-tw{0%,100%{opacity:1;animation-timing-function:steps(10)}50%{opacity:.35;animation-timing-function:steps(10)}}
+@keyframes tp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes tp-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+@keyframes tp-legA{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
+@keyframes tp-legB{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+@keyframes tp-blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.12)}}
+@keyframes tp-talk-a{0%{opacity:1}50%{opacity:0}100%{opacity:0}}
+@keyframes tp-talk-b{0%{opacity:0}50%{opacity:1}100%{opacity:1}}
+@keyframes tp-hop-a{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}38%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}76%{transform:scale(1.06,.9)}88%{transform:scale(.98,1.03)}100%{transform:none}}
+@keyframes tp-hop-b{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}38%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}76%{transform:scale(1.06,.9)}88%{transform:scale(.98,1.03)}100%{transform:none}}
+@keyframes tp-hop2-a{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}22%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}44%{transform:scale(1.05,.92)}50%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}68%{transform:translateY(-9%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}86%{transform:scale(1.04,.94)}100%{transform:none}}
+@keyframes tp-hop2-b{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}22%{transform:translateY(-18%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}44%{transform:scale(1.05,.92)}50%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}68%{transform:translateY(-9%);animation-timing-function:cubic-bezier(.6,0,.8,.4)}86%{transform:scale(1.04,.94)}100%{transform:none}}
+@keyframes tp-recoil-a{0%,100%{transform:none}30%{transform:translateX(-4%) rotate(-5deg)}}
+@keyframes tp-recoil-b{0%,100%{transform:none}30%{transform:translateX(-4%) rotate(-5deg)}}
+@keyframes tp-perk-a{0%,100%{transform:none}40%{transform:translateY(-3%)}}
+@keyframes tp-perk-b{0%,100%{transform:none}40%{transform:translateY(-3%)}}
+@keyframes tp-in-a{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes tp-in-b{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes tp-deal-a{0%{transform:translateY(14px) scale(.92);opacity:0}100%{transform:none;opacity:1}}
+@keyframes tp-deal-b{0%{transform:translateY(14px) scale(.92);opacity:0}100%{transform:none;opacity:1}}
+@keyframes tp-pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes tp-pop-big{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes tp-yes{0%{transform:scale(1)}35%{transform:scale(1.1)}65%{transform:scale(.97)}100%{transform:scale(1)}}
+@keyframes tp-yes-big{0%{transform:scale(1)}40%{transform:scale(1.35)}70%{transform:scale(.94)}100%{transform:scale(1)}}
+@keyframes tp-dot{0%{transform:scale(1.7)}100%{transform:none}}
+@keyframes tp-nudge{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
+@keyframes tp-nudge-a{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
+@keyframes tp-nudge-b{0%,60%,100%{transform:none}30%{transform:scale(1.08)}}
+@keyframes tp-nudge-x{0%,100%{transform:none}50%{transform:translateX(6px)}}
+@keyframes tp-wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
+@keyframes tp-ring{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+@keyframes tp-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes tp-float-a{0%,100%{transform:translate(0,0)}25%{transform:translate(10px,-8px)}50%{transform:translate(14px,4px)}75%{transform:translate(-6px,12px)}}
+@keyframes tp-float-b{0%,100%{transform:translate(0,0)}25%{transform:translate(-12px,6px)}50%{transform:translate(-4px,-12px)}75%{transform:translate(8px,-6px)}}
+@keyframes tp-hang{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-7px) rotate(1.2deg)}}
+@keyframes tp-flap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.55)}}
+@keyframes tp-pass{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes tp-leap{0%,100%{transform:scale(1.06,.9)}50%{transform:translateY(-32%)}}
+@keyframes tp-swell{0%{transform:scale(.72,.8)}30%{transform:scale(.9,.94)}42%{transform:scale(.86,.9)}78%{transform:scale(1.08,1.06)}100%{transform:none}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div data-need="712" style="width: 390px; height: var(--list-h, 844px); position: relative; overflow: hidden; box-sizing: border-box; padding: 50px 16px 34px; background: #FFF7EC; color: #2A1B3D; font-family: 'Nunito', 'Avenir Next', sans-serif; display: flex; flex-direction: column">
+
+<div style="display: flex; align-items: center; gap: 10px; min-height: 44px; flex-shrink: 0">
+<a href="Tonight.dc.html" onClick="{{ close }}" aria-label="Cerrar el juego" style="width: 64px; height: 64px; margin: -10px -10px -10px -16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+<div data-ring="head" style="flex-grow: 1; display: flex; flex-direction: column; min-width: 0">
+<h1 lang="gn" style="margin: 0; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 19px; line-height: 1.05">{{ titleGn }}</h1>
+<div style="font-size: 12px; font-weight: 700; color: #5C4E86">{{ titleEs }}</div>
+</div>
+<div role="img" aria-label="{{ dotsAria }}" style="display: flex; gap: 4px; flex-shrink: 0">
+<sc-for list="{{ dots }}" as="d" hint-placeholder-count="3">
+<div style="width: 12px; height: 12px; border-radius: 6px; background: {{ d.bg }}; border: 2px solid #3B2418; box-sizing: border-box; animation: {{ d.anim }}"></div>
+</sc-for>
+</div>
+</div>
+
+<div style="position: relative; margin-top: 10px; width: 358px; height: {{ stage.tall }}; border-radius: 28px; overflow: hidden; border: 3px solid #3B2418; box-sizing: border-box; background: #1E1460; flex-shrink: 0">
+<div role="img" aria-label="{{ stage.aria }}" style="position: absolute; left: -1px; bottom: 0; width: 354px; height: 320px; background: linear-gradient(180deg, #140D45 0%, #1E1460 30%, #4B379C 78%)">
+<svg viewBox="0 0 352 320" width="352" height="320" aria-hidden="true" style="position: absolute; left: 0; top: 0; display: block">
+<path d="{{ field.dim }}" fill="#FFF6DD" opacity="0.5"/>
+<path d="{{ field.sparks }}" fill="#FFF6DD"/>
+<path d="{{ field.dots }}" fill="#FFF6DD" style="animation: {{ stage.twinkle }}"/>
+</svg>
+<div style="position: absolute; left: 0; top: 0; width: 140px; height: 140px; transform-origin: 50% 50%; transform: {{ stage.moon }}; transition: transform 900ms cubic-bezier(.3,.7,.3,1)">
+<svg viewBox="0 0 140 140" width="140" height="140" aria-hidden="true" style="display: block; overflow: visible"><circle cx="70" cy="70" r="68" fill="#FFE7A3" opacity="0.18"/><circle cx="70" cy="70" r="54" fill="#FFE7A3" stroke="#2A1B3D" stroke-width="3"/><path d="M44 52a9 7 0 1 0 18 0a9 7 0 1 0 -18 0ZM82 92a11 8 0 1 0 22 0a11 8 0 1 0 -22 0ZM48 94a5 4 0 1 0 10 0a5 4 0 1 0 -10 0Z" fill="#F5CF7E"/></svg>
+</div>
+<div style="position: absolute; left: 0; top: 0; width: 352px; height: 400px; transform: {{ stage.land }}; transition: transform 900ms cubic-bezier(.3,.7,.3,1)">
+<svg viewBox="0 0 352 400" width="352" height="400" aria-hidden="true" style="position: absolute; left: 0; top: 0; display: block; overflow: visible"><path d="M-6 236C40 206 92 208 138 226C186 244 232 214 278 208C312 204 338 212 358 222V400H-6Z" fill="#35538A" stroke="#131F45" stroke-width="3"/><path d="M-6 262C60 246 130 250 190 254C250 258 310 246 358 252V400H-6Z" fill="#2A4576" stroke="#131F45" stroke-width="3"/></svg>
+<div style="position: absolute; left: 0; top: 256px; width: 704px; height: 64px; animation: {{ stage.pass }}"><svg viewBox="0 0 704 64" width="704" height="64" aria-hidden="true" style="display: block"><path d="{{ stage.tufts }}" fill="none" stroke="#6E8FC9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<sc-for list="{{ stage.cast }}" as="a" hint-placeholder-count="3">
+<div style="position: absolute; left: 0; top: 0; width: 200px; height: 200px; transform: {{ a.at }}; transition: {{ a.glide }}">
+<div style="position: absolute; left: {{ a.shade.x }}; top: {{ a.shade.y }}; width: {{ a.shade.w }}; height: 10px; border-radius: 50%; background: #0B0726; opacity: {{ a.shade.o }}"></div>
+<div style="position: absolute; left: 0; top: 0; width: 200px; height: 200px; transform-origin: 50% 100%; animation: {{ a.come }}">
+<div style="position: absolute; left: 0; top: 0; width: 200px; height: 200px; transform-origin: 50% 100%; transform: {{ a.lean }}; animation: {{ a.move }}">
+<sc-for list="{{ a.layers }}" as="l" hint-placeholder-count="2">
+<div style="position: absolute; left: {{ l.x }}; top: {{ l.y }}; width: {{ l.w }}; height: {{ l.w }}; opacity: {{ l.o }}; transform: {{ l.t }}; transform-origin: {{ l.from }}; animation: {{ l.anim }}">
+<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true" style="display: block; overflow: visible">
+<path d="{{ l.p.f0.d }}" fill="{{ l.p.f0.fill }}" stroke="{{ l.edge }}" stroke-width="{{ l.sw }}" stroke-linejoin="round" fill-rule="{{ l.p.rule }}"/>
+<path d="{{ l.p.f1.d }}" fill="{{ l.p.f1.fill }}" stroke="{{ l.edge }}" stroke-width="{{ l.sw }}" stroke-linejoin="round"/>
+<path d="{{ l.p.f2.d }}" fill="{{ l.p.f2.fill }}" stroke="{{ l.edge }}" stroke-width="{{ l.sw }}" stroke-linejoin="round"/>
+<path d="{{ l.p.f3.d }}" fill="{{ l.p.f3.fill }}" stroke="{{ l.edge }}" stroke-width="{{ l.sw }}" stroke-linejoin="round"/>
+<path d="{{ l.p.f4.d }}" fill="{{ l.p.f4.fill }}" stroke="{{ l.edge }}" stroke-width="{{ l.sw }}" stroke-linejoin="round"/>
+<path d="{{ l.p.f5.d }}" fill="{{ l.p.f5.fill }}" stroke="{{ l.edge }}" stroke-width="{{ l.sw }}" stroke-linejoin="round"/>
+<path d="{{ l.p.pink }}" fill="{{ l.blush }}" opacity="0.75"/>
+<path d="{{ l.p.white }}" fill="#FFFFFF"/>
+<path d="{{ l.p.ink }}" fill="#2A1B3D"/>
+<path d="{{ l.p.line }}" fill="none" stroke="{{ l.pen }}" stroke-width="{{ l.lw }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{ stage.streaks }}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: absolute; left: 0; top: 96px; width: 704px; height: 180px; animation: tp-pass 1100ms linear infinite"><svg viewBox="0 0 704 180" width="704" height="180" style="display: block"><path d="M128 18h44M96 64h36M150 104h26M300 34h30M290 150h40M20 134h34M480 18h44M448 64h36M502 104h26M652 34h30M642 150h40M372 134h34" fill="none" stroke="#DCEBFF" stroke-width="4.500" stroke-linecap="round" opacity="0.9"/></svg></div>
+</sc-if>
+<sc-if value="{{ stage.empty }}" hint-placeholder-val="{{ true }}">
+<div aria-hidden="true" data-tap="" onClick="{{ stage.tap }}" style="position: absolute; left: 116px; top: 150px; width: 120px; height: 120px; box-sizing: border-box; border-radius: 60px; animation: {{ stage.hop }}; border: 4px dashed #FFE7A3; display: flex; align-items: center; justify-content: center; font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 72px; line-height: 1; color: #FFE7A3">?</div>
+</sc-if>
+</div>
+</div>
+
+<sc-if value="{{ making }}" hint-placeholder-val="{{ true }}">
+<div style="position: relative; margin-top: 10px; display: flex; align-items: center; gap: 12px; min-height: 64px; flex-shrink: 0; animation: {{ turn }}">
+<button type="button" onClick="{{ listen }}" ref="{{ earRef }}" aria-label="{{ listenAria }}" style="width: 64px; height: 64px; box-sizing: border-box; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #2A1B3D; animation: {{ earAnim }}">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/><path d="M16 9l5 6M21 9l-5 6" opacity="{{ wave.mute }}"/></svg>
+</button>
+<sc-if value="{{ asking }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<div lang="gn" style="align-self: flex-start; margin: 0 -6px; padding: 0 6px; border-radius: 10px; background: {{ ask.mark }}; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ ask.size }}; line-height: 1.2; transition: background 300ms ease">{{ ask.gn }}</div>
+<div style="font-size: 15px; font-weight: 700; color: #4A3D72; line-height: 1.3">{{ ask.es }}</div>
+</div>
+</sc-if>
+<sc-if value="{{ rhyming }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; min-width: 0">
+<sc-for list="{{ pair }}" as="l" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 4px">
+<div lang="gn" role="img" aria-label="{{ l.gn }}" style="margin: 0 -4px; padding: 0 4px; border-radius: 9px; background: {{ l.mark }}; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ l.size }}; line-height: 1.15; white-space: nowrap">{{ l.stem }}<span style="color: #B4560A">{{ l.tail }}</span>{{ l.stop }}</div>
+<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="flex-shrink: 0; animation: {{ l.star }}"><path d="{{ dot }}" fill="#FFD34E" stroke="#3B2418" stroke-width="2" stroke-linejoin="round"/></svg>
+</div>
+</sc-for>
+<div style="font-size: 14px; font-weight: 800; color: #B4560A; line-height: 1.2; opacity: {{ alikeO }}; animation: {{ alikeAnim }}">¡Terminan igual!</div>
+</div>
+</sc-if>
+</div>
+<div style="position: relative; margin-top: 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; flex-shrink: 0">
+<sc-for list="{{ options }}" as="o" hint-placeholder-count="3">
+<button type="button" onClick="{{ o.pick }}" aria-label="{{ o.aria }}" aria-pressed="{{ o.on }}" style="position: relative; min-height: 146px; box-sizing: border-box; padding: 3px 3px 4px; border-radius: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: 3px solid #3B2418; background: {{ o.bg }}; box-shadow: {{ o.shadow }}; color: #2A1B3D; animation: {{ o.anim }}">
+<svg viewBox="0 0 100 100" width="{{ o.size }}" height="{{ o.size }}" aria-hidden="true" style="flex-shrink: 0">
+<path d="{{ o.pic.f0.d }}" fill="{{ o.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ o.pic.rule }}"/>
+<path d="{{ o.pic.f1.d }}" fill="{{ o.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ o.pic.f2.d }}" fill="{{ o.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ o.pic.f3.d }}" fill="{{ o.pic.f3.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ o.pic.f4.d }}" fill="{{ o.pic.f4.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ o.pic.f5.d }}" fill="{{ o.pic.f5.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ o.pic.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ o.pic.white }}" fill="#FFFFFF"/>
+<path d="{{ o.pic.ink }}" fill="#2A1B3D"/>
+<path d="{{ o.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ o.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<span style="display: flex; flex-direction: column; min-width: 0; text-align: center">
+<span lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ o.font }}; line-height: 1.1">{{ o.gn }}</span>
+<span style="margin-top: 3px; font-size: 13px; font-weight: 700; line-height: 1.15; color: #5C4E86">{{ o.es }}</span>
+</span>
+</button>
+</sc-for>
+</div>
+<div style="flex-grow: 1"></div>
+<div style="margin-top: 12px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; flex-shrink: 0">
+<sc-for list="{{ parts }}" as="w" hint-placeholder-count="4">
+<button type="button" onClick="{{ w.go }}" aria-label="{{ w.aria }}" aria-disabled="{{ w.off }}" style="position: relative; height: 76px; box-sizing: border-box; padding: 2px 2px 3px; border-radius: 18px; border: 3px {{ w.line }} #3B2418; background: {{ w.bg }}; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #2A1B3D; animation: {{ w.hop }}">
+<sc-if value="{{ w.now }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; inset: -8px; border-radius: 24px; border: 3px solid #B4560A; pointer-events: none"></span></sc-if>
+<span style="display: flex; align-items: center; opacity: {{ w.o }}; animation: {{ w.anim }}">
+<sc-for list="{{ w.pics }}" as="q" hint-placeholder-count="1">
+<svg viewBox="0 0 100 100" width="{{ q.size }}" height="{{ q.size }}" aria-hidden="true">
+<path d="{{ q.pic.f0.d }}" fill="{{ q.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ q.pic.rule }}"/>
+<path d="{{ q.pic.f1.d }}" fill="{{ q.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ q.pic.f2.d }}" fill="{{ q.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ q.pic.f3.d }}" fill="{{ q.pic.f3.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ q.pic.f4.d }}" fill="{{ q.pic.f4.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ q.pic.f5.d }}" fill="{{ q.pic.f5.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ q.pic.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ q.pic.white }}" fill="#FFFFFF"/>
+<path d="{{ q.pic.ink }}" fill="#2A1B3D"/>
+<path d="{{ q.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ q.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</sc-for>
+</span>
+<sc-if value="{{ w.named }}" hint-placeholder-val="{{ true }}"><span lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ w.size }}; line-height: 1.1; white-space: nowrap">{{ w.word }}</span></sc-if>
+<sc-if value="{{ w.open }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 30px; line-height: 1; color: #5C4E86">?</span></sc-if>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ told }}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; margin-top: 10px; display: flex; flex-direction: column; flex-shrink: 0; animation: {{ turn }}">
+<sc-for list="{{ poem }}" as="l" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 5px">
+<div lang="gn" role="img" aria-label="{{ l.gn }}" style="margin: 0 -6px; padding: 0 6px; border-radius: 10px; background: {{ l.mark }}; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ l.size }}; line-height: 1.25; white-space: nowrap; transition: background 300ms ease">{{ l.stem }}<span style="color: {{ l.ink }}">{{ l.tail }}</span>{{ l.stop }}</div>
+<sc-if value="{{ l.alike }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="flex-shrink: 0"><path d="{{ dot }}" fill="{{ l.fill }}" stroke="#3B2418" stroke-width="2" stroke-linejoin="round"/></svg></sc-if>
+</div>
+</sc-for>
+<div style="margin-top: 3px; min-height: 40px; display: grid; font-weight: 700; color: #4A3D72; line-height: 1.3"><div aria-hidden="true" style="grid-area: 1 / 1; font-size: 14px; visibility: hidden">{{ meaning.whole }}</div><div style="grid-area: 1 / 1; font-size: {{ meaning.size }}">{{ meaning.es }}</div></div>
+</div>
+<div style="margin-top: 6px; display: flex; align-items: center; justify-content: space-between; min-height: 64px; flex-shrink: 0">
+<button type="button" onClick="{{ listen }}" aria-label="{{ listenAria }}" style="height: 64px; box-sizing: border-box; padding: 0 20px; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; gap: 8px; color: #2A1B3D; animation: {{ bumpAnim }}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/><path d="M16 9l5 6M21 9l-5 6" opacity="{{ wave.mute }}"/></svg>
+<span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 17px">Ehendu</span>
+</button>
+<div aria-hidden="true" style="margin-right: 6px"><dc-import name="Mborevi" pose="{{ pose }}" size="80" flip="true" talk="{{ talk }}" hint-size="80px,65px"></dc-import></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ mine }}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 78px; flex-shrink: 0; animation: {{ turn }}">
+<div style="display: flex; flex-direction: column; min-width: 0"><div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 26px; line-height: 1.1; color: {{ say.ink }}">{{ say.gn }}</div><div style="font-size: 16px; font-weight: 700; color: #5C4E86; line-height: 1.3">{{ say.es }}</div></div>
+<div aria-hidden="true" style="margin-right: 6px; flex-shrink: 0"><dc-import name="Mborevi" pose="{{ pose }}" size="96" flip="true" talk="{{ talk }}" hint-size="96px,78px"></dc-import></div>
+</div>
+<div style="margin-top: 8px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; flex-shrink: 0">
+<sc-for list="{{ clues }}" as="w" hint-placeholder-count="4">
+<button type="button" onClick="{{ w.open }}" aria-label="{{ w.aria }}" aria-pressed="{{ w.on }}" style="height: 80px; box-sizing: border-box; padding: 0; border-radius: 20px; border: 3px solid #3B2418; background: {{ w.bg }}; box-shadow: 0 3px 0 #3B2418; display: flex; align-items: center; justify-content: center; color: #2A1B3D; animation: {{ w.anim }}">
+<svg viewBox="0 0 100 100" width="62" height="62" aria-hidden="true">
+<path d="{{ w.pic.f0.d }}" fill="{{ w.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round" fill-rule="{{ w.pic.rule }}"/>
+<path d="{{ w.pic.f1.d }}" fill="{{ w.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ w.pic.f2.d }}" fill="{{ w.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ w.pic.f3.d }}" fill="{{ w.pic.f3.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ w.pic.f4.d }}" fill="{{ w.pic.f4.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ w.pic.f5.d }}" fill="{{ w.pic.f5.fill }}" stroke="#2A1B3D" stroke-width="3" stroke-linejoin="round"/>
+<path d="{{ w.pic.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ w.pic.white }}" fill="#FFFFFF"/>
+<path d="{{ w.pic.ink }}" fill="#2A1B3D"/>
+<path d="{{ w.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ w.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</button>
+</sc-for>
+</div>
+<div style="margin-top: 14px; min-height: 54px; flex-shrink: 0">
+<sc-if value="{{ opened }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<div lang="gn" style="align-self: flex-start; margin: 0 -6px; padding: 0 6px; border-radius: 10px; background: {{ line.mark }}; font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ line.size }}; line-height: 1.2; white-space: nowrap; transition: background 300ms ease">{{ line.gn }}</div>
+<div style="font-size: 16px; font-weight: 700; color: #4A3D72; line-height: 1.3">{{ line.es }}</div>
+</div>
+</sc-if>
+<sc-if value="{{ closed }}" hint-placeholder-val="{{ true }}"><div style="font-size: 15px; font-weight: 700; color: #5C4E86; line-height: 1.35">Decí las cuatro partes, una por dibujo.<br/>¿No te acordás de una? Tocá su dibujo.</div></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; margin-top: 10px; box-sizing: border-box; padding: 10px 16px 12px; border-radius: 28px; background: #FFFFFF; color: #2A1B3D; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; animation: tp-pop 420ms ease-out">
+<div style="display: flex; align-items: center; gap: 12px">
+<svg viewBox="0 0 64 64" width="60" height="60" aria-hidden="true" style="flex-shrink: 0"><path d="{{ bigStar }}" fill="#FFD34E" stroke="#3B2418" stroke-width="3" stroke-linejoin="round"/><path d="M22 31q3.6-5 7.2 0M34.8 31q3.6-5 7.2 0M27 38q5 5 10 0" fill="none" stroke="#3B2418" stroke-width="2.8" stroke-linecap="round"/></svg>
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+<div lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 28px; line-height: 1">Iporãite!</div>
+<sc-if value="{{ fresh }}" hint-placeholder-val="{{ true }}"><div lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 17px; line-height: 1.25">Rehupyty peteĩ mbyja.</div></sc-if>
+<div style="font-size: 14px; font-weight: 700; color: #5C4E86; line-height: 1.3">{{ doneLine }}</div>
+</div>
+</div>
+<sc-if value="{{ written }}" hint-placeholder-val="{{ true }}">
+<div lang="gn" style="padding: 6px 12px; border-radius: 16px; background: #FFF3CF; display: flex; flex-direction: column">
+<sc-for list="{{ poem }}" as="l" hint-placeholder-count="4">
+<div style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ l.small }}; line-height: 1.3; white-space: nowrap">{{ l.gn }}</div>
+</sc-for>
+</div>
+<button type="button" onClick="{{ another }}" style="height: 64px; box-sizing: border-box; padding: 0 20px; border-radius: 32px; background: #FFF7EC; border: 3px solid #3B2418; font-size: 16px; font-weight: 800; color: #2A1B3D">Inventar otra</button>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ turning }}" hint-placeholder-val="{{ false }}">
+<div style="flex-grow: 1"></div>
+<div style="margin-top: 10px; padding-bottom: 5px; display: flex; align-items: center; gap: 10px; flex-shrink: 0">
+<sc-if value="{{ telling }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ prev }}" aria-label="Volver atrás" style="width: 64px; height: 64px; box-sizing: border-box; border-radius: 32px; background: #FFFFFF; border: 3px solid #3B2418; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+</sc-if>
+<a href="Tonight.dc.html" onClick="{{ forward }}" ref="{{ doneRef }}" aria-disabled="{{ waits }}" style="flex-grow: 1; height: 64px; box-sizing: border-box; border-radius: 32px; background: #FFD34E; border: 3px solid #3B2418; box-shadow: 0 5px 0 #3B2418; display: flex; align-items: center; justify-content: center; gap: 10px; color: #2A1B3D; opacity: {{ forwardO }}; animation: {{ nudge }}">
+<span lang="gn" style="font-family: 'Baloo 2', 'Nunito', sans-serif; font-weight: 800; font-size: 22px">{{ onward.gn }}</span>
+<span style="font-size: 15px; font-weight: 800; color: #5C4E86">{{ onward.es }}</span>
+</a>
+</div>
+</sc-if>
+
+<div role="status" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"><span lang="gn">{{ praise }}</span>{{ announce }}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":null},"act":{"editor":null},"$preview":{"width":390,"height":844}}'>
+/* Ejapo peteĩ ñe'ẽpoty («Hacé una poesía», 3.º grado unit 6): the night's poem says of somebody four things done as
+   somebody else does them («yvytúicha oñani», runs like the wind); here the child makes one of their own, and says it.
+   - Three questions, each heard and written, with three pictures to choose from (tpCourse.verseOf): who it is about,
+     and two lines of three each; the last two lines are there already. There is no wrong answer: what is chosen is said
+     and done at once on the stage above, by the child's own hero beside the one like whom it is done: both run in the
+     same wind, both walk on a rhea's long legs, both swell as a toad does; and beside the stone everything stands
+     still. The speaker says what stands written beside it: the question, or what was just chosen. The four places below
+     keep what was chosen; a tap on one goes back to its question and changes it. 27 different poems.
+   - Two lines that end in the same vowel, tilde aside, show it: that vowel in another colour and a star at the end of
+     each («¡Terminan igual!»). It is never asked for, only noticed.
+   - The poem is then told, its four lines written (tpCourse.madeVerse), each lit and done on the stage as it is said;
+     «Ehendu» says it again. The first time «Ndeháma!», the child's turn, waits, dimmed, until the poem has been heard
+     to its end (a tap on it while nothing is said tells it). Not so on a night whose star is won, or where nothing can
+     play.
+   - Then the child says it: one picture for each line, the words put away; a tap on one opens its line, for a child who
+     has forgotten it. Nobody records nor judges it: «Ya la dije» is the child's own word.
+   - The end card: the hero bows with those of the poem, the star (a night played again keeps the one it had), the poem
+     to be said at home, and «Inventar otra», which starts anew, its cards in another order; the star stays won.
+   Where nothing can be heard (the voice off, or lost) everything is written at once, and the poem is told line by line,
+   each as long as it takes to read. How somebody stands says what is done with motion off too.
+   The close button, and the phone's Back, go back to tonight's games, keeping the star once it is won. On its own
+   (silent, always the same): 3.º grado, unit 6, night 3; or the step a test or a screenshot asks for
+   (tpCourse.sampleOf). */
+const INK = '#2A1B3D', LIGHT = '#DCEBFF', NONE = 'M0 0';
+const n1 = (v) => Math.round(v * 10) / 10;
+/* shapes: a disc; a limb from one point to another, r thick; rays round a point (n of them, out to r, in to q) */
+const disc = (x, y, rx, ry) => 'M' + n1(x - rx) + ' ' + y + 'a' + rx + ' ' + (ry || rx) + ' 0 1 0 ' + n1(2 * rx) + ' 0a' + rx + ' ' + (ry || rx) + ' 0 1 0 ' + n1(-2 * rx) + ' 0Z';
+const limb = (x1, y1, x2, y2, r) => {
+const d = Math.hypot(x2 - x1, y2 - y1), x = (y1 - y2) / d * r, y = (x2 - x1) / d * r, arc = 'A' + r + ' ' + r + ' 0 0 0 ';
+return 'M' + n1(x1 + x) + ' ' + n1(y1 + y) + 'L' + n1(x2 + x) + ' ' + n1(y2 + y) + arc + n1(x2 - x) + ' ' + n1(y2 - y) + 'L' + n1(x1 - x) + ' ' + n1(y1 - y) + arc + n1(x1 + x) + ' ' + n1(y1 + y) + 'Z';
+};
+const rays = (x, y, r, q, n, turn) => 'M' + Array.from({ length: 2 * n }, (_, i) => { const a = turn + i * Math.PI / n, d = i % 2 ? q : r; return n1(x + d * Math.cos(a)) + ' ' + n1(y + d * Math.sin(a)); }).join('L') + 'Z';
+/* What the pictures of the app have not, drawn as they are (f: outlined fills; pink, white, ink, line): the mouse on
+   the run in two steps, the small tapir without his bubble in two steps, each of the three with its legs drawn up and
+   asleep, a rhea without her legs and a long leg for whoever walks like her, the wind apart from its gusts, a bird in
+   the air with her wings up and down, a wing for whoever flies like her, a child asleep, a bed. */
+const MOUSE = { tail: 'M17 63C4 65 -5 56 -4 46C-4 40 2 37 8 36.4A2.6 2.6 0 0 1 8.6 41.6C3 42.6 1 45 1.4 50C2 56 8 59 17 57Z', body: 'M15 66C9 55 14 43 27 40C37 37 47 39 54 40C60 31 75 31 83 40C89 46 95 51 96 57C96 62 90 64 84 64C78 67 73 69 67 70C58 78 27 79 15 66Z' };
+const mouse = (far, near, more) => Object.assign({
+f: [[MOUSE.tail, '#F79DB1'], [disc(77, 31, 11) + far, '#A2A7B8'], [MOUSE.body, '#B4B8C6'], [disc(60, 32, 15) + near, '#B4B8C6'], [disc(60, 32, 9) + disc(94, 56, 4.4), '#FFB3C6']],
+pink: disc(75, 57, 4, 2.6), white: disc(83.2, 46.4, 1.2), ink: disc(81.6, 48, 3.8) + limb(87, 61, 97, 65, 1) + limb(85, 63, 93, 70, 1), line: 'M85 60q3 2 5.4-.6'
+}, more);
+const TAPIR = { body: 'M11.8 70.1C7.7 68.7 5.9 72.8 8.2 74.6C9.5 75.6 10.9 75.1 11.8 74.2ZM10.5 74.6C10.5 61 24.1 55.6 38.6 57.4C50.5 58.7 56.8 65.6 55.9 74.6C55 83.7 45 87.4 33.2 87.4C20.5 87.4 10.5 84.6 10.5 74.6Z', head: 'M49.4 77.3C45.2 70.7 46.6 59.4 56 54.7C63.5 51 72 52.8 75.7 57.5C80.4 58.9 85.6 63.2 86.1 68.8C86.5 72.6 83.7 74.9 80.9 74C79 73 78.5 71.2 76.7 71.2C75.7 75.4 71.5 80.1 64.9 81C57.9 82 51.8 80.6 49.4 77.3Z',
+star: 'M48.6 39.4L50.5 43.3L54.9 44L51.7 47L52.5 51.3L48.6 49.3L44.7 51.3L45.5 47L42.3 44L46.7 43.3Z',
+marks: 'M13.4 69.8C21 65.4 29 71 38.4 68A1.3 1.3 0 0 0 37.8 65.6C29 68.4 21 62.8 12.4 67.6A1.3 1.3 0 0 0 13.4 69.8ZM13 77.8C22 74.6 31 79.4 42 76.2A1.3 1.3 0 0 0 41.4 73.8C31 77 22 72 12.2 75.4A1.3 1.3 0 0 0 13 77.8ZM17 84.6C25 82 32 86.4 40.2 84.2A1.3 1.3 0 0 0 39.6 81.8C32 84 25 79.4 16.2 82.2A1.3 1.3 0 0 0 17 84.6Z' + disc(22, 61.8, 1.6) + disc(32.5, 60.4, 1.7) };
+const tapir = (far, near, more) => Object.assign({
+f: [[far, '#7F5236'], [TAPIR.body, '#A0704E'], [near, '#A0704E'], [disc(54.1, 50.5, 5.6, 7.5), '#A0704E'], [TAPIR.head, '#A0704E'], [TAPIR.star, '#FFD34E']],
+pink: disc(63.5, 72.1, 3.5, 2.3) + disc(54.1, 50.2, 2.8, 4.4), white: TAPIR.marks + disc(68.5, 63.2, 1.3), ink: disc(67.2, 65.1, 3.5, 4) + disc(84, 70.7, 1.1, 1.4) + 'M67.3 74.9Q70.1 75.5 72.9 74.9C72.9 79.6 67.3 79.6 67.3 74.9Z'
+}, more);
+const OWN = {
+'anguja-run': mouse(limb(66, 67, 78, 81, 4.4) + limb(37, 70, 24, 83, 4.8), limb(72, 65, 87, 76, 4.6) + limb(28, 68, 11, 77, 5)),
+'anguja-run~2': mouse(limb(73, 66, 71, 82, 4.4) + limb(37, 70, 32, 85, 4.8), limb(68, 67, 58, 82, 4.6) + limb(30, 69, 43, 82, 5)),
+'anguja-up': mouse('', ''),
+'anguja-shut': mouse('', '', { white: NONE, ink: limb(87, 61, 97, 65, 1) + limb(85, 63, 93, 70, 1), line: 'M77.4 48.4q4 3.4 8 .4M85 60q3 2 5.4-.6' }),
+tapir: tapir(limb(27.8, 83, 27.8, 90, 4.5) + limb(56.4, 82, 56.4, 90, 4.5), limb(20.4, 84, 20.4, 91, 4.5) + limb(49.5, 83, 49.5, 91, 4.5)),
+'tapir~2': tapir(limb(28, 83, 35, 90, 4.5) + limb(55, 82, 47.5, 90, 4.5), limb(21, 83.5, 13.5, 90, 4.5) + limb(48.5, 83, 56, 90, 4.5)),
+'tapir-up': tapir(NONE, NONE),
+'tapir-shut': tapir(NONE, NONE, { white: TAPIR.marks, ink: disc(84, 70.7, 1.1, 1.4), line: 'M63.7 66.1q3.6 3.1 7.1 0M68.3 76.1q1.8 1 3.6 0' }),
+rhea: { f: [['M18 58C18 44 32 38 48 40C58 42 64 48 66 56C66 66 56 72 40 72C26 72 18 66 18 58Z', '#B8A68E'], ['M58 48C62 36 64 24 70 16C74 10 82 12 82 18C82 24 76 26 74 32C70 42 70 52 66 56Z', '#C9B8A0'], ['M80 16L92 20L80 22Z', '#FFB547']], white: disc(76.8, 15.2, 0.9), ink: disc(76, 16, 2.4), line: 'M28 56q10-8 22 0' },
+leg: { f: [['M46.6 0H53.4L55 39A5.4 5.4 0 0 1 54.6 49L53 84H66A3 3 0 0 1 66 90H49.6A3 3 0 0 1 46.4 86.8L47.4 49A5.4 5.4 0 0 1 47.6 39Z', '#FFB547']] },
+cloud: { f: [['M22 64C6 64 4 44 20 42C20 26 42 20 50 32C62 26 74 36 70 48C76 58 66 66 58 64Z', LIGHT]], pink: disc(31, 51, 4, 2.6) + disc(61, 51, 4, 2.6), ink: disc(38, 44, 3) + disc(54, 44, 3), line: 'M44 54a4 3.6 0 1 0 8 0a4 3.6 0 1 0-8 0' },
+gusts: { f: [], line: 'M66 58H84C96 58 94 42 85 46M60 74H90C100 74 98 90 88 87M30 78H62C72 78 70 92 61 89M80 66h12' },
+bird: { f: [['M52 46C44 34 44 20 54 12C58 24 66 32 70 44ZM28 56L12 50L18 64Z', '#3FA7F5'], ['M26 58C26 46 40 40 54 42C64 34 80 38 82 50C82 64 66 70 50 70C36 70 26 66 26 58Z', '#6EC6FF'], ['M40 52C32 42 28 30 34 18C44 26 54 36 60 50C54 58 46 58 40 52Z', '#3FA7F5'], ['M82 46L94 50L82 55Z', '#FFB547']], pink: disc(67, 55, 3, 1.9), white: disc(73, 47, 1), ink: disc(72, 48, 3) },
+'bird~2': { f: [['M52 60C46 72 48 84 57 91C60 80 66 72 70 60ZM28 56L12 50L18 64Z', '#3FA7F5'], ['M26 58C26 46 40 40 54 42C64 34 80 38 82 50C82 64 66 70 50 70C36 70 26 66 26 58Z', '#6EC6FF'], ['M40 54C33 64 30 76 37 87C46 79 55 69 60 56C54 48 46 48 40 54Z', '#3FA7F5'], ['M82 46L94 50L82 55Z', '#FFB547']], pink: disc(67, 55, 3, 1.9), white: disc(73, 47, 1), ink: disc(72, 48, 3) },
+wing: { f: [['M58 98C34 78 14 44 18 6C32 12 40 18 46 28C50 22 54 20 60 20C62 30 64 36 66 42C72 40 76 42 80 46C84 62 82 82 72 96Z', '#3FA7F5']], line: 'M36 34C40 52 46 66 54 80M60 44C62 58 63 70 64 80' },
+child: { f: [[disc(35.4, 50.2, 21), '#E0A47A'], ['M25 71.6C13.8 66.6 5.4 55.6 8.2 44.4C10.2 34.7 20.4 24.1 30 23.2C41.6 21.2 51 28 56.4 39.1C51.9 39.2 47.1 36.6 42.9 33.4C39.6 36.1 35.6 37.2 31.4 36.9C31.6 45.8 27.3 54.1 20.7 60.1C23.3 63.4 25.3 67.4 25 71.6Z', '#3B2A4A']], pink: disc(33.5, 65.8, 3) + disc(51.2, 47.5, 3), line: 'M28.2 61.1Q35.8 61.6 35.1 54M39.8 49.1Q47.5 49.5 46.8 41.9M41.4 60.3Q46.4 60 46.4 55' },
+/* (the bed in pixels of the stage, both its ends for a head; the quilt lies over whoever is in it) */
+bed: { f: [['M-36 168H236V186H-36Z', '#8A5A3A'], ['M-40 150H240V172H-40Z', '#FFFFFF'], ['M-44 160C-50 134 -34 124 -4 128C22 126 30 140 24 160ZM176 160C170 140 178 126 204 128C234 124 250 134 244 160Z', '#DCEBFF']] },
+quilt: { f: [['M24 184V160C40 146 60 128 92 124C124 120 150 132 172 152L178 184Z', '#F0615A'], ['M24 160C40 146 60 128 92 124C124 120 150 132 172 152L166 164C146 146 124 134 96 138C66 142 46 158 34 170L24 172Z', '#FFFFFF'], ['M-54 206V106A6 6 0 0 1 -42 106V206ZM242 206V106A6 6 0 0 1 254 106V206Z', '#B9773F']] },
+sleep: { f: [], line: 'M2 0h16l-16 18h16M30 -24h12l-12 13h12' },
+puff: { f: [['M20 70C4 70 4 48 20 48C20 30 44 26 52 40C64 30 82 40 78 54C92 58 88 72 76 70Z', '#DCEBFF']] },
+light: { f: [[rays(50, 50, 50, 35, 13, -Math.PI / 2), '#FFF3C4']] },
+sparks: { f: [['M10 0Q12 8 20 10Q12 12 10 20Q8 12 0 10Q8 8 10 0ZM92 -14Q94 -4 104 -2Q94 0 92 10Q90 0 80 -2Q90 -4 92 -14ZM116 44Q117 50 124 52Q117 54 116 60Q115 54 108 52Q115 50 116 44ZM-14 50Q-13 56 -6 58Q-13 60 -14 66Q-15 60 -22 58Q-15 56 -14 50Z', '#FFFFFF']] },
+spring: { f: [], line: 'M26 0V14M50 4V22M74 0V14' },
+/* swollen: the tapir's body apart from his head and legs, the mouse's belly, the toad's throat */
+'tapir-ball': { f: [[TAPIR.body, '#A0704E']], white: TAPIR.marks },
+'tapir-rest': tapir(limb(27.8, 83, 27.8, 90, 4.5) + limb(56.4, 82, 56.4, 90, 4.5), limb(20.4, 84, 20.4, 91, 4.5) + limb(49.5, 83, 49.5, 91, 4.5), { white: disc(68.5, 63.2, 1.3) }),
+'anguja-ball': { f: [[disc(45, 70, 33, 26), '#CDD0DB'], [limb(60, 62, 72, 70, 4.6), '#B4B8C6']] },
+throat: { f: [[disc(50, 72, 28, 15.5), '#F7EDC4']], white: disc(37, 67, 6, 3) }
+};
+OWN['tapir-rest'].f[1] = [NONE, 'none'];
+/* the app's own pictures, some of whose slots are left out or drawn anew: the tortoise with her legs in (only her tail
+   is left of what lies behind the shell); asleep, without the letters of her sleep, which the stage draws bigger; and
+   her shell apart from the rest of her */
+const CUTS = {
+'karumbe-up': { of: 'karumbe', f0: 'M16 70L5 76L18 78Z' },
+'karumbe-shut': { of: 'karumbe-oke', f0: NONE, line: 'M82 79q3.4 3 6.8 0M86 86q3 1.6 5.6-.4' },
+'karumbe-ball': { of: 'karumbe', f0: NONE, f1: NONE, pink: NONE, white: NONE, ink: NONE, line: NONE },
+'karumbe-rest': { of: 'karumbe', f2: NONE, f3: NONE, f4: NONE }
+};
+/* The three heroes: each picture's width on the stage, and where in its box its feet stand and its middle is.
+   still: as it stands; go: its two steps; up: its legs drawn up (hips: where a long leg begins); shut: asleep, and
+   where its box lies on the bed; back: where a wing begins, in the box of go; top: where a butterfly sits; full:
+   swollen, the body and the rest of it apart, each with its width and place */
+const HEROES = {
+karumbe: { still: ['karumbe', 150, 0.895, 0.5], go: ['karumbe~2', 'karumbe', 150, 0.905, 0.5], up: ['karumbe-up', 138], hips: [[32, 74], [62, 74]], shut: ['karumbe-shut', 160, 66, 18], back: [44, 34], top: [92, 104],
+full: [['karumbe-rest', 150, 44, 62], ['karumbe-ball', 200, 2, 32]] },
+anguja: { still: ['anguja', 126, 0.965, 0.5], go: ['anguja-run', 'anguja-run~2', 150, 0.86, 0.5], up: ['anguja-up', 138], hips: [[32, 72], [64, 70]], shut: ['anguja-shut', 150, 78, 48], back: [40, 42], top: [80, 78],
+full: [['anguja', 136, 32, 69], ['anguja-ball', 136, 32, 69]] },
+mborevii: { still: ['tapir', 196, 0.955, 0.47], go: ['tapir~2', 'tapir', 196, 0.955, 0.47], up: ['tapir-up', 178], hips: [[24, 84], [46, 84]], shut: ['tapir-shut', 196, 64, -6], back: [36, 60], top: [72, 118],
+full: [['tapir-rest', 196, 18, 6], ['tapir-ball', 262, -10, -34]] }
+};
+const KEYS = ['who', 'a', 'b'];
+/* the colour a stone has where the picture has this one: as light or dark, without its colour */
+const stony = (c) => {
+const v = parseInt(c.slice(1), 16), l = Math.round(104 + ((v >> 16) * 0.3 + (v >> 8 & 255) * 0.59 + (v & 255) * 0.11) * 0.4);
+return 'rgb(' + l + ',' + (l - 3) + ',' + (l + 16) + ')';
+};
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = this.anew();
+this.timers = [];
+/* mixed into every seed: the cards in a new order at every play, '' on its own and in the tests */
+this.salt = window.tpCourse.salt(props);
+this.round = 0;
+this.calm = 0;
+this.chose = 0;
+this.turns = 0;
+/* the poems heard to their end, by their lines */
+this.heardOut = {};
+this.doneRef = (el) => { this.doneEl = el; };
+this.earRef = (el) => { this.earEl = el; };
+}
+/* part: make (the questions, i the one asked now), told (the poem said whole), mine (the child says it), end (star: did
+   this poem win it?). p: the line of the poem that is said or shown now, -1 none (while it is made: of two that end
+   alike, asked for again, the one being said); telling: the lines are being said, one after the other; alike: the two
+   lines chosen end alike, and the child sees it; act: the question just answered; hop: what has nothing to change, and
+   was tapped: one of the four places below, or stage, the big «?» above */
+anew() { return { part: 'make', i: 0, pick: {}, p: -1, telling: false, said: false, voiced: false, act: '', alike: false, nudge: '', star: false, bump: 0, bumped: '', help: 0, helped: '', hop: '', hops: 0 }; }
+componentWillUnmount() { this.gone = true; this.hush(); this.timers.forEach((t) => clearTimeout(t)); this.offBack(); }
+/* (sounds: a voice is on, or between two of the lines it says; not while a clip is waited for, or a line only stands
+   written) */
+hush() { this.sounds = false; if (this.seq && this.seq.stop) this.seq.stop(); }
+/* the phone's Back on the site (App) asks this screen what its close button would do */
+componentDidMount() { this.held = this.roundId; this.onBack(); this.autoPlay(); }
+onBack() { const act = this.props.act; if (!act) return; const f = () => this.leave(); f.board = this; act.leave = f; }
+offBack() { const act = this.props.act; if (act && act.leave && act.leave.board === this) act.leave = null; }
+/* the end card is up: its star is kept on the phone at once, not only as the card is left (an engine from before
+   act.won keeps it then) */
+keep() { const act = this.props.act; if (act && act.won) act.won(); }
+componentDidUpdate() {
+const f = this.state.part === 'end';
+if (f && !this.wasFinished) { this.keep(); this.won = true; if (this.doneEl) this.doneEl.focus(); this.beep('star'); window.tpCourse.say(this.endLine); }
+this.wasFinished = f;
+this.hold();
+this.autoPlay();
+}
+/* A tap can take away the button it was made on: a card once the poem is made, «Volver atrás», «Inventar otra». The
+   focus of a keyboard or a screen reader would be lost with it, back at the top of the page: it goes to what comes
+   next, the question's speaker or the yellow button. */
+hold() {
+const id = this.roundId;
+if (id === this.held) return;
+this.held = id;
+const on = document.activeElement, to = this.state.part === 'make' ? this.earEl : this.state.part === 'end' ? null : this.doneEl;
+if (to && to.focus && (!on || on === document.body)) to.focus({ preventScroll: true });
+}
+/* a little sound that is not a voice (it answers with the voice off too), in the app only */
+beep(kind) { const S = window.tpSound; if (this.props.act && S && S.beep) S.beep(kind); }
+later(fn, ms) { this.timers.push(setTimeout(() => { if (!this.gone) fn(); }, ms)); }
+/* A question, or the poem told, is heard by itself a moment after it comes, in the app only (on its own the board stays
+   silent), unless the child was quicker; a child with Guarani at home reads it first, and hears it 2.5 s later. */
+autoPlay() {
+const id = this.roundId;
+if (!this.props.act || id === undefined || id === this.spoken) return;
+this.spoken = id;
+this.help(id);
+if (!id || !this.listenNow) return;
+const listen = this.listenNow;
+this.later(() => window.tpCourse.shown(this, () => {
+if (this.spoken === id && this.roundId === id && this.heardIn !== id && !this.gone) listen();
+}), this.reads && this.state.part !== 'mine' ? 2500 : 450);
+}
+/* A child who touches nothing for a while (tpCourse.idle) hears the question again and its speaker bounces; the second
+   time the cards bounce too, one after another (at once for a question to read). With the poem told, «Ndeháma!»
+   bounces; one whose telling was cut short is told again. While the child says it nothing speaks, for that would talk
+   over them: the four pictures bounce, and the second time the button. */
+help(id) {
+const C = window.tpCourse;
+const part = this.state.part;
+if (C.idle) C.idle(this, id, (n) => {
+if (this.roundId !== id || this.state.part !== part || this.state.act) return;
+this.setState({ help: n, helped: id });
+if ((part === 'make' || this.waits) && this.listenNow) this.listenNow();
+});
+}
+view() {
+const C = window.tpCourse;
+if (this.props.app) return this.props.app;
+/* the step a test or a screenshot asks for (window.__tpSample), else this board's own */
+const asked = C.sampleOf ? C.sampleOf() : null;
+if (asked) return asked;
+if (!this.sample) {
+const id = 'g3u06n3';
+const st = C.sample('g3', 'L2', Math.max(0, C.sessions('g3').findIndex((x) => x.id === id)));
+st.cur = id; st.done[id] = { meet: 1, say: 1 }; st.game = 'verse';
+this.sample = C.view(st);
+}
+return this.sample;
+}
+/* a picture in the slots that draw it: one of those above, or the app's own; stone: in the greys of a stone */
+art(key, stone) {
+const C = window.tpCourse, own = OWN[key], cut = CUTS[key];
+const p = own ? { pink: own.pink || NONE, white: own.white || NONE, ink: own.ink || NONE, line: own.line || NONE, lineW: own.f.length ? 2.6 : 3, rule: 'nonzero' } : Object.assign({}, C.pic(cut ? cut.of : key));
+for (let i = 0; i < 6; i++) {
+const f = 'f' + i, was = own ? { d: (own.f[i] || [NONE])[0], fill: (own.f[i] || [0, 'none'])[1] } : p[f];
+p[f] = { d: cut && cut[f] ? cut[f] : was.d, fill: stone && /^#/.test(was.fill) ? stony(was.fill) : was.fill };
+}
+if (cut) ['pink', 'white', 'ink', 'line'].forEach((x) => { p[x] = cut[x] || p[x]; });
+return p;
+}
+/* One layer of whoever is on the stage: the picture, so many pixels wide, its box at x, y of the actor's own (200 by
+   200, the feet at 100, 200). Its lines are three pixels thick whatever its size. */
+layer(key, w, x, y, more) {
+const m = more || {}, p = this.art(key, m.stone);
+return { key, p, x: n1(x) + 'px', y: n1(y) + 'px', w: w + 'px', o: m.o === undefined ? 1 : m.o, t: m.t || 'none', from: m.from || '50% 100%', anim: m.anim || 'none',
+edge: m.edge || INK, sw: n1(300 / w), lw: n1(p.lineW * 100 / w), pen: m.pen || INK, blush: m.stone ? '#85819C' : '#FF8FAB' };
+}
+/* a picture that stands on its feet in the middle of its actor's box */
+stood(of, more, key) { return this.layer(key || of[0], of[of.length - 3], 100 - of[of.length - 3] * of[of.length - 1], 200 - of[of.length - 3] * of[of.length - 2], more); }
+/* two pictures in turn, a step each; with motion off the first stands */
+steps(of, ms, more) { return [this.stood(of, Object.assign({ anim: 'tp-talk-a ' + ms + 'ms steps(1) infinite' }, more)), this.stood(of, Object.assign({ o: 0, anim: 'tp-talk-b ' + ms + 'ms steps(1) infinite' }, more), of[1])]; }
+/* The stage: what is chosen is done there at once, and each line as it is said. at: whose turn it is ('' nobody yet,
+   who: the one chosen, alone; a line's id; fin: everybody bows). The one like whom it is done stands at the left, the
+   child's own at the right, and both do the same in the same way: that is what each line says, and it shows in how they
+   stand, on a phone whose motion is off too. */
+stage(pick, at) {
+const h = HEROES[pick.who], flip = this.turns % 2 ? 'b' : 'a';
+const come = 'tp-deal-' + flip + ' 420ms cubic-bezier(.2,.8,.2,1)';
+const nobody = { at: 'translate(-300px, 78px)', glide: 'none', come: 'none', lean: 'none', move: 'none', shade: { x: '0px', y: '0px', w: '0px', o: 0 }, layers: [] };
+/* (x, y: where the feet stand in the drawing, whose ground is at 278; dark: how wide the shadow is) */
+const actor = (x, y, dark, layers, more) => Object.assign({ at: 'translate(' + (x - 100) + 'px, ' + (y - 200) + 'px)', glide: 'none', come, lean: 'none', move: 'none', shade: { x: 100 - dark / 2 + 'px', y: 473 - y + 'px', w: dark + 'px', o: dark ? 0.35 : 0 }, layers }, more);
+const hero = (x, y, dark, layers, more) => actor(x, y, dark, layers, Object.assign({ glide: 'transform 600ms cubic-bezier(.3,.7,.3,1)', come: 'none' }, more));
+const scene = { cast: [nobody, nobody, nobody], moon: 'translate(230px, 38px) scale(.42)', land: 'none', pass: 'none', streaks: false, twinkle: 'tp-tw 3s ease-in-out infinite', empty: !h || !at };
+if (!h || !at) return scene;
+const swells = 'tp-swell 900ms cubic-bezier(.3,.7,.3,1)', leaps = 'tp-leap 900ms ease-in-out infinite';
+/* (a light that goes on, then turns, slowly) */
+const burst = (w, x, y) => this.layer('light', w, x, y, { from: '50% 50%', anim: 'tp-pop-big 420ms ease-out, tp-spin 30s linear 420ms infinite' });
+const stands = {
+who: () => ({ cast: [nobody, hero(176, 278, 120, [this.stood(h.still)], { move: 'tp-hop-' + flip + ' 620ms ease-out' }), nobody] }),
+wind: () => ({ pass: 'tp-pass 1100ms linear infinite', streaks: true, cast: [
+actor(78, 214, 0, [this.layer('cloud', 132, 34, 68, { anim: 'tp-breathe 900ms ease-in-out infinite' }), this.layer('gusts', 132, 34, 68, { pen: LIGHT, anim: 'tp-nudge-x 700ms ease-in-out infinite' })]),
+hero(236, 278, 130, this.steps(h.go, 360), { lean: 'rotate(-7deg)', come: 'tp-bob 360ms ease-in-out infinite' }),
+actor(128, 282, 0, [[44, 88, 164], [32, 54, 170], [22, 28, 178]].map(([w, x, y], i) => this.layer('puff', w, x, y, { edge: 'none', o: 0.85 - i * 0.2, from: '50% 80%', anim: 'tp-ring 720ms ease-out ' + i * 240 + 'ms infinite' })))
+] }),
+rhea: () => ({ pass: 'tp-pass 3600ms linear infinite', cast: [actor(84, 278, 96, this.tall('rhea', 122, [[36, 70], [50, 70]], 106)), hero(236, 278, 96, this.tall(h.up[0], h.up[1], h.hips, 84)), nobody] }),
+monkey: () => ({ cast: [
+actor(84, 278, 70, [this.layer('spring', 60, 70, 206, { pen: LIGHT }), this.stood(["ka'i-run", 128, 0.9, 0.46])], { lean: 'translateY(-32%)', move: leaps }),
+hero(238, 278, 92, [this.layer('spring', 70, 65, 206, { pen: LIGHT }), this.stood(h.go)], { lean: 'translateY(-32%)', move: leaps.replace('infinite', '-450ms infinite') }), nobody
+] }),
+star: () => ({ moon: 'translate(230px, 38px) scale(0)', cast: [
+actor(78, 242, 0, [burst(144, 28, 38), this.layer('mbyja', 100, 50, 60)]),
+hero(238, 278, 120, [burst(214, -7, 14), this.stood(h.still)]),
+actor(238, 278, 0, [this.layer('sparks', 146, 27, 48, { edge: INK, anim: 'tp-tw 1400ms ease-in-out infinite' })])
+] }),
+toad: () => ({ cast: [
+actor(82, 278, 116, [this.layer('kururu', 132, 34, 94), this.layer('throat', 132, 34, 94)], { move: swells }),
+hero(238, 278, 150, h.full.map((x) => this.layer(x[0], x[1], x[2], x[3])), { move: swells }), nobody
+] }),
+stone: () => ({ twinkle: 'none', cast: [
+actor(82, 278, 100, [this.layer('ita', 124, 38, 100)], { come: 'none' }),
+hero(236, 278, 130, [this.stood(h.still, { stone: true })]),
+actor(236, 278, 0, [this.layer('panambi', 44, h.top[0] - 22, h.top[1] - 30, { t: 'rotate(-16deg)' })], { come: 'none' })
+] }),
+child: () => ({ moon: 'translate(120px, 32px) scale(.42)', cast: [
+actor(176, 278, 0, [this.layer('bed', 100, 0, 0), this.layer('child', 164, -46, 46)], { come: 'none' }),
+hero(176, 278, 0, [this.layer(h.shut[0], h.shut[1], h.shut[2], h.shut[3])]),
+actor(176, 278, 0, [this.layer('quilt', 100, 0, 0, { anim: 'tp-breathe 3s ease-in-out infinite' }), this.layer('sleep', 100, 24, 64, { pen: LIGHT, anim: 'tp-float-b 5s ease-in-out infinite' }), this.layer('sleep', 100, 200, 52, { pen: LIGHT, anim: 'tp-float-a 5s ease-in-out infinite' })], { come: 'none' })
+] }),
+bird: () => ({ moon: 'translate(168px, 100px) scale(1.4)', land: 'translateY(34px)', pass: 'tp-pass 5200ms linear infinite', cast: [
+actor(80, 232, 0, [this.layer('bird', 120, 40, 50, { anim: 'tp-talk-a 560ms steps(1) infinite' }), this.layer('bird~2', 120, 40, 50, { o: 0, anim: 'tp-talk-b 560ms steps(1) infinite' })]),
+hero(238, 236, 0, this.winged(h), { lean: 'scale(.86) rotate(-6deg)', come: 'tp-hang 2.4s ease-in-out infinite' }), nobody
+] }),
+fin: () => ({ moon: 'translate(168px, 74px) scale(.3)', cast: [
+actor(56, pick.a === 'wind' ? 214 : 278, pick.a === 'wind' ? 0 : 70, [pick.a === 'wind' ? this.layer('cloud', 112, 44, 88) : pick.a === 'rhea' ? this.stood(['ñandu guasu', 128, 0.93, 0.5]) : this.stood(["ka'i-walk", 112, 0.92, 0.46])]),
+/* (once it has come there: whoever was in the air, and hopped as they came down, was cut by a low window's frame) */
+hero(176, 278, 130, [this.stood(h.still)], { move: 'tp-hop2-' + flip + ' 900ms ease-out 600ms' }),
+actor(302, pick.b === 'star' ? 224 : 278, pick.b === 'star' ? 0 : 80, [pick.b === 'star' ? this.layer('mbyja', 96, 52, 92) : pick.b === 'toad' ? this.layer('kururu', 104, 48, 118) : this.layer('ita', 100, 50, 120)])
+] })
+};
+return Object.assign(scene, (stands[at] || stands.who)());
+}
+/* on long legs, as the rhea walks: the picture, so many pixels wide, its two hips in its box, how long its legs are */
+tall(key, w, hips, long) {
+const y = 200 - long - hips[0][1] * w / 100, x = 100 - (hips[0][0] + hips[1][0]) / 2 * w / 100, size = Math.round(long / 0.9);
+const leg = (k, t, anim) => this.layer('leg', size, x + hips[k][0] * w / 100 - size / 2, 200 - long, { t, from: '50% 0%', anim: anim + ' 1200ms ease-in-out infinite' });
+return [leg(0, 'rotate(14deg)', 'tp-legA'), this.layer(key, w, x, y), leg(1, 'rotate(-14deg)', 'tp-legB')];
+}
+/* with a bird's wings, one before and one behind */
+winged(h) {
+const of = h.go, w = of[2], x = 100 - w * of[4], y = 200 - w * of[3], size = 96, at = [x + h.back[0] * w / 100 - size * 0.62, y + h.back[1] * w / 100 - size * 0.95];
+const wing = (dx, t) => this.layer('wing', size, at[0] + dx, at[1], { t, from: '62% 95%', anim: 'tp-flap 560ms ease-in-out infinite' });
+return [wing(26, 'rotate(12deg)'), this.stood(of), wing(0, 'rotate(-8deg)')];
+}
+renderVals() {
+const C = window.tpCourse;
+const S = window.tpSound;
+const act = this.props.act;
+const app = this.view();
+const s = app.step;
+const st = this.state;
+const verse = C.verseOf && C.madeVerse ? C.verseOf(s) : null;
+const G = C.GAMES.verse || { gn: '', es: '' };
+const quiet = app.voice === false;
+const again = !!(s && ((app.done || {})[s.id] || {}).verse);
+const part = verse ? st.part : 'end';
+const making = part === 'make', told = part === 'told', mine = part === 'mine', finished = part === 'end';
+/* is there a star to win with this poem, or, on its end card, did it win it? (the card says the same however often it
+   is drawn) */
+const fresh = st.part === 'end' ? st.star : !again && !this.won;
+this.endLine = fresh ? C.VOICE.star : C.VOICE.good;
+/* Guarani at home: a line stands written for a moment before it is said */
+this.reads = app.track === 'L1';
+const k = KEYS[Math.min(st.i, KEYS.length - 1)];
+const chosen = (x) => (verse ? verse[x].filter((o) => o.id === st.pick[x])[0] || null : null);
+const lines = verse && !making ? C.madeVerse(verse, st.pick) : [];
+const ask = making ? verse.ask[k] : null;
+/* do the two lines chosen end alike? */
+const rhymed = (pick) => {
+const a = verse.a.filter((x) => x.id === pick.a)[0], b = verse.b.filter((x) => x.id === pick.b)[0];
+return !!(a && b && C.lastVowel && C.lastVowel(a.gn) === C.lastVowel(b.gn));
+};
+const first = making ? [chosen('a'), chosen('b')].filter(Boolean) : [];
+const rhyming = making && k !== 'who' && !!st.act && first.length === 2 && rhymed(st.pick);
+/* what stands written beside the speaker, and is what it says: the question; what was just chosen, or both its lines
+   where they end alike; the poem */
+const beside = !making ? lines : rhyming ? first : st.act && chosen(k) ? [chosen(k)] : [ask];
+const id = finished ? '' : part + (making ? ':' + st.i : '');
+this.roundId = id;
+const help = id && st.helped === id ? st.help : 0;
+const nudge = (n) => 'tp-nudge-' + (help % 2 ? 'a' : 'b') + ' 1.6s ease-in-out' + (n ? ' ' + n * 160 + 'ms' : '');
+/* a word as large as its box holds, with larger letters too (beside an older engine: as large as it says) */
+const sized = C.sized || ((px) => px + 'px');
+/* how long a line takes to read, where it cannot be heard */
+const readMs = (x) => Math.max(1200, 70 * C.chars(x.gn).length);
+/* what is said, one after the other; line: each is a line of the poem, lit as it is said, and, told, done on the stage */
+const say = (items, done, line) => {
+this.hush();
+this.heardIn = id;
+if (!C.listenSeq) return;
+C.listenSeq(this, items.map((x) => ({ key: x.key, gn: x.gn })), {
+gap: line ? 420 : 220, readMs,
+onItem: (i, how) => {
+this.sounds = how === 'playing' || how === 'end';
+/* (does the sound come out? tpSound.on is only sure of it once it was asked while a clip ran on: asked for the first
+   time by a tap as a line begins, it would say no, and the telling start again) */
+if (how === 'end' && S && S.on && S.at && S.at() >= 0) S.on();
+if (!this.gone && this.roundId === id) this.setState(Object.assign({ said: how !== 'end', voiced: how === 'playing' }, line ? { p: i, telling: true } : {}));
+},
+/* (what was cut short twice counts as heard: a voice that something breaks off every time holds nobody at the poem) */
+onEnd: (over) => {
+this.sounds = false;
+if (this.gone || this.roundId !== id) return;
+this.setState({ said: false, voiced: false, telling: false });
+if (done && (over || this.cut === id)) done();
+else if (!over) this.cut = id;
+}
+});
+};
+/* nothing of what the speaker says can be heard (held until a listener approves it, or its voice file failed:
+   tpCourse.lost, until it comes): crossed out, as with the voice off */
+const none = !quiet && !finished && (!C.listenSeq || !beside.some((x) => C.voicedKey(x.key) && !(C.lost && C.lost(app, x.key))));
+const mute = quiet || none;
+/* the first time a poem is told «Ndeháma!» waits until it has been heard to its end */
+const words = lines.map((x) => x.key).join(' ');
+const waits = told && !!act && !again && !this.won && !this.heardOut[words] && !mute && !!(S && S.has && lines.some((x) => S.has(x.key)));
+this.waits = waits;
+const listen = () => {
+/* (the first telling goes to its end, whatever is tapped meanwhile: «Ehendu» bounces; one that nobody hears, on a
+   phone that holds the sound back until a tap, starts again at the first) */
+if (waits && this.seq) {
+if (this.woke === id || !S.on || S.on()) { this.setState({ bump: this.state.bump + 1, bumped: id }); return; }
+this.woke = id;
+}
+if (making) say(beside, null, rhyming);
+else if (told) say(lines, () => { this.heardOut[words] = true; this.setState({ nudge: id }); }, true);
+};
+/* what is said by itself as it comes: the question, the poem, and then to the child that it is their turn */
+this.listenNow = mine ? () => say([{ key: 'u:' + C.fold(C.VOICE.turn || ''), gn: C.VOICE.turn || '' }]) : listen;
+/* a double tap is one tap */
+const calm = () => { const t = Date.now(); if (Math.abs(t - this.calm) < 400) return false; this.calm = t; return true; };
+const quietNow = () => { this.hush(); if (S && S.stop) S.stop(); };
+const to = (more) => { quietNow(); this.turns++; this.heardIn = ''; this.setState(Object.assign({ said: false, voiced: false, telling: false, nudge: '', act: '', alike: false, p: -1, help: 0, helped: '', hop: '', bumped: '' }, more)); };
+/* the lesson's own order on the first evening, then a new one at every poem */
+const seed = (s ? s.id : '') + 'verse' + (this.salt || '') + (this.round || '');
+const list = making ? (again || this.round ? C.shuffle(verse[k], seed + k) : verse[k]) : [];
+const deal = 'tp-deal-' + (st.i % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2,1) ';
+/* A choice: said, done on the stage, and then, once it has had the time to be said (whatever becomes of its clip: a
+   page put aside cuts it), the next question (one of those still open, if a choice was changed), or the poem once the
+   three are there. Two lines that end alike are shown together first. A line that is still being said by then (its
+   clip came late, or the speaker was asked for it again) is not cut: the game goes on after it. */
+const choose = (o) => {
+/* (the card just chosen, tapped again while its line is said, changes nothing: the line ends and the poem goes on; nor
+   does a finger that goes on from the question before: C.hasty. Another card, while the line is said, is chosen in its
+   place, for 4 seconds: a restless hand would change it for good, and the poem never go on) */
+const more = this.state.act === k, at = Date.now();
+if (more && (this.state.pick[k] === o.id || Math.abs(at - this.chose) > 4000)) return;
+if ((C.hasty && C.hasty(this)) || !calm() || this.state.part !== 'make' || this.state.i !== st.i) return;
+if (!more) this.chose = at;
+this.beep('pair');
+const pick = Object.assign({}, this.state.pick);
+pick[k] = o.id;
+/* (fn, so many ms later, once no voice is on; unless another choice was made meanwhile) */
+const turn = ++this.turns, then = (fn, ms) => this.later(() => { if (this.turns === turn) { if (this.sounds) then(fn, 200); else fn(); } }, ms);
+this.setState({ pick, act: k, p: -1, said: false, voiced: false, alike: false });
+const on = () => {
+const open = KEYS.map((x, j) => j).filter((j) => !pick[KEYS[j]]);
+/* (a line whose clip has not come yet is let go: it would be said under the next question) */
+this.hush();
+this.setState(open.length ? { i: open[0], act: '', said: false, voiced: false, alike: false } : { part: 'told', p: -1, act: '', said: false, voiced: false, alike: false, nudge: '' });
+};
+const ms = act && S && S.has && S.ms && S.has(o.key) ? S.ms(o.key) : readMs(o);
+if (act) say([o]);
+if (k !== 'who' && rhymed(pick)) { then(() => { this.beep('right'); this.setState({ alike: true }); then(on, 2000); }, ms + 300); }
+else then(on, Math.max(1300, ms + 700));
+};
+const options = list.map((o, j) => {
+const on = st.pick[k] === o.id;
+return {
+key: o.id, pic: o.pic, gn: o.gn, es: o.short || o.es, hint: '', off: 'false', aria: o.gn + ': ' + o.es, on: on ? 'true' : 'false',
+size: k === 'who' ? 86 : 62, font: sized(k === 'who' ? 19 : 16, 92, o.gn),
+bg: on ? '#FFE7A3' : '#FFFFFF', shadow: on ? '0 5px 0 #3B2418' : '0 3px 0 #3B2418',
+anim: on && st.act === k ? 'tp-yes 420ms cubic-bezier(.2,.8,.2,1)' : help > (mute ? 0 : 1) ? nudge(j) : deal + j * 60 + 'ms backwards',
+pick: () => choose(o)
+};
+});
+/* The four places of the poem below: who it is about, the two lines the child chooses, and the two that are there
+   already. A tap on one already chosen goes back to its question; any other hops. */
+const hop = (x) => this.setState({ hop: x, hops: this.state.hops + 1 });
+const parts = !verse ? [] : KEYS.concat('end').map((x, j) => {
+const given = x === 'end', o = given ? null : chosen(x), now = making && j === st.i, word = !o ? '' : x === 'who' ? o.gn : o.gn.split(' ').pop();
+return {
+word, named: !!o, open: !o && !given, size: sized(14, 66, word), now, line: o || now ? 'solid' : 'dashed', o: o || now ? 1 : 0.8, bg: o ? '#B8F0E0' : '#FFFFFF',
+pics: given ? verse.end.map((l) => ({ pic: l.pic, size: 36 })) : o ? [{ pic: o.pic, size: 46 }] : [],
+anim: o && st.act === x ? 'tp-pop 420ms ease-out' : 'none', hop: st.hop === x ? 'tp-hop-' + (st.hops % 2 ? 'a' : 'b') + ' 420ms ease-out' : 'none',
+aria: given ? 'Las dos últimas líneas ya están: ' + verse.end.map((l) => l.es).join(', ') : ['Quién', 'Primera línea', 'Segunda línea'][j] + (o ? ': ' + o.es + (now ? '. La pregunta de ahora' : '. Cambiarlo') : now ? ': la pregunta de ahora' : ': todavía falta'),
+off: o && !now ? 'false' : 'true',
+go: () => { if (this.state.part !== 'make' || !calm()) return; if (o && !now) to({ i: j }); else hop(x); }
+};
+});
+const talk = !!(st.said && st.voiced) && !finished;
+const bar = (ms) => (talk ? 'tp-wave 520ms ease-in-out ' + ms + 'ms infinite' : 'none');
+/* a line of the poem as it stands written: its last vowel by itself, to be seen where two lines end alike */
+const written = (l, px, room) => {
+const at = Math.max(0, l.gn.search(/[aeiouyáéíóúýãẽĩõũỹ](?=[^aeiouyáéíóúýãẽĩõũỹ]*$)/i));
+const cut = /\u0303/.test(l.gn.slice(at + 1, at + 2)) ? at + 2 : at + 1;
+return { stem: l.gn.slice(0, at), tail: l.gn.slice(at, cut), stop: l.gn.slice(cut), size: sized(px, room, l.gn.replace(/ /g, '_')) };
+};
+/* the line on the stage; lit: the one being told, or opened by the child */
+const shown = making ? null : lines[st.p] || null, lit = told && !st.telling ? null : shown;
+const whole = lines.map((l) => l.es).join(' ');
+const pairs = lines.length === 4 && C.lastVowel ? [C.lastVowel(lines[0].gn) === C.lastVowel(lines[1].gn), C.lastVowel(lines[2].gn) === C.lastVowel(lines[3].gn)] : [false, false];
+/* (a line without a star has the star's room too: with larger letters the longest one is nearly as large as the rest) */
+const poem = lines.map((l, j) => Object.assign(written(l, 22, pairs[j >> 1] ? 300 : 340), {
+gn: l.gn, small: sized(17, 290, l.gn.replace(/ /g, '_')), mark: told && lit === l ? '#FFE7A3' : 'transparent', alike: pairs[j >> 1], ink: pairs[j >> 1] ? '#B4560A' : INK, fill: j < 2 ? '#FFD34E' : '#5FD9D1'
+}));
+/* what the picture above shows, for who does not see it */
+const who = chosen('who'), named = who ? who.es.charAt(0).toUpperCase() + who.es.slice(1) : '';
+/* (a question whose choice is still open shows what was chosen before it) */
+const last = KEYS.slice(0, st.i + 1).filter((x) => st.pick[x]).pop();
+const now = making ? (last === 'who' ? 'who' : st.pick[last]) : finished ? 'fin' : shown ? shown.id : mine ? 'who' : st.pick.b;
+const line = verse ? verse.a.concat(verse.b, verse.end).filter((l) => l.id === now)[0] : null;
+/* what the close button does, which the phone's Back does too (the star once won is kept, even while another poem is
+   being made) */
+this.leave = () => { if (!finished) quietNow(); if (finished || this.won) act.finish('verse'); else act.go('Tonight'); };
+const clues = !mine ? [] : lines.map((l, j) => ({
+pic: l.pic, on: st.p === j ? 'true' : 'false', bg: st.p === j ? '#FFE7A3' : '#FFFFFF', aria: 'Línea ' + (j + 1) + (mute ? ': leela' : ': escuchala'),
+anim: help ? nudge(j) : 'none', open: () => { if (!calm()) return; this.turns++; this.setState({ p: j }); say([l]); }
+}));
+const doneLine = verse ? 'Hiciste una poesía. ¡Decila en tu casa!' : 'Esta noche no hay poesía para hacer.';
+return {
+titleGn: G.gn, titleEs: G.es, field: this.field = this.field || C.starfield('verse', 352, 6, 190, 34),
+/* three parts: made, told, told by the child */
+dots: ['make', 'told', 'mine'].map((x, j) => { const n = finished ? 3 : making ? 0 : told ? 1 : 2; return { bg: j < n ? '#FFD34E' : j === n ? '#FFE7A3' : 'transparent', anim: j === n - 1 ? 'tp-dot 300ms cubic-bezier(.2,.8,.2,1)' : 'none' }; }),
+dotsAria: finished ? 'Terminado' : making ? 'Parte 1 de 3: inventar, pregunta ' + (st.i + 1) + ' de 3' : told ? 'Parte 2 de 3: escuchar' : 'Parte 3 de 3: decirla vos',
+stage: Object.assign(this.stage(st.pick, who ? now : ''), {
+/* (as high as the window leaves it; on the end card, where the poem stands written too, lower) */
+tall: finished ? 'clamp(206px, calc(var(--list-h, 844px) - 506px), 320px)' : 'clamp(250px, calc(var(--list-h, 844px) - 462px), 320px)',
+tufts: 'M30 40l4-9 4 9M96 22l4-9 4 9M150 46l4-9 4 9M214 26l4-9 4 9M268 48l4-9 4 9M322 20l4-9 4 9M382 40l4-9 4 9M448 22l4-9 4 9M502 46l4-9 4 9M566 26l4-9 4 9M620 48l4-9 4 9M674 20l4-9 4 9',
+/* (the big «?» that waits for somebody hops at a tap, as the small ones below do) */
+tap: () => { if (calm()) hop('stage'); }, hop: st.hop === 'stage' ? 'tp-hop-' + (st.hops % 2 ? 'a' : 'b') + ' 420ms ease-out' : 'none',
+aria: !who ? 'Una noche con luna y estrellas. Falta alguien.' : finished ? named + ' saluda.' : line ? named + ': ' + line.es + '.' : named + '.'
+}),
+making, told, mine, telling: told || mine, turning: !making, finished, playing: !finished, written: !!lines.length,
+asking: making && !rhyming, rhyming,
+ask: { gn: st.act && chosen(k) ? chosen(k).gn : ask ? ask.gn : '', es: st.act && chosen(k) ? chosen(k).es : ask ? ask.es : '', mark: st.act || st.said ? '#FFE7A3' : 'transparent', size: sized(st.act && k !== 'who' ? 21 : 26, 270, (st.act && chosen(k) ? chosen(k).gn : ask ? ask.gn : '').replace(/ /g, '_')) },
+pair: first.map((l, j) => Object.assign(written(l, 18, 250), { gn: l.gn, mark: (st.said && st.p >= 0 ? j === st.p : (j ? 'b' : 'a') === k && !st.alike) ? '#FFE7A3' : 'transparent', star: st.alike ? 'tp-yes-big 520ms ease-out ' + j * 160 + 'ms' : 'none' })),
+alikeAnim: st.alike ? 'tp-pop 420ms ease-out' : 'none', alikeO: st.alike || !act ? 1 : 0,
+options, parts, listen, poem, dot: C.puffyD(12, 12.6, 10.5),
+earAnim: help ? nudge(0) : 'none',
+bumpAnim: id && st.bumped === id ? 'tp-nudge-' + (st.bump % 2 ? 'a' : 'b') + ' 1.6s ease-in-out' : 'none',
+/* (whole: it keeps, unseen, the room of the Spanish that comes at the end, so that nothing moves then) */
+meaning: { whole, es: lit ? lit.es : told && (st.nudge === id || mute || !act || again || this.heardOut[words]) ? whole : '', size: lit ? '17px' : '14px' },
+clues, opened: mine && !!lit, closed: mine && !lit,
+line: { gn: lit ? lit.gn : '', es: lit ? lit.es : '', mark: st.said ? '#FFE7A3' : 'transparent', size: sized(22, 330, (lit ? lit.gn : '').replace(/ /g, '_')) },
+say: mine ? { gn: C.VOICE.turn || '', es: '¡Ahora decila vos!', ink: INK } : { gn: '', es: '', ink: INK },
+pose: mine ? 'listen' : 'stand', talk,
+turn: 'tp-in-' + ((making ? st.i : told ? 1 : 0) % 2 ? 'b' : 'a') + ' 320ms cubic-bezier(.2,.8,.2,1)',
+wave: { arcs: talk || mute ? 0 : 1, bars: talk ? 1 : 0, mute: mute ? 1 : 0, a0: bar(0), a1: bar(130), a2: bar(260) },
+listenAria: (quiet ? 'Voz apagada: un grande lee ' : none ? 'Sin voz todavía: un grande lee ' : 'Ehendu: escuchá ') + (!making ? 'la poesía' : st.act ? 'lo que elegiste' : 'la pregunta') + (mute ? ' en voz alta' : ''),
+waits: waits ? 'true' : 'false', forwardO: waits ? 0.5 : 1,
+nudge: help > (mine ? 1 : 0) && !making && !waits ? nudge(0) : st.nudge === id && id ? 'tp-nudge 1.6s ease-in-out' : 'none',
+onward: finished ? { gn: 'Jaha!', es: '¡Vamos!' } : mine ? { gn: 'Opa!', es: 'Ya la dije' } : { gn: C.VOICE.turn || 'Upéi', es: '¡Ahora vos!' },
+prev: () => { if (!calm()) return; if (mine) to({ part: 'told' }); else if (told) to({ part: 'make', i: KEYS.length - 1 }); },
+forward: (e) => {
+/* (a double tap on «Opa!» does not leave the end card as soon as it shows) */
+if (Math.abs(Date.now() - this.calm) < 400) { e.preventDefault(); return; }
+if (finished) { if (act) { e.preventDefault(); act.finish('verse'); } return; }
+e.preventDefault();
+calm();
+/* (still to be heard: told now, or, while it is being told, «Ehendu» bounces) */
+if (waits) { listen(); return; }
+/* (a finger that goes on from before the part came skips neither the poem, whose «Ndeháma!» comes where the four places
+   were, nor the child's own turn, whose «Opa!» comes where «Ndeháma!» was: C.hasty) */
+if (C.hasty && C.hasty(this)) return;
+to(told ? { part: 'mine' } : { part: 'end', star: fresh });
+},
+another: () => { if (calm()) { quietNow(); this.round++; this.turns++; this.spoken = ''; this.heardIn = ''; this.setState(this.anew()); } },
+fresh, doneLine,
+/* a screen reader: the question, then what was chosen; the poem told, its meaning once it has been heard; and that it
+   is the child's turn, then the meaning of each line opened */
+praise: finished && verse ? 'Iporãite! ' + (fresh ? 'Rehupyty peteĩ mbyja. ' : '') : '',
+announce: finished ? doneLine
+: !C.told ? '' : C.told(this, making ? { right: st.alike ? '¡Las dos líneas terminan igual!' : st.act && chosen(k) && 'Elegiste: ' + chosen(k).es + '.', at: st.i, of: KEYS.length, more: ask.es }
+: { more: told ? (st.nudge === id ? whole : 'Tu poesía, en cuatro líneas.') : lit ? (st.said ? '' : 'Línea ' + (st.p + 1) + ': ' + lit.es.replace(/[,;.]$/, '') + '.') : '¡Ahora decila vos! Hay un dibujo para cada línea.' }),
+doneRef: this.doneRef, earRef: this.earRef, bigStar: C.puffyD(32, 33.5, 28),
+close: (e) => { if (act) { e.preventDefault(); this.leave(); } }
+};
+}
+}
+</script>
+</body>
+</html>

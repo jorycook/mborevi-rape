@@ -42,15 +42,15 @@ const SHEETS = {
   ],
   games: [
     { name: 'catch', at: 'g1u05n2', game: 'catch', then: [900] },
-    { name: 'pairs', at: 'g1u07n2', game: 'pairs', then: [900, /^Carta/, 900] },
     { name: 'build', at: 'g2u02n1', game: 'build', then: [900] },
     { name: 'song', at: 'g2u06n3', game: 'song', then: [900] },
     { name: 'house', at: 'g3u01n2', game: 'house', then: [1500] },
     { name: 'make', at: 'g3u02n3', game: 'make', then: [1500] },
     { name: 'jars', at: 'g3u03n1', game: 'jars', then: [1500] },
     { name: 'day', at: 'g3u04n2', game: 'day', then: [1500] },
-    { name: 'why', at: 'g3u05n1', game: 'why', then: [1500] },
-    { name: 'stars', at: 'g3u05n3', game: 'stars', then: [900, found, found, found, found, found, woken, 2600] }
+    { name: 'stars', at: 'g3u05n3', game: 'stars', then: [900, found, found, found, found, found, woken, 2600] },
+    { name: 'who', at: 'g3u06n1', game: 'who', then: [6500] },
+    { name: 'riddle', at: 'g3u06n2', game: 'riddle', then: [/^la luna/, 6500] }
   ]
 };
 
@@ -91,7 +91,11 @@ const SHEETS = {
           await p.locator(`#frame button[aria-label^="Estrella: ${part}"]`).click();
         }
         else if (what === woken) await p.waitForFunction(`((s) => s && s.state.awake && s.state.q === ${parts} && !s.state.right)(${STARS})`);
-        else await p.getByRole('button', { name: what }).first().click();
+        else {
+          /* (the pictures of a riddle lie face down at first, and a tap in a question's first moment is no answer) */
+          const key = p.getByRole('button', { name: what }).first();
+          await key.waitFor(); await p.waitForTimeout(900); await key.click();
+        }
       }
       return (await p.screenshot()).toString('base64');
     } catch (e) {

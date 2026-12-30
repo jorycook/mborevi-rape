@@ -84,8 +84,9 @@ units().forEach(({ s, at }) => {
   const nights = C.sessions(s.grade).filter((x) => x.kind === 'night' && x.unit === s.unit).map((x) => x.data.words.map((w) => w.pic || w.gn));
   const last = nights[nights.length - 1];
   let n = 0, odd = 0;
-  TRACKS.forEach((t) => {
-    for (let k = 0; k < 40; k++) attempt(s, at, t, 'odd' + k, true).forEach((q) => {
+  /* (forty plays on each track, and more of a star that asks of its nights' lines rather than of their words) */
+  for (let k = 0; k < 40 || (n < 101 && k < 200); k++) TRACKS.forEach((t) => {
+    attempt(s, at, t, 'odd' + k, true).forEach((q) => {
       const [, on, back, right, cards] = /^([ARL]) (\*?).*? @(.*?) \| (.*)$/.exec(q);
       if (on === 'A' || back || !nights.some((x) => x.indexOf(right) >= 0)) return;
       n++;

@@ -43,7 +43,9 @@ const add = (list, t, es, kind, more, own) => {
 /* what a night's games deal and say that is no card of it: other words with the letters asked (night.more, and
    night.jars.more in the fireflies' jars), the sentences of the day (night.day), those to build (night.sentences), what the
    star game asks about each part of the rhea (night.stars), and what is done and why in the why game (night.whys) */
-const others = (n) => [].concat(n.more || [], (n.jars || {}).more || [], n.day || [], n.sentences || [], n.stars || [], ...(n.whys || []).map((x) => [x, x.said]));
+const others = (n) => [].concat(n.more || [], (n.jars || {}).more || [], n.day || [], n.sentences || [], n.stars || [], ...(n.whys || []).map((x) => [x, x.said]),
+  (n.who || {}).list || [], (n.who || {}).says || [], (n.who || {}).asks || [], n.riddleAsks || [], ...(n.riddles || []).map((x) => [x.word].concat(x.lines.map((l) => (l.say ? { gn: l.say, es: l.es } : l)))),
+  ...(n.verse ? [Object.keys(n.verse.ask).map((k) => n.verse.ask[k]), n.verse.who, n.verse.a, n.verse.b, n.verse.end] : []));
 const line = (list, text, l) => {
   const gn = typeof l === 'string' ? l : l.gn;
   add(list, gn, typeof l === 'string' ? '' : l.es || '', 'line', text.kind === 'poem' ? { end: lastWord(gn) } : {});
@@ -62,6 +64,8 @@ u.nights.forEach((n) => {
   (text.lines || []).forEach((l) => line(items, text, l));
   /* a question whose Guarani is not written yet (its Spanish shows alone on the big star) has nothing to voice */
   (text.asks || []).forEach((a) => { if (a.gn) add(items, a.gn, a.es, 'phrase'); });
+  /* whom a poem speaks of, asked and told once it has been said (text.who) */
+  if (text.who) [[text.who.gn, text.who.es], [text.who.name, text.who.nameEs]].forEach((x) => add(items, x[0], x[1], 'phrase'));
   /* a thing's use, its task without the thing and whole, and the question about it, or about a recipe's step */
   (n.words || []).forEach((w) => { if (w.use) { add(items, w.use.gn, w.use.es, 'phrase'); add(items, w.use.full, w.use.fullEs, 'phrase'); } });
   const about = C.asksOf(n);
@@ -85,6 +89,11 @@ u.nights.forEach((n) => {
   }
   /* what a game says as its last scene ends, on a night that plays it on some track */
   const s = C.sessions(g).find((x) => x.data === n);
+  /* the lines of the riddles' games that are no line of a lesson, and Mborevi'i's guesses (C.LINES, C.mineAsk) */
+  Object.keys(C.LINES || {}).forEach((k) => {
+    if (!['L1', 'L2', 'BI'].some((t) => C.gamesFor(s, t).indexOf(k) >= 0)) return;
+    Object.keys(C.LINES[k]).map((x) => C.LINES[k][x]).concat(k === 'mine' ? C.mineOf(s).list.map(C.mineAsk) : []).forEach((l) => add(items, l.gn, l.es, 'phrase'));
+  });
   Object.keys(C.GAME_END || {}).forEach((k) => {
     if (!['L1', 'L2', 'BI'].some((t) => C.gamesFor(s, t).indexOf(k) >= 0)) return;
     [C.GAME_END[k].first, C.GAME_END[k]].filter(Boolean).forEach((end) => add(items, end.gn, end.es, 'phrase'));

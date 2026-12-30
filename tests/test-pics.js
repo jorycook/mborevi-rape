@@ -46,6 +46,21 @@ words.forEach(({ g, u, w }) => {
   if (!PICS[sc.obj] || !PICS[sc.ref]) problems.push('«' + w.gn + '»: no picture of ' + (!PICS[sc.obj] ? sc.obj : sc.ref) + ', which its scene is made of');
   rels.forEach((rel) => { const v = C.sceneKey({ obj: sc.obj, rel, ref: sc.ref }); if (!PICS[v]) problems.push('«' + w.gn + '»: the place game shows ' + v + ', which is not drawn'); });
 });
+/* every other picture a night names, wherever its games keep it: whoever is meant and what is said of them, a riddle's
+   things, what a poem is made of (each of these is drawn by its word where it names none). With one missing, the whole
+   unit would show as being written (tpCourse.fitPics) */
+C.ORDER().forEach((g) => C.units(g).forEach((u) => (u.nights || []).forEach((n, k) => {
+  const at = g + ' unit ' + u.n + ' night ' + (k + 1), v = n.verse || {};
+  const named = (x) => {
+    if (!x || typeof x !== 'object') return;
+    if (typeof x.pic === 'string' && x.pic && !PICS[x.pic]) problems.push(at + ': no picture ' + x.pic);
+    Object.keys(x).forEach((i) => named(x[i]));
+  };
+  Object.keys(n).filter((i) => i !== 'words').forEach((i) => named(n[i]));
+  [].concat((n.who || {}).list || [], (n.riddles || []).map((r) => r.word), n.things || [], v.who || [], v.a || [], v.b || [], v.end || []).forEach((w) => {
+    if (!w.pic && !PICS[w.gn]) problems.push(at + ' «' + w.gn + '»: no picture ' + w.gn);
+  });
+})));
 Object.keys(SCENES).forEach((ref) => SCENES[ref].forEach((rel) => {
   if (['on', 'under', 'in', 'beside', 'near', 'far'].indexOf(rel) < 0) problems.push('__tpScenes: ' + ref + ' allows ' + rel + ', which no scene says in Spanish');
 }));
@@ -159,9 +174,9 @@ Object.keys(SCENES).forEach((ref) => SCENES[ref].forEach((rel) => {
 }
 
 /* a word and its picture go together: one drawn under a word's own name is that word's, and two words on one picture
-   have a word in common («juru», «Che juru»), or are forms of one word, or a thing and the wish for it, written here */
+   have a word in common («juru», «Che juru»), or are forms of one word («ake», «oke»), or a thing and the wish for it, written here */
 {
-  const TWO = [['iporã', 'iporãnte'], ['aguyje', 'aguyjevete'], ['che resa', 'tesa'], ['y', "hay'use"]];
+  const TWO = [['iporã', 'iporãnte'], ['aguyje', 'aguyjevete'], ['che resa', 'tesa', 'hesa'], ['y', "hay'use"], ['okaru', 'akaruse'], ['oke', 'ake', 'pyhare ake']];
   const named = {}, by = {}, parts = (gn) => gn.split(/[^\p{L}'\u0303]+/u).filter((x) => x.length > 1);
   Object.keys(PICS).forEach((k) => { named[C.fold(k)] = k; });
   C.ORDER().forEach((g) => C.units(g).forEach((u) => (u.nights || []).forEach((n) => [].concat(n.words || [], n.more || [], n.day || [], n.steps || []).forEach((w) => {

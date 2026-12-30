@@ -37,7 +37,7 @@ NIGHTS.concat(STARS).forEach((s) => TRACKS.forEach((t) => (s.kind === 'check' ? 
   let v = b.draw();
   check(board + ' (' + g + ') keeps no star while it is played', kept.length === 0, kept);
   /* (its last round over, whatever each board calls that) */
-  b.c.setState(Object.assign({ finished: true, over: true, first: 3 }, board === 'Make' ? { part: 'end', star: true } : {}));
+  b.c.setState(Object.assign({ finished: true, over: true, first: 3 }, board === 'Make' || board === 'Verse' ? { part: 'end', star: true } : {}));
   const card = (x) => JSON.stringify([b.c.endLine, x.fresh, x.praise, x.announce]), came = card(b.c.renderVals());
   v = b.draw(); v = b.draw();
   const n = g === 'check' ? b.c.qList.length : 0;

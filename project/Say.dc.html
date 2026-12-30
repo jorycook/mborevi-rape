@@ -792,7 +792,7 @@ this.leave = () => { if (finished) act.finish('say'); else act.go('Tonight'); };
    otherwise (their picture and the blank take a row of their own), of the label too: the same for every line of a
    night, so that the sky does not change from line to line (with no voice they stand higher by «Ehendu» and its gap) */
 const up = quiet ? 72 : 0;
-const clear = C.SKY_CLEAR.concat([[16, 552 - up, 374, 622 - up]], items.some((x) => x.cloze) ? [[16, 480 - up, 374, 540 - up]] : []);
+const clear = C.SKY_CLEAR.concat([[16, 552 - up, 374, 622 - up]], items.some((x) => x.cloze) ? [[16, 460 - up, 374, 540 - up]] : []);
 return Object.assign(this.offBeat(), {
 mode: 'say',
 /* how short the page may draw this board (index.html): a night's words, with their large pictures, less than its

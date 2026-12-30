@@ -134,8 +134,47 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 <span id="{{ row.idB }}" lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: {{ text.size }}; line-height: 1.2"><sc-for list="{{ row.parts }}" as="pt" hint-placeholder-count="1"><span style="position: relative; z-index: {{ pt.z }}; color: {{ pt.ink }}; background: {{ pt.bg }}; border-radius: 6px; padding: {{ pt.pad }}">{{ pt.t }}</span></sc-for></span>
 <span id="{{ row.idC }}" style="font-size: 15px; font-weight: 700; color: #5C4E86; line-height: 1.25">{{ row.es }}</span>
 </span>
+<sc-if value="{{ row.pic.has }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 100 100" width="44" height="44" aria-hidden="true" style="flex-shrink: 0">
+<path d="{{ row.pic.f0.d }}" fill="{{ row.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="4" stroke-linejoin="round" fill-rule="{{ row.pic.rule }}"/>
+<path d="{{ row.pic.f1.d }}" fill="{{ row.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="4" stroke-linejoin="round"/>
+<path d="{{ row.pic.f2.d }}" fill="{{ row.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="4" stroke-linejoin="round"/>
+<path d="{{ row.pic.f3.d }}" fill="{{ row.pic.f3.fill }}" stroke="#2A1B3D" stroke-width="4" stroke-linejoin="round"/>
+<path d="{{ row.pic.f4.d }}" fill="{{ row.pic.f4.fill }}" stroke="#2A1B3D" stroke-width="4" stroke-linejoin="round"/>
+<path d="{{ row.pic.f5.d }}" fill="{{ row.pic.f5.fill }}" stroke="#2A1B3D" stroke-width="4" stroke-linejoin="round"/>
+<path d="{{ row.pic.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ row.pic.white }}" fill="#FFFFFF"/>
+<path d="{{ row.pic.ink }}" fill="#2A1B3D"/>
+<path d="{{ row.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ row.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</sc-if>
 </button>
 </sc-for>
+<sc-if value="{{ text.who.on }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ text.who.tap }}" aria-label="{{ text.who.aria }}" style="width: 100%; min-height: 72px; box-sizing: border-box; padding: 6px 12px 6px 8px; border-radius: 20px; border: 3px solid #3B2418; background: {{ text.who.bg }}; color: {{ text.who.ink }}; display: flex; align-items: center; gap: 12px; text-align: left; transition: background 240ms ease; animation: {{ text.who.anim }}">
+<sc-if value="{{ text.who.shut }}" hint-placeholder-val="{{ true }}">
+<svg viewBox="0 0 100 100" width="56" height="56" aria-hidden="true" style="flex-shrink: 0"><path d="M4 50a46 46 0 1 0 92 0a46 46 0 1 0 -92 0Z" fill="#110A38" stroke="#FFD34E" stroke-width="4"/><path d="M20 50a14 14 0 1 0 28 0a14 14 0 1 0 -28 0ZM52 50a14 14 0 1 0 28 0a14 14 0 1 0 -28 0Z" fill="#FFFFFF"/><path d="M30.400 52a6 6 0 1 0 12 0a6 6 0 1 0 -12 0ZM57.600 52a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z" fill="#2A1B3D"/></svg>
+</sc-if>
+<sc-if value="{{ text.who.open }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 100 100" width="56" height="56" aria-hidden="true" style="flex-shrink: 0; animation: tp-pop 420ms ease-out">
+<path d="{{ text.who.pic.f0.d }}" fill="{{ text.who.pic.f0.fill }}" stroke="#2A1B3D" stroke-width="3.4" stroke-linejoin="round" fill-rule="{{ text.who.pic.rule }}"/>
+<path d="{{ text.who.pic.f1.d }}" fill="{{ text.who.pic.f1.fill }}" stroke="#2A1B3D" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="{{ text.who.pic.f2.d }}" fill="{{ text.who.pic.f2.fill }}" stroke="#2A1B3D" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="{{ text.who.pic.f3.d }}" fill="{{ text.who.pic.f3.fill }}" stroke="#2A1B3D" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="{{ text.who.pic.f4.d }}" fill="{{ text.who.pic.f4.fill }}" stroke="#2A1B3D" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="{{ text.who.pic.f5.d }}" fill="{{ text.who.pic.f5.fill }}" stroke="#2A1B3D" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="{{ text.who.pic.pink }}" fill="#FF8FAB" opacity="0.75"/>
+<path d="{{ text.who.pic.white }}" fill="#FFFFFF"/>
+<path d="{{ text.who.pic.ink }}" fill="#2A1B3D"/>
+<path d="{{ text.who.pic.line }}" fill="none" stroke="#2A1B3D" stroke-width="{{ text.who.pic.lineW }}" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</sc-if>
+<span style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+<span lang="gn" style="font-family: 'Andika', 'Nunito', sans-serif; font-weight: 700; font-size: 22px; line-height: 1.2">{{ text.who.gn }}</span>
+<span style="font-size: 15px; font-weight: 700; line-height: 1.25">{{ text.who.es }}</span>
+</span>
+</button>
+</sc-if>
 <sc-if value="{{ text.quiet }}" hint-placeholder-val="{{ false }}"><div style="font-size: 15px; font-weight: 800; color: #8A3F00; line-height: 1.3; text-align: center">{{ text.quietNote }}</div></sc-if>
 <button type="button" onClick="{{ text.playAll }}" aria-label="{{ text.allAria }}" style="align-self: center; height: 64px; box-sizing: border-box; padding: 0 20px; border-radius: 32px; background: #8EC5FF; border: 3px solid #3B2418; display: flex; align-items: center; gap: 8px; color: #2A1B3D; animation: {{ text.allAnim }}">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2A1B3D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" opacity="{{ wave.arcs }}"/><path d="M19 6a8.5 8.5 0 0 1 0 12" opacity="{{ wave.arcs }}"/><path d="M16.2 11v6" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a0 }}"/><path d="M19.2 7v10" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a1 }}"/><path d="M22.2 10v7" opacity="{{ wave.bars }}" style="transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.7); animation: {{ wave.a2 }}"/><path d="M16 9l5 6M21 9l-5 6" opacity="{{ wave.mute }}"/></svg>
@@ -218,7 +257,7 @@ button,a{transition:transform 90ms cubic-bezier(.2,.8,.2,1)}button:active:not([a
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { i: 0, said: false, voiced: false, finished: false, nudge: '', row: -1, heard: {}, allNudge: '', bump: 0, bumped: '' };
+this.state = { i: 0, said: false, voiced: false, finished: false, nudge: '', row: -1, heard: {}, allNudge: '', bump: 0, bumped: '', open: false };
 this.timers = [];
 this.calm = 0;
 this.listens = 0;
@@ -418,7 +457,11 @@ const t = C.norm(l.gn).trim();
 if (kind === 'poem') {
 const ws = C.textParts(l).words;
 const last = ws[ws.length - 1];
-const tail = last && last.chips.length ? last.chips[last.chips.length - 1].t : '';
+/* (a poem of likenesses, whose ends share only their vowel, names no pairs, text.rhymes: that vowel alone) */
+const cs = last && last.chips.length ? C.chars(last.chips[last.chips.length - 1].t) : [];
+let at = 0;
+if (!text.rhymes) cs.forEach((c, j) => { if ('aeiouy'.indexOf(c.normalize('NFD').charAt(0).toLowerCase()) >= 0) at = j; });
+const tail = cs.slice(at).join('');
 const end = tail + (last ? last.post : '');
 if (tail && t.slice(t.length - end.length) === end) return [piece(t.slice(0, t.length - end.length)), piece(tail, { bg: Math.floor(k / 2) % 2 ? '#B8F0E0' : '#FFD34E', pad: '0 2px', z: '-1' }), piece(last.post)].filter((x) => x.t);
 }
@@ -457,10 +500,23 @@ current: on ? 'true' : 'false',
 bg: on ? '#FFE7A3' : '#FFFFFF', edge: on ? '#3B2418' : '#E4DCF2', bar: on ? 'inset 4px 0 0 #3B2418' : heard ? 'inset 5px 0 0 #5FBFA3' : 'none',
 arcs: can ? 1 : 0, mute: can ? 0 : 1,
 his: kind === 'song' && l.who === 'mborevi', nde: kind === 'song' && l.who === 'nde',
+/* what the line speaks of, drawn (3.º grado's poem: the wind, a star, a child, a bird) */
+pic: C.pic(l.pic || ''),
 parts: partsOf(l, k),
 es: l.es
 };
 });
+/* a poem that does not say whom it speaks of (text.who): once every line has had its turn, a dark window with two eyes
+   asks it («Mávapa?»), and a tap opens it: who it is, said and drawn */
+const him = onText && text.who ? text.who : null, open = !!st.open;
+const whoRow = {
+on: !!him && canText(), open, shut: !open, pic: C.pic(him ? him.pic : ''),
+gn: him ? (open ? him.name : him.gn) : '', es: him ? (open ? him.nameEs : him.es + ' Pensá, y tocá.') : '',
+bg: open ? '#B8F0E0' : '#1E1460', ink: open ? '#2A1B3D' : '#FFF7EC',
+aria: him ? (open ? him.name + ', ' + him.nameEs : him.gn + ' ' + him.es + ' Abrir la ventana') : '',
+tap: () => { if (!him) return; if (!this.state.open) { this.setState({ open: true }); const S = window.tpSound; if (this.props.act && S && S.beep) S.beep('right'); } if (this.seq && this.seq.stop) this.seq.stop(); C.listen(this, 'w:' + C.fold(him.name)); },
+anim: help && canText() && !open ? nudge(1) : 'none'
+};
 const all = (ui.the.indexOf('la ') === 0 ? 'toda ' : 'todo ') + ui.the;
 const textEnd = lines.length ? ' y ' + ui.the : '';
 /* the word's letter of two, where the night puts it in a jar */
@@ -501,7 +557,7 @@ anim: 'tp-slide-' + (i % 2 ? 'b' : 'a') + ' 280ms cubic-bezier(.2,.8,.2,1)'
 text: {
 kickGn: ui.gn.toUpperCase(), kick: ui.es ? ' · ' + ui.es.toUpperCase() : '',
 size: kind === 'poem' ? '22px' : '19px',
-rows,
+rows, who: whoRow,
 quiet: quiet || items.some((x) => lost(x.key)), quietNote: (quiet ? 'Voz apagada' : 'Sin voz todavía') + ': un grande lee en voz alta.',
 playAll: () => playList(items),
 allGn: TUI.all.gn, allEs: TUI.all.es,

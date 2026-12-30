@@ -1,13 +1,14 @@
-/* The texts of the lessons (2.º grado's unit 6: a poem with two rhymes, a tongue twister, a greeting song) and what the
-   engine makes of them, in Node. Every line: its syllables (sy) spell it (gn), case and punctuation aside, word for
+/* The texts of the lessons (2.º grado's unit 6: a poem with two rhymes, a tongue twister, a greeting song; 3.º grado's
+   unit 6: a poem of four comparisons) and what the engine makes of them, in Node. Every line: its syllables (sy) spell it (gn), case and punctuation aside, word for
    word; one stressed syllable in each word but a short word such as ha or che, where the written accent says (else the
    last); a word that is a card keeps the card's syllables; no written accent on a word's last vowel (the Academia's
    rule, by the vowel: purahéi, pu·ra·héi, has its accent on the é before its last vowel, in its last syllable), nor on
    a card of the texts' nights or of their rhyme bank; who says it; the say game says the text's lines (lyric); a cloze
    is on the child's line and shows one of tonight's cards that has a picture. Each kind's own rules: the poem (four
-   lines, AABB, each line ending in its card bare, the rhyme words stressed last and ending the same, 5 to 8 syllables,
-   a couplet's lines within one, at most three pickups before a stress, the child's lines with their cloze on the rhyme
-   word); the tongue twister (two lines, the second the first's words in another order, 4 to 6 words, 10 to 14
+   lines, AABB, each line ending in its card bare, the rhyme words stressed last and ending the same, by the vowel
+   alone where the night plays no game of rhymes, 5 to 8 syllables, a couplet's lines within one, at most three pickups
+   before a stress, the child's lines with their cloze on the rhyme word; if it asks whom it is of, a name and a picture
+   that no line has); the tongue twister (two lines, the second the first's words in another order, 4 to 6 words, 10 to 14
    syllables, at least three words in mb with three vowels after it, at most one puso, groups of five syllables at most,
    34 characters at most; its alternate lines too); the song (four lines of three stresses with mbyja in each; the
    second and the fourth, the refrain, the same, 6 to 8 syllables with three pickups at most; the first and the third a
@@ -47,6 +48,9 @@ const isLetter = (ch) => { const b = base(ch); return b === "'" || b.toLowerCase
 const lettersOf = (t) => C.chars(t).filter(isLetter).join('').toLowerCase();
 const wordsOf = (gn) => C.norm(gn).trim().split(/\s+/).map(lettersOf).filter(Boolean);
 const ACUTE = /[áéíóúýÁÉÍÓÚÝ]/;
+/* «-icha» («como»: yvytúicha, como el viento) is never stressed: the voice falls before it, where the word has its
+   accent, or its tilde, which then does for one (mitãicha) */
+const TILDE = /[ãẽĩõũỹ]/i, LIKE = /[ãẽĩõũỹ]icha$/i;
 /* the short words that are never stressed: a pickup of the word after them */
 const FUNCTION = ['ha', 'che', 'nde', 'ne', 'ko', 'pe'];
 /* the Academia's rule, by the vowel: a word whose voice falls on its last vowel has no written accent, so none is on
@@ -76,7 +80,7 @@ function checkLine(l, where, kind) {
     if (parts.length === 1 && !caps.length && FUNCTION.indexOf(low) < 0) bad(where + ': «' + sw + '» is unstressed, and is not a short word that never is');
     if (FUNCTION.indexOf(low) >= 0 && caps.length) bad(where + ': «' + sw + '», a short word, is stressed');
     if (parts.length > 1) {
-      const accent = parts.findIndex((p) => ACUTE.test(p)), stressed = parts.findIndex((p) => p !== p.toLowerCase());
+      const like = LIKE.test(sw.replace(/·/g, '')), accent = parts.findIndex((p) => ACUTE.test(p) || (like && TILDE.test(p))), stressed = parts.findIndex((p) => p !== p.toLowerCase());
       if (stressed !== (accent >= 0 ? accent : parts.length - 1)) bad(where + ': «' + sw + '» is stressed on «' + parts[stressed] + '», not where its written accent says (else on the last syllable)');
     }
     if (accentOnLastVowel(sw.replace(/·/g, ''))) bad(where + ': «' + sw + '» has a written accent on its last vowel');
@@ -121,7 +125,7 @@ nights.forEach((s) => {
   const mine = (gn) => tonight.find((w) => C.fold(w.gn) === C.fold(gn));
   const parts = (t.lines || []).map((l, i) => checkLine(l, where + ' line ' + (i + 1), t.kind));
   /* the say game says the text: lyric() */
-  const said = (t.lines || []).map((l) => Object.assign({ gn: l.gn, es: l.es }, l.who === 'mborevi' ? { who: 'mborevi' } : {}, typeof l.cloze === 'number' ? { cloze: l.cloze } : {}));
+  const said = (t.lines || []).map((l) => Object.assign({ gn: l.gn, es: l.es }, l.who === 'mborevi' ? { who: 'mborevi' } : {}, typeof l.cloze === 'number' ? { cloze: l.cloze } : {}, l.pic ? { pic: l.pic } : {}));
   if (JSON.stringify(n.say) !== JSON.stringify(said)) bad(where + ': its say lines are not its text\'s lines (lyric)');
   /* a cloze shows one of tonight's cards, which has a picture */
   (t.lines || []).forEach((l, i) => {
@@ -147,11 +151,20 @@ nights.forEach((s) => {
     });
     [[0, 1], [2, 3]].forEach(([a, b]) => { if (Math.abs(sylls(parts[a]) - sylls(parts[b])) > 1) bad(where + ': lines ' + (a + 1) + ' and ' + (b + 1) + ' differ by more than one syllable'); });
     if (endCards.every(Boolean)) {
-      const tail = endCards.map((w) => C.rhymeTail(w));
+      /* (couplets that the rhyme game asks end the same from their last consonant on; else in the same vowel) */
+      const rhymed = ['L1', 'L2', 'BI'].some((track) => C.gamesFor(s, track).indexOf('rhyme') >= 0);
+      if (rhymed && !t.rhymes) bad(where + ': its night plays the rhyme game, and it names no rhymes');
+      const tail = endCards.map((w) => (t.rhymes ? C.rhymeTail(w) : C.lastVowel(w)));
       if (tail[0] !== tail[1] || tail[2] !== tail[3] || tail[0] === tail[2]) bad(where + ': not AABB: the lines end in ' + tail.join(', '));
       const want = [[ends[0], ends[1]], [ends[2], ends[3]]];
-      if (JSON.stringify((t.rhymes || []).map((p) => p.map((x) => C.fold(x)))) !== JSON.stringify(want)) bad(where + ': its rhymes ' + JSON.stringify(t.rhymes) + ' are not its two couplets\' rhyme words ' + JSON.stringify(want));
+      if (t.rhymes && JSON.stringify(t.rhymes.map((p) => p.map((x) => C.fold(x)))) !== JSON.stringify(want)) bad(where + ': its rhymes ' + JSON.stringify(t.rhymes) + ' are not its two couplets\' rhyme words ' + JSON.stringify(want));
     }
+    if (t.who) {
+      const k = t.who.pic, seen = t.lines.map((l) => l.pic).concat(tonight.map((w) => w.picKey));
+      if (!t.who.gn || !t.who.es || !t.who.name || !t.who.nameEs || !pictured(k)) bad(where + ': whom it is of: ' + JSON.stringify(t.who));
+      if (seen.indexOf(k) >= 0) bad(where + ': the picture of whom it is of, ' + k + ', is one of tonight\'s, and tells it');
+    }
+    t.lines.forEach((l, i) => { if (l.pic && !pictured(l.pic)) bad(where + ' line ' + (i + 1) + ': its picture ' + l.pic + ' is not drawn'); });
   } else if (t.kind === 'twister') {
     twisterRules(t.lines, where).forEach(bad);
     if (t.alt) twisterRules(t.alt, where + ' (alt)').forEach(bad);

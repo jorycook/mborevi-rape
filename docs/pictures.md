@@ -51,6 +51,24 @@ files of earlier versions.
   tells them apart, each on a colour of its own.
 - **A part of a whole.** Each part of the rhea's body, in the same unit, is the whole bird, pale, with the part that is
   named in its own colours and a little larger than it is: a wing or a foot alone would not be known at 58 px.
+- **The sign of a clue.** What is said of an animal in 3.º grado's unit 6 («Oveve.», it flies; «Hetyma puku.», it has
+  long legs) is helped by a picture that shows the part or the deed and never the animal that is meant: `clue:wing`,
+  `clue:fly`, `clue:foot`, `clue:four` and `clue:tail`, and the words' own pictures of *hetyma puku*, *hetyma mbyky*,
+  *tuicha* and *michĩ*. What is meant is orange and far too large, all the rest of the animal pale: so the part is seen
+  before anybody asks whose it is. (Feet and legs alone, as in a photograph taken from close by, were taken for a dead
+  hen and for somebody squatting.) The animals of the signs (a hen, a cow, a fox, a heron, a sausage dog, an elephant
+  and a mouse) are none of the game's six: one of them beside a clue would say who is meant; that is why the wing stands
+  alone. They are drawn for a tile of 40 to 60 px. Where the sentence says no, the board lays a red cross over the
+  corner of the sign, as the pictures of *ndaipepói*, *ndovevéi* and *ndaha'éi* have it.
+- **What a riddle says, and what it means.** `tools/art/riddles.js` draws each riddle of that unit twice: what its clues
+  say, word for word, in a dark window, one drawing for each clue (whoever does what the line says is friendly and
+  laughs, and nothing hurts anybody: the scissors' «eyes» that take fingers are those of a toy robot, and what bursts is
+  a shirt; what a line denies stands beside it with the red cross); and what they mean, in three moments on a stage, one
+  after the other. A drawing there is a list of layers, each with its fill and its line, more of them than a picture's
+  six: at most 22 in a window, 10 behind a stage and 20 in each of its moments, as many as the board has places for.
+  `exportJs` writes them into the board that draws them (`LOOKS` in `project/Riddle.dc.html`), which comes once the app
+  is there, so that the first screen does not wait for them. `node tools/art/riddles.js render/riddles.html` writes a
+  sheet of them all.
 - **The games' own.** Each game has a picture, `g:` and its name in `C.GAMES` (`g:jars`, the fireflies' jar), which its
   `pic` there names. Tonight's list shows it beside the game's title in a tile of 58 px, so that a child who does not
   read knows which game comes; so it is drawn with few, large shapes. A new game needs one of its own:

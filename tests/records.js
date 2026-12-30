@@ -92,7 +92,7 @@ function madeAsSaid(v, at, bad) {
   if (got.rate !== rate) bad(at + ': rate ' + got.rate + ', and the schedule gives that take ' + rate);
   if (seeds.map((s) => zlib.crc32(Buffer.from(s, 'utf8')) >>> 0).indexOf(got.seed) < 0) bad(at + ': seed ' + got.seed + ', which that take of the schedule has not');
   if (got.pause !== (Math.floor(n / 3) % 2 === 1)) bad(at + ': the pause first is said wrong');
-  if ([2, 4].indexOf(v.threads) < 0) bad(at + ' does not say with how many threads it was made');
+  if ([2, 3, 4].indexOf(v.threads) < 0) bad(at + ' does not say with how many threads it was made');
 }
 
 function voice(record, bad) {

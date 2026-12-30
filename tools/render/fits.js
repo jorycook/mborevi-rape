@@ -81,7 +81,10 @@ const COVER = (spent) => `(() => { const f = document.getElementById('frame'), o
   return out; })()`;
 /* the moments that only some boards have, as [what, state] (c the board, st its state, v what it shows): a picture just
    put in its place, its page written below, each page that may come there (order, steps); a question's page open (wh); a tale made of the longest
-   choices, told page by page, then to be told by the child, without its words and with them, and its end (make); and a
+   choices, told page by page, then to be told by the child, without its words and with them, and its end (make); each
+   clue of who it is, as it is heard and after two misses, and whoever is found (who); each riddle at each clue, with
+   each help there is, missed, given up, told and named (riddle); each thing that is said and shown while a child makes
+   a riddle of each of the six (mine); the poem a child makes, of whatever there is to choose (verse); and a
    round of the tongue twister or the song under way, in each turn of his and of the child's (each line that is said is
    written larger than the rest, and may then take two rows), and once it has been praised */
 const MORE = `const l = [];
@@ -112,6 +115,49 @@ const MORE = `const l = [];
         [false, true].forEach((peek) => l.push(['to tell, page ' + (p + 1) + (peek ? ', its words' : ''), Object.assign({}, on, { part: 'mine', p, pick, peek })])); });
       l.push(['at its end', Object.assign({}, on, { part: 'end', star: true, pick })]);
     }
+  }
+  if ('dark' in st && c.plan) c.plan().asks.forEach((a, q) => {
+    const on = { q, miss: 0, rings: '', es: false, frame: '', tries: '', right: false, slip: false, put: true, sign: true, clear: false }, at = 'animal ' + (q + 1);
+    let dark = [], notes = {};
+    a.clues.forEach((x, k) => {
+      const was = { dark, notes };
+      l.push([at + ', clue ' + (k + 1), Object.assign({}, on, was, { k })], [at + ', clue ' + (k + 1) + ', two misses', Object.assign({}, on, was, { k, es: true, rings: 'all', miss: 2, slip: true })]);
+      dark = dark.concat(x.out); notes = Object.assign({}, notes); x.out.forEach((y) => { notes[y] = k; });
+    });
+    l.push([at + ', found', Object.assign({}, on, { k: a.clues.length - 1, dark, notes, right: true, clear: true })]);
+  });
+  if ('given' in st && 'light' in st && c.plan) c.plan().asks.forEach((r, q) => {
+    const on = { q, when: 'ask', up: true, asked: false, hearing: 0, may: '', down: [], misses: 0, level: 0, aid: [], lost: 0, note: '', out: 0, named: false, said: false, voiced: false, help: 0, finished: false, chosen: -1 };
+    const out = r.cards.filter((x) => x.out).map((x) => x.name), at = 'riddle ' + (q + 1);
+    r.lines.forEach((x, k) => [0, 1, 2].forEach((aid) => l.push([at + ', clue ' + (k + 1) + ', help ' + aid, Object.assign({}, on, { given: k + 1, show: k, level: aid })])));
+    r.lines.forEach((x, k) => l.push([at + ', missed three times at clue ' + (k + 1), Object.assign({}, on, { given: r.lines.length, show: k, level: 3, misses: 3, down: out.slice(0, 3), note: 'miss', out: k + 1 })]));
+    [1, 2, 3].forEach((lost) => l.push([at + ', «Ndaikuaái» ' + lost, Object.assign({}, on, { given: r.lines.length, show: r.lines.length - 1, level: lost > 2 ? 3 : 2, lost, note: 'lost', down: lost > 1 ? out.slice(0, 2) : [] })]));
+    r.lines.forEach((x, k) => l.push([at + ', told, line ' + (k + 1), Object.assign({}, on, { when: 'told', given: r.lines.length, light: k, moment: Math.min(2, k) })]));
+    l.push([at + ', its name', Object.assign({}, on, { when: 'told', given: r.lines.length, light: 0, moment: 2, named: true })]);
+    l.push(['the end, riddle ' + (q + 1) + ' told', Object.assign({}, on, { when: 'told', finished: true, chosen: q, light: -2, moment: 2, named: true })]);
+  });
+  if ('given' in st && 'struck' in st && c.plan().w) {
+    const P = c.plan(), names = Object.keys(P.who), on = (x) => Object.assign(c.anew(0, []), x), long = (x) => P.by[x].gn.length + P.by[x].es.length;
+    names.forEach((who, i) => {
+      const yes = P.w.says.filter((x) => x.yes.includes(who)).map((x) => x.key).sort((x, y) => long(y) - long(x)), other = names[(i + 1) % 6], was = c.state;
+      c.state = on({ part: 'tell', who }); const no = c.rows().filter((x) => !x.ok)[0].say.key; c.state = was;
+      l.push([who + ' runs', on({ part: 'run', who })], [who + ', what to tell', on({ part: 'tell', who })], [who + ', a false one given', on({ part: 'tell', who, struck: [no], refused: [no], miss: no, up: true })]);
+      l.push([who + ', a clue heard', on({ part: 'think', who, given: yes.slice(0, 1) })], [who + ', is it?', on({ part: 'guess', who, given: yes.slice(0, 2), ask: other })], [who + ', no', on({ part: 'said', who, given: yes.slice(0, 2), ask: other })]);
+      l.push([who + ', the animal says no', on({ part: 'no', who, given: yes.slice(0, 2), ask: other })], [who + ', he gives up', on({ part: 'lost', who, given: yes.slice(0, 3), lost: true })], [who + ', he lies there', on({ part: 'out', who, given: yes.slice(0, 3), lost: true, fell: true })]);
+      l.push([who + ' comes out', on({ part: 'out', who, given: yes.slice(0, 2) })], [who + ', one thing more', on({ part: 'out', who, given: yes.slice(1, 4), more: yes.slice(0, 1) })]);
+      const told = [{ who, says: yes.slice(0, 4) }, { who: other, says: P.w.says.filter((x) => x.yes.includes(other)).map((x) => x.key).slice(0, 4) }];
+      [[], [0, 1]].forEach((open) => l.push([who + ' on its paper' + (open.length ? ', the flap up' : ''), on({ part: 'card', who, open, told: told.slice(0, 1) })], [who + ', both papers' + (open.length ? ', the flaps up' : ''), Object.assign(c.anew(1, told), { who: other, finished: true, open })]));
+      l.push([who + ' has its place, the second time', c.anew(1, told.slice(0, 1))]);
+    });
+  }
+  if ('part' in st && 'alike' in st && C.verseOf && C.verseOf(c.view().step)) {
+    const P = C.verseOf(c.view().step), on = { i: 0, pick: {}, p: -1, telling: false, said: false, voiced: false, act: '', alike: false, nudge: '', star: false, help: 0, helped: '' };
+    ['who', 'a', 'b'].forEach((k, i) => l.push(['question ' + (i + 1), Object.assign({}, on, { part: 'make', i, pick: Object.assign({}, i ? { who: P.who[0].id } : {}, i > 1 ? { a: P.a[0].id } : {}) })]));
+    P.who.forEach((who, k) => P.a.forEach((a, j) => { const b = P.b[(k + j) % 3], pick = { who: who.id, a: a.id, b: b.id }, of = who.id + ' ' + a.id + ' ' + b.id;
+      l.push([of + ', chosen', Object.assign({}, on, { part: 'make', i: 2, pick, act: 'b', said: true, voiced: true })], [of + ', alike', Object.assign({}, on, { part: 'make', i: 2, pick, act: 'b', alike: true })]);
+      [0, 1, 2, 3].forEach((p) => l.push([of + ', told, line ' + (p + 1), Object.assign({}, on, { part: 'told', pick, i: 2, p, telling: true, said: true, voiced: true })]));
+      [-1, 0, 3].forEach((p) => l.push([of + ', to say, ' + p, Object.assign({}, on, { part: 'mine', pick, i: 2, p, said: p >= 0, voiced: p >= 0 })])); }));
+    l.push(['at its end', Object.assign({}, on, { part: 'end', pick: { who: P.who[0].id, a: P.a[0].id, b: P.b[0].id }, i: 2, star: true })]);
   }
   if (v.beat && v.beat.on) {
     const s = c.view().step, lines = C.textLines(s), song = v.mode === 'song', on = { count: 0, stars: {}, praised: '', finished: false };

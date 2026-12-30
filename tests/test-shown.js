@@ -3,21 +3,22 @@
    - The games: every card to choose from shows its own picture and is called by its own name; two cards that are no
      pair can be looked at before they turn back, and one face down does not tell what
      it hides; the tick is on «Héẽ»; the boxes of a word read it from its start; the ordered cards stand in their places,
-     each with its number; who says a line; which way Mborevi'i walks; each window of the map, and the picture of a tale
+     each with its number; each line of a poem has the picture of what it speaks of, and whom the poem speaks of stays
+     behind its window until a tap; who says a line; which way Mborevi'i walks; each window of the map, and the picture of a tale
      made up, has what was chosen; a lamp or a television is drawn, and told, as it is.
    - The other screens: the first one says hello, and how far the app goes; the grades that can be played look it; the
      stars of the figure and of the sky, and the place of the one just lit; the path's numbers, its walk and its
-     press-and-hold; whose each line of a talk is; the grown-ups' switch, stars and date; from which side a screen comes
+     press-and-hold; whose each line of a talk is, and a riddle told whole; the grown-ups' switch, stars and date; from which side a screen comes
      in, that it opens at its top, and that whoever listens to it is on its title.
    - The lessons: a word means here what it means on the listening page, and is cut in syllables; a page of the sky
      story is what its clip says; each voice file is in the player's list; the sound of right is above that of wrong.
    Each of these was first put wrong, and no test saw it (tests/faults.js puts them wrong again).
-   Usage: node tests/test-shown.js [PART…]   (the parts: cards pairs yesno build order story say map make house, welcome grade
+   Usage: node tests/test-shown.js [PART…]   (the parts: cards poem pairs yesno build order story say map make house, welcome grade
    ready main sky shine words grownups app, lessons sound) */
 process.chdir(require('path').join(__dirname, '..')); // paths below are from the repository root
 const fs = require('fs');
 const K = require('./child.js');
-const { C, E, TRACKS, open, pass, hand, run, load, said } = K;
+const { C, E, TRACKS, open, pass, hand, run, load, said, cuts } = K;
 const problems = [];
 let looked = 0;
 const check = (what, ok, got) => { looked++; if (!ok && problems.length < 100) problems.push(what + (got === undefined ? '' : ': ' + (typeof got === 'string' ? got : JSON.stringify(got)))); return !!ok; };
@@ -29,18 +30,35 @@ const px = (x) => parseFloat(x);
 
 /* ---------- the games ---------- */
 /* who does not read chooses by the picture: each card shows that of its own word, and a screen reader calls it by it
-   (the picking and the catching games, the big star, the map; why: its faces, and whoever each reason keeps) */
+   (the picking and the catching games, the big star, the map; why: its faces, and whoever each reason keeps; the
+   windows of who it is, the answers of a riddle, whoever hides, and what a poem is made of) */
 part('cards', () => {
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), seen = {};
   const card = (name, where, gn, pic, key) => { seen[name] = (seen[name] || 0) + 1; check(where + ': «' + gn + '» shows its own picture', !!pic && same(pic, C.pic(key)), key); };
   K.steps().forEach((s) => TRACKS.forEach((t) => (s.kind === 'night' ? K.games(s, t) : ['check']).forEach((game) => {
     const name = game === 'check' ? 'Check' : C.screenOf(game, s);
-    if (['Pick', 'Catch', 'Check', 'Map', 'Why'].indexOf(name) < 0) return;
+    if (['Pick', 'Catch', 'Check', 'Map', 'Why', 'Who', 'Riddle', 'Mine', 'Verse'].indexOf(name) < 0) return;
     [0, 1, 2].forEach((k) => {
       const b = open(name, s, t, { game: game === 'check' ? null : game, salt: 'own' + k }), where = s.id + ' ' + t + ' ' + game;
       const at = (st) => { b.c.setState(st); return b.draw(); };
       b.draw();
-      if (name === 'Why') {
+      if (name === 'Who' || name === 'Mine') {
+        const all = {}, kind = name === 'Who' ? 'a window' : 'whoever hides'; C.mineOf(s).list.forEach((w) => { all[C.fold(w.gn)] = w; });
+        for (let q = 0; q < (name === 'Who' ? b.c.at().P.asks.length : 1); q++) at(name === 'Who' ? { q, k: 0, dark: [], right: false } : { r: 0, part: 'hide', who: '' }).options.forEach((o) => {
+          const w = all[o.key]; card(kind, where, o.gn, o.pic, w.picKey);
+          check(where + ': ' + kind + ' of «' + o.gn + '» is called by its name', o.gn === w.gn && o.aria.indexOf(w.gn) >= 0 && o.aria.indexOf(w.es) >= 0, o.aria);
+        });
+      } else if (name === 'Riddle') {
+        b.c.plan().asks.forEach((a, q) => at({ q, when: 'ask', given: 1, show: 0, up: true, down: [] }).options.forEach((o, i) => {
+          card('an answer to a riddle', where, o.gn, o.pic, a.cards[i].picKey); check(where + ': the answer «' + o.gn + '» is called by its name', o.aria.indexOf(a.cards[i].es) === 0, o.aria);
+        }));
+      } else if (name === 'Verse') {
+        const P = s.data.verse;
+        ['who', 'a', 'b'].forEach((x, i) => at({ part: 'make', i, pick: Object.assign({}, i ? { who: P.who[0].id } : {}, i > 1 ? { a: P.a[0].id } : {}) }).options.forEach((o) => {
+          const w = P[x].filter((y) => (y.id || y.gn) === o.key)[0] || {}; card('a part of a poem', where, o.gn, o.pic, w.picKey || w.pic || w.gn);
+          check(where + ': «' + o.gn + '» is called by its name', o.aria.indexOf(w.gn) >= 0 && o.aria.indexOf(w.es) >= 0, o.aria);
+        }));
+      } else if (name === 'Why') {
         const P = b.c.plan();
         P.asks.forEach((a, q) => at({ q, right: true }).whys.forEach((w) => {
           card('a reason', where, w.gn, w.face, P.words.find((x) => x.gn === w.gn).picKey);
@@ -61,10 +79,34 @@ part('cards', () => {
       b.close();
     });
   })));
-  ['a card to pick', 'a star to catch', 'an answer of the big star', 'an answer', 'a reason', 'whoever a reason keeps'].forEach((x) => check('cards: ' + x + ' was looked at', seen[x] > 40, seen[x] || 0));
+  ['a card to pick', 'a star to catch', 'an answer of the big star', 'an answer', 'a reason', 'whoever a reason keeps', 'a window', 'an answer to a riddle', 'whoever hides', 'a part of a poem'].forEach((x) => check('cards: ' + x + ' was looked at', seen[x] > 40, seen[x] || 0));
 });
 /* the pairs: two that are no pair stay up for 0.8 s at least, then lie down again; a pair found by ear shows its
    picture on both; and a card face down says its place and no more */
+part('poem', () => {
+  const all = nights.filter((s) => C.textOf(s) && C.textOf(s).who);
+  check('there is a poem that asks whom it speaks of', all.length > 0, nights.length);
+  all.forEach((s) => TRACKS.forEach((t) => ['', 'off'].forEach((voice) => {
+    const him = C.textOf(s).who, lines = C.textLines(s), where = s.id + ' ' + t + (voice ? ', voice off' : ''), key = 'w:' + C.fold(him.name);
+    const b = open('Meet', s, t, { game: 'meet', voice: !voice });
+    let v = b.draw(), shut = 0, i = 0;
+    for (; i < 400 && !v.textCard; i++) { pass(b, 700); v = b.draw(); if (v.next && String(v.nextOff) !== 'true') v.next(); v = b.draw(); }
+    if (!check(where + ': its card comes', v.textCard, i)) return;
+    check(where + ': each line has the picture of what it speaks of', v.text.rows.length === lines.length && v.text.rows.every((r, k) => r.parts.map((p) => p.t).join('') === C.norm(lines[k].gn).trim() && !!r.pic.has && JSON.stringify(r.pic) === JSON.stringify(C.pic(lines[k].pic))), v.text.rows.map((r) => [r.parts.map((p) => p.t).join(''), r.pic.has]));
+    if (!voice) check(where + ': the window is not there before the lines have been heard', !v.text.who.on);
+    for (i = 0; i < 300 && !v.text.who.on; i++) v = pass(b, 200);
+    const tells = (w) => [w.gn, w.es, w.aria].join(' ').indexOf(him.name) >= 0 || [w.gn, w.es, w.aria].join(' ').indexOf(him.nameEs) >= 0;
+    if (!check(where + ': the window comes once they have', v.text.who.on, i)) return;
+    pass(b, 6000); v = b.draw();
+    check(where + ': shut, it asks and does not tell', v.text.who.shut && !v.text.who.open && v.text.who.gn === him.gn && v.text.who.es.indexOf(him.es) === 0 && !tells(v.text.who) && said.indexOf(key) < 0, [v.text.who.gn, v.text.who.es, v.text.who.aria, said.slice(-3)]);
+    v.text.who.tap(); v = b.draw();
+    check(where + ': a tap opens it on whom the poem speaks of', v.text.who.open && !v.text.who.shut && v.text.who.gn === him.name && v.text.who.es === him.nameEs && !!v.text.who.pic.has && JSON.stringify(v.text.who.pic) === JSON.stringify(C.pic(him.pic)), [v.text.who.gn, v.text.who.es]);
+    run(200);
+    if (!voice) check(where + ': …and says it', said[said.length - 1] === key, said.slice(-2));
+    else check(where + ': nothing is said', !said.length, said.slice());
+    b.close();
+  })));
+});
 part('pairs', () => {
   on('pairs').forEach(([s, t]) => {
     const where = s.id + ' ' + t, b = open('Pairs', s, t, { game: 'pairs', salt: 'shown' });
@@ -332,7 +374,8 @@ part('words', () => {
   const PART = { mborevi: "Vos, de Mborevi'i", "mbo'ehára": 'Vos, de maestra o maestro', 'irũ': 'Vos, de amiga o amigo' };
   let parts = 0;
   nights.forEach((s) => {
-    const say = s.data.say || [], items = board('Words', C.view(C.sample('g1', 'L2', 5))).lists({ grade: s.grade, words: s.unit, done: {} }).groups.flatMap((g) => g.items).filter((x) => String(x.id).indexOf(s.id + ' ') === 0);
+    /* (after a poem that does not say whom it speaks of, that is asked, by the grown-up, and told, by the child) */
+    const him = (C.textOf(s) || {}).who, say = (s.data.say || []).concat(him ? [{ gn: him.gn, who: 'mborevi' }, { gn: him.name }] : []), items = board('Words', C.view(C.sample('g1', 'L2', 5))).lists({ grade: s.grade, words: s.unit, done: {} }).groups.flatMap((g) => g.items).filter((x) => String(x.id).indexOf(s.id + ' ') === 0 && /^\d+$/.test(String(x.id).split(' ')[1]));
     items.forEach((it) => {
       const l = say[+String(it.id).split(' ')[1]], his = !!PART[l.who];
       parts++;
@@ -340,6 +383,37 @@ part('words', () => {
     });
   });
   check('there were talks among the words', parts > 20, parts);
+  /* a riddle told whole by its button: every line in its order, none cut, none twice; another button, or the way back,
+     ends it */
+  let told = 0;
+  nights.filter((s) => C.riddlesOf(s).length).forEach((s) => {
+    const list = C.riddlesOf(s), bare = (keys) => C.fold(keys.join(' ').replace(/w:/g, '')).replace(/[.,;:!?\s]+/g, ' ').trim();
+    const page = (o) => open('Words', s, 'L2', Object.assign({ words: s.unit, cur: null, screen: 'Words' }, o)), rows = (v) => v.parts.flatMap((p) => p.items || []);
+    const row = (v, i) => rows(v).filter((r) => r.no === String(i + 1))[0];
+    list.forEach((r, i) => {
+      const b = page(), want = bare(r.lines.map((l) => l.gn));
+      row(b.draw(), i).listen();
+      told++;
+      const lit = rows(b.draw()).filter((x) => x.bg !== '#FFFFFF').map((x) => x.no), v = pass(b, 12000);
+      check(s.id + ', riddle ' + (i + 1) + ': its row alone is lit while it is said', lit.join() === String(i + 1), lit);
+      check(s.id + ', riddle ' + (i + 1) + ': its button says it whole, once', bare(said) === want, said.slice());
+      check(s.id + ', riddle ' + (i + 1) + ': no line cuts another', !cuts.length, cuts.slice());
+      check(s.id + ', riddle ' + (i + 1) + ': nothing stays lit after it', rows(v).every((x) => x.bg === '#FFFFFF'));
+      b.close();
+    });
+    const long = list.findIndex((r) => r.lines.length > 2);
+    if (!check(s.id + ': a riddle of three lines', long >= 0)) return;
+    [['another button', (b) => { const w = rows(b.draw())[0]; w.listen(); return 1; }], ['the way back', (b) => { b.close(); return 0; }]].forEach(([how, go]) => {
+      const b = page();
+      row(b.draw(), long).listen(); pass(b, 300);
+      const n = said.length, more = go(b);
+      if (!more) check(s.id + ': …and the line that sounds', K.S.at() < 0, K.S.at());
+      run(9000);
+      check(s.id + ': ' + how + ' ends a riddle being said', n === 1 && said.length === n + more, said.slice());
+      if (more) b.close();
+    });
+  });
+  check('riddles were told', told >= 8, told);
 });
 /* for grown-ups: the voice's switch, the small stars of each big star, the day the page is of */
 part('grownups', () => {
@@ -394,7 +468,7 @@ part('lessons', () => {
   page.filter((x) => x.status !== 'alt').forEach((x) => { clip[x.key] = x; });
   /* a word's Spanish, here and on the listening page (there with a note after « · » now and then): a slip in one of
      them would teach another word. Those that are two words, or are said in two ways, on purpose: */
-  const TWO = { po: 'cinco | mano', "mba'éichapa": '¿Cómo estás? | ¡Hola! ¿Cómo estás?', tesa: 'Ojos | ojo', pyhare: 'la noche | noche', 'akaru pyhare': 'Ceno a la noche. | Ceno' };
+  const TWO = { po: 'cinco | mano', "mba'éichapa": '¿Cómo estás? | ¡Hola! ¿Cómo estás?', tesa: 'Ojos | ojo', pyhare: 'la noche | noche', 'akaru pyhare': 'Ceno a la noche. | Ceno', ipepo: 'tiene alas | su ala', 'mávapa': '¿Quién es? | ¿Quién?' };
   {
     const plain = (t) => String(t || '').split(' · ')[0].split(/[;(,]/)[0].replace(/[.!?¡¿…]/g, '').trim().toLowerCase(), odd = {};
     let words = 0;

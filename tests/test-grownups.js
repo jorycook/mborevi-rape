@@ -519,11 +519,12 @@ const twoGrades = () => {
 for (const text of ['LAS CUATRO CAPACIDADES', 'Los juegos que ya hizo, de los que hay en']) check('a grade with no game yet has no «' + text + '»', within('Grownups', text).join() === 'hasSkills', within('Grownups', text));
 check('the app says that it does not hear the child speak', within('Grownups', 'Al hablar, la app no escucha ni graba').join() === 'hasSkills,speaks', within('Grownups', 'Al hablar, la app no escucha ni graba'));
 /* the unit with scissors and a fire in it says so, the one whose tale is won by a trick asks to talk about it, the one
-   of the letters sends the child to look for them in print, the one of the day gives the words people use too, and the
-   one of the legends, where a stranger claps at a gate, says who opens */
+   of the letters sends the child to look for them in print, the one of the day gives the words people use too, the one
+   of the legends, where a stranger claps at a gate, says who opens, and the one of the riddles asks for the
+   grandparents' own */
 const units3 = new Board.Grownups({ app: C.view(Object.assign(C.fresh(), { grade: 'g3', home: 'g3' })), act: {} }).renderVals().units;
-const CARE3 = [/tijera.*fuego.*persona grande/, /carrera.*trampa.*conversen/, /busquen palabras.*mb, nd, ng, nt, rr o g̃/, /ahuga \(añembosarái\).*asena \(akaru pyhare\)/, /golpea las manos.*persona grande.*leyenda.*por qué/];
-check('3.º grado\'s units 1 to 5 each say their own line for a grown-up, and no other unit says anything',
+const CARE3 = [/tijera.*fuego.*persona grande/, /carrera.*trampa.*conversen/, /busquen palabras.*mb, nd, ng, nt, rr o g̃/, /ahuga \(añembosarái\).*asena \(akaru pyhare\)/, /golpea las manos.*persona grande.*leyenda.*por qué/, /adivinanza.*abuelos/];
+check('3.º grado\'s units 1 to 6 each say their own line for a grown-up, and no other unit says anything',
   CARE3.every((re, i) => re.test(units3[i].care)) && units3.slice(CARE3.length).every((u) => !u.hasCare), units3.map((u) => u.care));
 /* an engine from before a unit could be opened: the units to read */
 {
@@ -589,33 +590,47 @@ check('3.º grado\'s units 1 to 5 each say their own line for a grown-up, and no
 check('Preescolar says it is all by ear', /es todo oral/.test(new Board.Grownups({ app: C.view(C.sample('pre', 'L1', 2)), act: {} }).renderVals().off));
 
 /* ---------- «Palabras para practicar» ---------- */
-/* each row's speaker (C.listen, here only written down) says the words beside it */
+/* each row's speaker (C.listen, here only written down) says the words beside it: of a riddle, every line once, in their
+   order (C.listenSeq: a clip may say two of them) */
 const speaks = (rows, where) => {
-  const listen = C.listen, keys = [];
+  const listen = C.listen, listenSeq = C.listenSeq, keys = [], bare = (x) => C.fold(x).replace(/[.,;:!?\s]+/g, ' ').trim();
   C.listen = (board, key) => { keys.push(key); };
+  C.listenSeq = (board, items) => { keys.push(items.map((x) => x.key).join(' ')); };
   rows.forEach((r) => r.listen());
-  C.listen = listen;
-  const other = rows.findIndex((r, i) => keys[i] !== 'w:' + C.fold(r.gn)), its = (rows[other] || {}).gn;
+  C.listen = listen; C.listenSeq = listenSeq;
+  const other = rows.findIndex((r, i) => (/\n/.test(r.gn) ? bare(String(keys[i]).replace(/w:/g, '')) !== bare(r.gn) : keys[i] !== 'w:' + C.fold(r.gn))), its = (rows[other] || {}).gn;
   check(where + ': each speaker says the words beside it', other < 0, '«' + its + '» plays ' + keys[other]);
 };
 {
   const WHOSE = { mborevi: /^Vos, de Mborevi'i$/, "mbo'ehára": /^Vos, de maestra o maestro$/, 'irũ': /^Vos, de amiga o amigo$/ };
-  let talks = 0;
+  let talks = 0, riddles = 0, olds = 0;
   const ready = (g) => C.sessions(g).filter((s) => s.ready);
   /* what the list must have for these nights, in this order: each word once, each talk once */
   const holds = (nights) => {
     const words = new Set(), told = new Set(), want = [];
     const word = (gn, es) => { if (!words.has(C.fold(gn))) { words.add(C.fold(gn)); want.push([C.norm(gn), es, '', false]); } };
-    nights.forEach((s) => {
+    let answers = [];
+    nights.forEach((s, at) => {
+      /* (the answers of a unit's riddles stand after all it has) */
+      if (at && (nights[at - 1].unit !== s.unit || nights[at - 1].grade !== s.grade)) { want.push(...answers); answers = []; }
       (s.data.words || []).forEach((w) => { word(w.gn, w.es); if (w.use) word(w.use.full, w.use.fullEs); });
+      const own = s.data.riddles || [];
+      if (own.length) want.push([C.LINES.riddle.open.gn, C.LINES.riddle.open.es, '', true, 'ADIVINANZAS, PARA DECIR EN CASA']);
+      own.forEach((r, i) => {
+        riddles++;
+        want.push([r.lines.map((l) => C.norm(l.gn)).join('\n'), r.lines.map((l) => l.es).join('\n'), '', false]);
+        answers.push([C.norm(r.word.gn), r.word.es, String(i + 1), i === 0, 'LAS RESPUESTAS']);
+      });
       const say = s.data.say || [];
       if (!say.some((l) => l.who) || !say.some((l) => !l.who)) { say.forEach((l) => word(l.gn, l.es)); return; }
       const text = say.map((l) => C.fold(l.gn)).join('|');
       if (told.has(text)) return;
       told.add(text); talks++;
       say.forEach((l, i) => want.push([C.norm(l.gn), l.es, l.who || 'child', i === 0]));
+      const him = (s.data.text || {}).who;
+      if (him) want.push([C.norm(him.gn), him.es, 'mborevi', false], [C.norm(him.name), him.nameEs, 'child', false]);
     });
-    return want;
+    return want.concat(answers);
   };
   const kickers = (nights) => [...new Set(nights.map((s) => (C.meta(s.grade).label + ' · unidad ' + s.unit).toUpperCase()))];
   /* the list a board shows, held to those nights: the units in their order, then every line of each, whose speaker
@@ -623,12 +638,23 @@ const speaks = (rows, where) => {
   const holdTo = (v, nights, where) => {
     speaks([].concat(...v.groups.map((x) => x.items)), where);
     check(where + ': the units, the one last played first', v.groups.map((x) => x.kicker).join() === kickers(nights).join(), v.groups.map((x) => x.kicker));
-    const want = holds(nights), got = [].concat(...v.groups.map((x) => x.items)).map((r) => [r.gn, r.es, r.role, r.head]);
-    const same = got.length === want.length && want.every((w, i) => got[i][0] === w[0] && got[i][1] === w[1] && got[i][3] === w[3]
-      && (w[2] === '' ? got[i][2] === '' : w[2] === 'child' ? got[i][2] === 'La niña o el niño' : !!WHOSE[w[2]] && WHOSE[w[2]].test(got[i][2])));
+    const want = holds(nights), got = [].concat(...v.groups.map((x) => x.items)).map((r) => [r.gn, r.es, r.role, r.head, r.headText]);
+    const same = got.length === want.length && want.every((w, i) => got[i][0] === w[0] && got[i][1] === w[1] && got[i][3] === w[3] && (!w[3] || got[i][4] === (w[4] || 'ENTRE LOS DOS'))
+      && (w[2] === '' || /^\d$/.test(w[2]) ? got[i][2] === w[2] : w[2] === 'child' ? got[i][2] === 'La niña o el niño' : !!WHOSE[w[2]] && WHOSE[w[2]].test(got[i][2])));
     const at = same ? 0 : want.findIndex((w, i) => !got[i] || got[i][0] !== w[0] || got[i][3] !== w[3] || (w[2] === '') !== (got[i][2] === ''));
     check(where + ': every word once, night by night, and each talk whole, with whose each line is', same, { at, got: got[at], want: want[at], rows: got.length, of: want.length });
-    check(where + ': the tips on saying them come after them all', v.parts.length === v.groups.length + 1 && v.parts[v.parts.length - 1].tips && v.parts.slice(0, -1).every((x, i) => x === v.groups[i]) && /Al final, cómo se dicen la y, .*la j y la h\.$/.test(v.sub), v.sub);
+    check(where + ': the tips on saying them come after them all', v.parts[v.parts.length - 1].tips && v.parts.slice(0, -1).filter((x) => x.list).every((x, i) => x === v.groups[i]) && v.parts.filter((x) => x.list).length === v.groups.length && /Al final, cómo se dicen la y, .*la j y la h\.$/.test(v.sub), v.sub);
+  };
+  /* the old poem of a unit, in a card right after its list: every line with its Spanish, whose it is and of what year */
+  const oldOf = (v, nights, where) => {
+    const units = nights.filter((s, i) => !i || nights[i - 1].unit !== s.unit || nights[i - 1].grade !== s.grade).map((s) => C.unit(s.grade, s.unit));
+    const want = units.filter((u) => u.old), cards = v.parts.filter((x) => x.old && x.old.on);
+    olds += want.length;
+    check(where + ': the old poems, each after its unit', cards.length === want.length && want.every((u, i) => {
+      const o = cards[i].old, at = v.parts.indexOf(cards[i]);
+      return v.parts[at - 1] === v.groups[units.indexOf(u)] && !cards[i].list && !cards[i].tips && o.gn === u.old.gn && o.by === u.old.by && o.kicker.indexOf(String(u.old.year)) > 0
+        && o.lines.map((l) => l.gn + '|' + l.es).join() === u.old.lines.map((l) => l.gn + '|' + l.es).join();
+    }), cards.map((x) => x.old));
   };
   /* the steps played in each grade, the one in play first and then the others from the highest */
   const PLAYED = [].concat(...C.ORDER().filter((g) => written(g).length).map((g) => [0, 1, 6, ready(g).length].map((n) => [[g, Math.min(n, ready(g).length)]])));
@@ -644,8 +670,10 @@ const speaks = (rows, where) => {
     check(where + ': «empty» only when nothing is played', v.empty === !nights.length && (nights.length > 0) === v.groups.some((x) => x.items.length > 0));
     /* (the order the words were asked in is not kept in these: by place, the last first) */
     holdTo(v, nights, where);
+    oldOf(v, nights, where);
   }
   check('the talks of the nights are listed', talks > 20, talks);
+  check('…and the riddles, and the old poem', riddles >= 8 && olds > 0, [riddles, olds]);
   /* as it opens it asks for the voice of every grade it lists, not only of the one in play */
   {
     const sound = window.tpSound, asked = [];
@@ -689,6 +717,7 @@ const speaks = (rows, where) => {
     const v = a.board('Words');
     check(where + ': its button opens them, over nothing else changed', a.state.screen === 'Words' && v.title === 'Palabras de la unidad ' + n && JSON.stringify([a.state.done, a.state.checks, a.state.view, a.state.opened]) === was, a.state.screen);
     holdTo(v, nightsOf(g, n).filter((s) => s.kind === 'night'), where);
+    oldOf(v, nightsOf(g, n).filter((s) => s.kind === 'night'), where);
     /* those with no voice yet: said in the line above them, as many as the rows that say it («Maitei» and «¡Maitei!»
        are one: one clip says both) */
     const dumb = [...new Set([].concat(...v.groups.map((x) => x.items)).filter((i) => i.held).map((i) => C.fold(i.gn)))].length;

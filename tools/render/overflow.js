@@ -34,6 +34,10 @@
 // a miss, the reason found, the end: he comes in, lies awake in bed, and sleeps once the tale is heard), the rhea of
 // stars (every part, a miss, the rhea waking, its head at the water, then held, who tells it), the map of its tales
 // with why and how someone feels, its dialogue and its big star.
+// Then its unit 6 (poems and riddles), the same way: its cards, the poem's window shut and open, who lives at each
+// window (every clue as it is heard, after two mistakes, whoever is found, the end), the eight riddles (the first clue,
+// the last with its Spanish, «Ndaikuaái», told and named), the riddle a child makes of each of the six (what to tell of
+// it, a false clue, is it this one?, whoever comes out, its paper), the poem a child makes, its lines and its big star.
 // Then every unit's big star played to its end in those two phone windows: no star of the sky on its end card's lines.
 // Then the path's header (the unit's place in its grade, its title, its Spanish) with each unit of every grade, those
 // still being written too, in the three windows of the unit 6 pass: Mborevi'i by the unit's big star, where he stands
@@ -91,10 +95,10 @@
 // blurred, cut or covered, a card on another, a game's word cards not one for each of its words, an animation it cannot
 // hold, its pixel reader reading its fixture cards wrong, or a long phone's window that the drawing does not fit.
 // Usage: node tools/render/overflow.js [Board.dc.html ...] (boards only when some are named); --boards, --screens,
-// --unit6, --g3, --tales, --jars, --day, --legends, --ends, --heads or --words runs only that pass: every board on its
-// own, the app's screens in two phone windows (and whether the drawing fits a long phone's), 2.º grado's unit 6, 3.º
-// grado's units 1, 2, 3, 4 and 5, the big stars' end cards, the path's headers, the sky's sheets of units and the pairs
-// game's word cards (several may be named, so that the whole can be split over several commands)
+// --unit6, --g3, --tales, --jars, --day, --legends, --riddles, --ends, --heads or --words runs only that pass: every
+// board on its own, the app's screens in two phone windows (and whether the drawing fits a long phone's), 2.º grado's
+// unit 6, 3.º grado's units 1, 2, 3, 4, 5 and 6, the big stars' end cards, the path's headers, the sky's sheets of units
+// and the pairs game's word cards (several may be named, so that the whole can be split over several commands)
 // HINTING=none, slight, medium or full launches Chromium with --font-render-hinting= that value (nothing when it is
 // unset, as before; any other value stops the run with exit code 2). Where fonts are hinted, a line's width does not
 // follow its size in proportion. Headless Chromium hints them in full unless told otherwise, as on GitHub's runner,
@@ -125,7 +129,7 @@ let looked = 0;
    4), --legends (its unit 5), --ends (the big stars' end cards), --heads (the path's headers), --words (the sky's
    sheets of units, the pairs game's word cards) */
 const pass = process.argv.slice(2).filter((a) => /^--/.test(a)).map((a) => a.slice(2));
-const PASSES = ['boards', 'screens', 'unit6', 'g3', 'tales', 'jars', 'day', 'legends', 'ends', 'heads', 'words'];
+const PASSES = ['boards', 'screens', 'unit6', 'g3', 'tales', 'jars', 'day', 'legends', 'riddles', 'ends', 'heads', 'words'];
 if (pass.some((x) => !PASSES.includes(x))) {
   console.error('no such pass: --' + pass.filter((x) => !PASSES.includes(x)).join(', --') + ' (they are --' + PASSES.join(', --') + ')');
   process.exit(2);
@@ -520,8 +524,9 @@ const U6 = [
   ['Say+cloze', 'g2u06n1', 'say', async (u) => {
     await u.look('his line');
     await u.next(); await u.look('hidden word');
-    await u.mic('Empezar a decirlo'); await u.mic('Terminé de decirlo'); await u.look('written in');
-    for (let k = 0; k < 4 && !(await u.finished()); k++) { await u.next(); if (await u.has('Empezar a decirlo')) { await u.mic('Empezar a decirlo'); await u.mic('Terminé de decirlo'); } }
+    /* (the microphone listens for a second at least: a tap before that is not taken for «Terminé») */
+    await u.mic('Empezar a decirlo', 1100); await u.mic('Terminé de decirlo'); await u.look('written in');
+    for (let k = 0; k < 4 && !(await u.finished()); k++) { await u.next(); if (await u.has('Empezar a decirlo')) { await u.mic('Empezar a decirlo', 1100); await u.mic('Terminé de decirlo'); } }
     await u.look('end');
   }],
   /* the tongue twister: its first round, a run under way (the count-in, then the groups lit), its three tempos with
@@ -593,7 +598,11 @@ const DO = {
   /* the rhea of stars: the star of the part asked, or another one */
   stars: [BOARD('plan'), `const C = window.tpCourse, w = 'Estrella: ' + C.word(b.plan().asks[b.state.q].word).es; b.renderVals().stars.filter((o) => (o.aria.split(', ')[0] === w) === right)[0].pick();`],
   /* why somebody does it: the face of the reason, or another one */
-  why: [BOARD('plan'), `const w = b.plan().asks[b.state.q].word.gn; b.renderVals().whys.filter((o) => (o.gn === w) === right)[0].pick();`]
+  why: [BOARD('plan'), `const w = b.plan().asks[b.state.q].word.gn; b.renderVals().whys.filter((o) => (o.gn === w) === right)[0].pick();`],
+  /* who it is: a window of one whom the clue rules out, or of one who may still be it */
+  who: [HOLDS(['dark', 'notes']), `const left = b.at().left; b.renderVals().options.filter((o) => o.off !== 'true' && (left.indexOf(o.key) >= 0) === right)[0].pick();`],
+  /* a riddle: its answer, or a picture that no clue so far rules out, or one that they do (null) */
+  riddle: [HOLDS(['given', 'light']), `const a = b.plan().asks[b.state.q], w = a.cards.filter((x) => (right ? !x.out : x.out === 1))[0].name; b.renderVals().options.filter((o) => o.key === w)[0].pick();`]
 };
 /* the boards that carry the state of the told tale, the question game and the tale a child makes */
 const TALE = BOARD('still'), WH = HOLDS(['t', 'open']), MAKE = BOARD('anew');
@@ -719,7 +728,14 @@ const cards = (name, id) => [name, id, 'meet', async (u) => {
 }];
 const lines = (name, id) => [name, id, 'say', async (u) => {
   const n = await u.of(null, `C.session(${JSON.stringify(id)}).data.say.length`);
-  for (let k = 0; k < n; k++) { await u.look('line ' + (k + 1)); await u.next(400); }
+  for (let k = 0; k < n; k++) {
+    await u.look('line ' + (k + 1));
+    /* a line whose last word is hidden (a poem's) is said with the microphone, and then stands there whole */
+    if (await u.of(null, `!!C.session(${JSON.stringify(id)}).data.say[${k}].cloze`)) {
+      await u.mic('Empezar a decirlo', 1100); await u.mic('Terminé de decirlo'); await u.look('line ' + (k + 1) + ', said');
+    }
+    await u.next(400);
+  }
   await u.look('end');
 }];
 const wholes = (name, id) => [name, id, 'sentence', async (u) => {
@@ -813,9 +829,105 @@ const G3E = [
   star('Check+legends', 'g3u05c'),
   ['Shine+legends', null, null, async (u) => { await u.allDone(); await u.look('its star'); await u.main(); await u.look('the path, all that is written played', true); }]
 ];
-/* a unit's pass (2.º grado's unit 6: U6; 3.º grado's units 1 to 5: G3, G3B, G3C, G3D, G3E): in each window, from its
-   grade with the units before it lit, every screen with the voice on, then off; the windows one after another, or (at
-   once) all at the same time */
+/* its unit 6 (poems and riddles): its cards, and the poem's own with its window, shut and open; who lives at each window,
+   the first evening and a later one; the eight riddles, over as many plays as deal them all; the riddle a child makes,
+   of each of the six; the poem a child makes, three that take in all there is to choose; the sentences to build, the
+   poem's lines, its big star, and Shine and the path with the whole grade played */
+const WHO = HOLDS(['dark', 'notes']), RIDDLE = HOLDS(['given', 'light']), MINE = HOLDS(['given', 'struck']);
+const windows = async (u, from) => {
+  const asks = await u.of(WHO, 'b.plan().asks.map((a) => a.clues.map((c) => c.out))');
+  for (let q = 0; q < asks.length; q++) {
+    const on = { q, miss: 0, rings: '', es: false, frame: '', tries: '', right: false, slip: false, put: true, sign: true, clear: false };
+    let dark = [], notes = {};
+    for (let k = 0; k < asks[q].length; k++) {
+      await u.set(WHO, Object.assign({}, on, { k, dark, notes })); await u.look(from + 'animal ' + (q + 1) + ', clue ' + (k + 1));
+      await u.set(WHO, { es: true, rings: 'all', miss: 2, slip: true }); await u.look(from + 'animal ' + (q + 1) + ', clue ' + (k + 1) + ', two misses');
+      dark = dark.concat(asks[q][k]); notes = Object.assign({}, notes); asks[q][k].forEach((x) => { notes[x] = k; });
+    }
+    await u.set(WHO, Object.assign({}, on, { k: asks[q].length - 1, dark, notes, right: true, clear: true })); await u.look(from + 'animal ' + (q + 1) + ', found');
+  }
+};
+const G3F = [
+  cards('Meet+riddles1', 'g3u06n1'), cards('Meet+riddles2', 'g3u06n2'),
+  ['Meet+riddles3', 'g3u06n3', 'meet', async (u) => {
+    for (let k = 0; k < 9 && !(await u.lamina()); k++) { await u.look('word ' + (k + 1)); await u.next(400); }
+    /* the window comes once every line has been said, and opens at a tap */
+    const POEM = HOLDS(['open', 'bumped', 'allNudge']);
+    for (let k = 0; k < 80 && !(await u.of(POEM, '!!b.renderVals().text.who.on')); k++) await u.wait(500);
+    await u.look('the poem, its window shut'); await u.of(POEM, 'void b.renderVals().text.who.tap()'); await u.wait(700); await u.look('the poem, its window open');
+    await u.next(); await u.look('end');
+  }],
+  ['Who', 'g3u06n1', 'who', async (u) => {
+    await u.look('as it opens'); await windows(u, '');
+    await u.set(WHO, { finished: true }); await u.look('end'); await u.set(WHO, { bye: true }); await u.look('end, what he says of her');
+    await u.played('who'); await u.again('late'); await windows(u, 'later, ');
+  }],
+  ['Riddle', 'g3u06n2', 'riddle', async (u) => {
+    const seen = [], all = await u.of(null, "C.riddlesOf(C.session('g3u06n2')).map((r) => r.name)");
+    await u.look('as it opens');
+    for (let play = 0; play < 12 && seen.length < all.length; play++) {
+      if (play) { await u.played('riddle'); await u.again('play' + play); }
+      const asks = await u.of(RIDDLE, 'b.plan().asks.map((a) => ({ name: a.name, n: a.lines.length, out: a.cards.filter((x) => x.out).map((x) => x.name) }))');
+      for (let q = 0; q < asks.length; q++) {
+        const { name, n, out } = asks[q];
+        if (seen.includes(name)) continue;
+        seen.push(name);
+        const on = { q, when: 'ask', given: n, show: n - 1, up: true, asked: false, hearing: 0, may: '', down: [], misses: 0, level: 0, aid: [], lost: 0, note: '', out: 0, light: 0, moment: 0, named: false, said: false, voiced: false, help: 0, finished: false, chosen: -1 };
+        await u.set(RIDDLE, Object.assign({}, on, { given: 1, show: 0 })); await u.look(name + ', its first clue');
+        await u.set(RIDDLE, Object.assign({}, on, { level: 3, misses: 3, down: out.slice(0, 3), note: 'miss', out: n })); await u.look(name + ', its last clue, three misses');
+        await u.set(RIDDLE, Object.assign({}, on, { level: 2, lost: 1, note: 'lost' })); await u.look(name + ', «Ndaikuaái»');
+        for (let k = 0; k < n; k++) { await u.set(RIDDLE, Object.assign({}, on, { when: 'told', light: k, moment: Math.min(2, k) })); await u.look(name + ', told, line ' + (k + 1)); }
+        await u.set(RIDDLE, Object.assign({}, on, { when: 'told', moment: 2, named: true })); await u.look(name + ', its name');
+      }
+    }
+    if (seen.length < all.length) throw new Error('only ' + seen.length + ' of the ' + all.length + ' riddles were dealt');
+    await u.set(RIDDLE, { finished: true, when: 'told', named: true }); await u.look('end');
+    await u.set(RIDDLE, { chosen: 1, light: -2, moment: 2 }); await u.look('end, one told again');
+  }],
+  ['Mine', 'g3u06n2', 'mine', async (u) => {
+    await u.look('who hides?');
+    /* (of each, the sentences that are true of it, the longest first, and one that is not) */
+    const all = await u.of(MINE, `(() => { const P = b.plan(), long = (x) => P.by[x].gn.length + P.by[x].es.length, was = b.state; return Object.keys(P.who).map((who, i, l) => {
+      b.state = Object.assign(b.anew(0, []), { part: 'tell', who }); const no = b.rows().filter((x) => !x.ok)[0]; b.state = was;
+      return { who, other: l[(i + 1) % l.length], no: no && no.say.key, yes: P.w.says.filter((x) => x.yes.indexOf(who) >= 0).map((x) => x.key).sort((x, y) => long(y) - long(x)) }; }); })()`);
+    const at = async (r, told, st, what) => { const from = await u.of(MINE, `b.anew(${r}, ${JSON.stringify(told)})`); await u.set(MINE, Object.assign(from, st)); await u.look(what); };
+    for (const { who, other, no, yes } of all) {
+      await at(0, [], { part: 'tell', who }, who + ', what to tell');
+      await at(0, [], { part: 'tell', who, struck: [no], refused: [no], miss: no, up: true }, who + ', a false clue');
+      await at(0, [], { part: 'guess', who, given: yes.slice(0, 2), ask: other }, who + ', is it this one?');
+      await at(0, [], { part: 'out', who, given: yes.slice(1, 4), more: yes.slice(0, 1) }, who + ' comes out');
+      await at(0, [], { part: 'card', who, open: [0], told: [{ who, says: yes.slice(0, 4) }] }, who + ' on its paper');
+    }
+    const [a, b] = all, two = [a, b].map((x) => ({ who: x.who, says: x.yes.slice(0, 4) }));
+    await at(0, [], { part: 'lost', who: a.who, given: a.yes.slice(0, 3), lost: true }, 'he gives up');
+    await at(0, [], { part: 'out', who: a.who, given: a.yes.slice(0, 3), lost: true, fell: true }, 'he lies there');
+    await at(1, two.slice(0, 1), {}, 'the second time');
+    for (const open of [[], [0, 1]]) await at(1, two, { who: b.who, finished: true, open }, 'end' + (open.length ? ', the flaps up' : ''));
+  }],
+  ['Verse', 'g3u06n3', 'verse', async (u) => {
+    const P = await u.of(null, "(({ who, a, b }) => ({ who: who.map((x) => x.id), a: a.map((x) => x.id), b: b.map((x) => x.id) }))(C.verseOf(C.session('g3u06n3')))");
+    const on = { part: 'make', i: 0, pick: {}, p: -1, telling: false, said: false, voiced: false, act: '', alike: false, nudge: '', star: false, help: 0, helped: '' };
+    const at = async (st, what) => { await u.set(HOLDS(['alike', 'telling']), Object.assign({}, on, st)); await u.look(what); };
+    await at({}, 'question 1');
+    for (const who of P.who) await at({ pick: { who }, act: 'who', said: true }, 'chosen ' + who);
+    await at({ i: 1, pick: { who: P.who[0] } }, 'question 2');
+    for (const a of P.a) await at({ i: 1, pick: { who: P.who[0], a }, act: 'a', said: true, voiced: true }, 'chosen ' + a);
+    await at({ i: 2, pick: { who: P.who[0], a: P.a[0] } }, 'question 3');
+    for (const b of P.b) await at({ i: 2, pick: { who: P.who[0], a: P.a[0], b }, act: 'b', said: true, voiced: true }, 'chosen ' + b);
+    for (let k = 0; k < 3; k++) {
+      const pick = { who: P.who[k], a: P.a[(k + 1) % 3], b: P.b[(k + 2) % 3] }, of = pick.who + ', ';
+      for (let p = 0; p < 4; p++) await at({ part: 'told', pick, i: 2, p, telling: true, said: true, voiced: true }, of + 'told, line ' + (p + 1));
+      for (const p of [-1, 3]) await at({ part: 'mine', pick, i: 2, p, said: p >= 0, voiced: p >= 0 }, of + (p < 0 ? 'to say' : 'to say, a line heard'));
+      await at({ part: 'end', pick, i: 2, star: true }, of + 'end');
+    }
+  }],
+  wholes('Sentence+riddles', 'g3u06n1'), lines('Say+riddles1', 'g3u06n1'), lines('Say+riddles3', 'g3u06n3'),
+  star('Check+riddles', 'g3u06c'),
+  ['Shine+riddles', null, null, async (u) => { await u.allDone(); await u.look('its star'); await u.main(); await u.look('the path, the whole grade played', true); }]
+];
+/* a unit's pass (2.º grado's unit 6: U6; 3.º grado's units 1 to 6: G3, G3B, G3C, G3D, G3E, G3F): in each window, from
+   its grade with the units before it lit, every screen with the voice on, then off; the windows one after another, or
+   (at once) all at the same time */
 async function unitPass(b, grade, unit, all, atOnce) {
   const screens = only.length ? all.filter(([name]) => only.includes(name)) : all;
   if (!screens.length) return;
@@ -2131,7 +2243,7 @@ let problems = 0;
       await ctx.close();
     }
   }
-  for (const [name, ...of] of [['unit6', 'g2', 6, U6], ['g3', 'g3', 1, G3, true], ['tales', 'g3', 2, G3B, true], ['jars', 'g3', 3, G3C, true], ['day', 'g3', 4, G3D, true], ['legends', 'g3', 5, G3E, true]]) {
+  for (const [name, ...of] of [['unit6', 'g2', 6, U6], ['g3', 'g3', 1, G3, true], ['tales', 'g3', 2, G3B, true], ['jars', 'g3', 3, G3C, true], ['day', 'g3', 4, G3D, true], ['legends', 'g3', 5, G3E, true], ['riddles', 'g3', 6, G3F, true]]) {
     if (pass.includes(name) || !pass.length && !only.length) await unitPass(b, ...of);
   }
   if (!only.length && (!pass.length || pass.includes('ends'))) { looked++; await ends(b); }
