@@ -762,6 +762,8 @@ const speaks = (rows, where) => {
   const b = appOf(Object.assign(C.sample('pre', 'L2', C.sessions('pre').length), { home: 'pre', grade: 'g1', cur: null }));
   check('their own grade all played: the path does not call them back', !b.board('Main').card.home.on, b.board('Main').card.home);
   check('…and the grown-ups\' screen says it is all played', b.board('Grownups').own.line === 'Su grado es Preescolar: 18 de 18 noches, 6 de 6 estrellas grandes. Ahora mira 1.º grado.', b.board('Grownups').own);
+  const none = appOf(Object.assign(C.sample('g3', 'L2', 6), { home: 'g4', grade: 'g3', cur: null }));
+  check('their own grade has no nights yet: it says so, and counts none', none.board('Grownups').own.line === 'Su grado es 4.º grado, que todavía no tiene noches. Ahora mira 3.º grado.', none.board('Grownups').own);
   const c = appOf(Object.assign(C.sample('g1', 'L2', 3), { home: '', grade: 'g1' }));
   check('a record that says no grade of their own: no line', !c.board('Grownups').own.on);
 }

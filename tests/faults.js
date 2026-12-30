@@ -423,6 +423,7 @@ const FAULTS = [
   ['…the numbers of the units out of their discs, in the figure to come', B('Ready'), 'line-height: calc(16px / var(--letters, 1))', 'line-height: 16px', '91', 'site'],
   ["…in the sheet of a grade's stars", B('Sky'), 'line-height: calc(22px / var(--letters, 1)); color: #3B2418', 'line-height: 22px; color: #3B2418', '91', 'site'],
   ["…and on the grown-ups' screen", B('Grownups'), 'line-height: calc(18px / var(--letters, 1)); color: #3B2418', 'line-height: 18px; color: #3B2418', '91', 'site'],
+  ["of a grade that has no nights yet the grown-ups' screen counts nights", B('Grownups'), 'if (C.gradeReady && !C.gradeReady(h)) return', 'if (false) return', 'test-grownups.js'],
   ['with much larger letters the button after a big star runs off the screen', B('Shine'), 'min(22px, calc(30.5px / var(--letters, 1)))', '22px', '91', 'site'],
   ['with much larger letters «¿En qué grado estás?» is cut', B('Grade'), 'min(26px, calc(34px / var(--letters, 1)))', '26px', '91', 'site'],
   ['…and «Mávapa oñembosaráita?»', B('Players'), 'min(32px, calc(48px / var(--letters, 1)))', '32px', '91', 'site'],

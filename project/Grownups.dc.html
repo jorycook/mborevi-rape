@@ -743,6 +743,8 @@ own: (() => {
 const h = app.home;
 if (!h || h === g) return { on: false, line: '' };
 const o = C.progress(app, h), all = C.sessions(h).filter((s) => s.kind === 'night');
+/* (a grade that has no nights yet has none to count) */
+if (C.gradeReady && !C.gradeReady(h)) return { on: true, line: 'Su grado es ' + C.meta(h).label + ', que todavía no tiene noches. Ahora mira ' + meta.label + '.' };
 return { on: true, line: 'Su grado es ' + C.meta(h).label + ': ' + all.filter((s) => C.complete(app, s)).length + ' de ' + all.length + ' noches, ' + o.lit + ' de ' + o.total + ' estrellas grandes. Ahora mira ' + meta.label + '.' };
 })(),
 mec: meta.mec,

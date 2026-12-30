@@ -294,8 +294,8 @@ const dumb = only ? [].concat(...groups.map((x) => x.items)).filter((i) => i.non
 const again = C.missedWords && !only ? [].concat(...L.all.map((g) => C.missedWords(app, g).map((w) => ({ gn: w.gn, es: w.es, pic: w.picKey, key: 'w:' + C.fold(w.gn), id: 'again ' + g + ' ' + C.fold(w.gn), g })))) : [];
 const repeat = again.length ? [{
 tips: false, list: true, kicker: 'PARA REPASAR', gn: 'Jahecha jey', aria: 'Para repasar, Jahecha jey',
-es: again.length > 1 ? ' · Las que todavía le cuestan. La estrella grande se las pregunta primero, y salen de acá cuando las elige bien a la primera.'
-: ' · La que todavía le cuesta. La estrella grande se la pregunta primero, y sale de acá cuando la elige bien a la primera.',
+es: again.length > 1 ? ' · Las que todavía le cuestan. Mborevi\'i se las pregunta primero, y salen de acá cuando las elige bien a la primera.'
+: ' · La que todavía le cuesta. Mborevi\'i se la pregunta primero, y sale de acá cuando la elige bien a la primera.',
 items: again.map((it) => row(it.g)(it))
 }] : [];
 /* over the words when they do not play, why: the voice is off; or, on the site, the voice file of a grade of theirs
